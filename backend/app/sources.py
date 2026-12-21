@@ -37,6 +37,8 @@ def _validated(records: list[dict], model: type[Event], kind: str, rejected: lis
             reason = "; ".join(f"{'.'.join(map(str, err['loc']))}: {err['msg']}" for err in e.errors())
             rejected.append(Rejected(kind=kind, raw=json.dumps(raw), reason=reason))
             continue
+        # TODO(live source): per-stream order is enough for a file. A live source (inject, real video)
+        # must also reject an event older than the pipeline clock (ARCH §4), across both streams.
         if out and event.ts < out[-1].ts:
             rejected.append(Rejected(kind=kind, raw=json.dumps(raw), reason="out_of_order"))
             continue

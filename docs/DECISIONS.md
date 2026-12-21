@@ -15,3 +15,7 @@
 - Out-of-order is checked per stream (frames, telemetry) in file order, then the two sorted streams are merged with `heapq.merge`, key `(ts, is_frame)` so telemetry wins ties. Rejected: sort everything — it would silently "fix" out-of-order input instead of rejecting it as FR-2/ARCH §4 require.
 - Scenario telemetry every 5 min (= `gap_s`, which must be exceeded to fire) plus one reading at every frame time; patrol zones are scheduled so the coverage model sees the PRD §10 story (details in `docs/ai_usage.md`).
 
+## T02b — telemetry cadence fix
+- Telemetry every 60 s while patrolling/returning and every 300 s while docked/charging; `max_telemetry_age_s` stays 120; `telemetry_gap` fires only on gap > `gap_s` (strict). Rejected: the T02 5-min cadence — readings exactly `gap_s` apart made correctness depend on `>` vs `>=` and on placing a reading at every frame time.
+- Late frames: kept per-stream out-of-order rejection for the file source, with a TODO in `sources.py`. A live source (inject, real video) must also reject events older than the pipeline clock across both streams (ARCH §4).
+

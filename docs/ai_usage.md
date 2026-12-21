@@ -11,12 +11,13 @@ Prompt (the session's instruction, verbatim from `overnight.md`):
 plus TICKETS.md T02 ("drone `docked` until 11:50, `patrolling` with zone sequence that matches frames; main_gate NOT observed between 23:20 and 00:01 … malformed frame (23:15), injection frame (23:20), one low-confidence frame ("possibly someone near garage, hard to tell"), F150 frames with partial attributes ("F150 exits", "blue truck at garage")").
 
 Design choices made while drafting:
-- Telemetry every 5 min (exactly `gap_s`, so no false `telemetry_gap`), plus a reading at each frame time so frames are not stale except during the 23:35→23:52 link loss.
-- Patrol zones are scheduled so coverage matches the story: garage is not patrolled while the F150 is parked there 17:45–18:25 (otherwise observed absence would close visit 2 before its exit frame); main gate is patrolled 22:40–23:15 while person_1 is there and not again until 00:01.
+- Telemetry cadence (T02b, human decision): 60 s while patrolling/returning, 300 s while docked/charging, so frames are never stale except during the 23:35→23:52 link loss and the only gap > `gap_s` is that one.
+- Patrol zones are per-minute ranges chosen so coverage matches the story: an occupied zone is only patrolled around the frames that show the entity (longest observed absence inside an open visit is 4 min, under `absent_close_min` 10); garage is not patrolled while the F150 is parked 17:45–18:29; main gate is patrolled 22:40–23:14 while person_1 is there and not again until 00:01. The 00:15 gate pass with no person_1 is observed absence and closes that visit (confirmed correct by the human).
 - The injection sentence is on a sign at the garage, so the frame itself would not trigger any rule and T15 can compare alert sets with and without it.
 - Battery falls linearly 100 → 22 from 11:50 to 23:25, then 18 at 23:30, so `low_battery` first fires at 23:30.
 
-Corrected after the first draft:
+Corrected after review:
+- T02b (human): the first cadence (every 5 min = exactly `gap_s`) was fragile and made frames depend on readings placed at frame times; changed to 60 s airborne / 300 s docked and regenerated (851 readings).
 - The draft put the drone at `main_gate` at 00:00, which violates "unobserved 23:20 → 00:01". Changed 00:00 to `garage` and added a `main_gate` reading at 00:01 (same timestamp as the person_1 frame, which also exercises the telemetry-before-frame tie-break).
 
 Still to do by a human: hand-verify every beat against PRD §10. The beat-check output is reproduced in `docs/OVERNIGHT_REPORT.md`.

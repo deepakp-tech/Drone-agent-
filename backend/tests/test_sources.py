@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 
 from app.models import AIRBORNE, FlightState, Frame, TelemetryReading
@@ -80,3 +81,29 @@ def test_scenario_beats():
     patrolled_gate = [t.ts for t in tel if t.zone == "main_gate" and t.state == FlightState.patrolling]
     assert not [ts for ts in patrolled_gate if local("2026-12-22T23:20:00") <= ts < local("2026-12-23T00:01:00")]
     assert local("2026-12-23T00:01:00") in patrolled_gate
+
+
+def test_scenario_telemetry_cadence():
+    events, _ = read_scenario(SCENARIO)
+    tel = [e for e in events if isinstance(e, TelemetryReading)]
+    gaps = []
+    for a, b in pairwise(tel):
+        step = (b.ts - a.ts).total_seconds()
+        if a.state in AIRBORNE and b.state in AIRBORNE:
+            assert step == 60, (a.ts, b.ts)
+        elif a.state not in AIRBORNE and b.state not in AIRBORNE:
+            assert step == 300, (a.ts, b.ts)
+        if step > 300:  # telemetry_gap fires only on gap > gap_s (strict)
+            gaps.append((a.ts, b.ts))
+    assert gaps == [(local("2026-12-22T23:35:00"), local("2026-12-22T23:52:00"))]
+
+
+def test_scenario_frames_fresh_except_link_loss():
+    events, _ = read_scenario(SCENARIO)
+    last_tel, stale = None, []
+    for e in events:
+        if isinstance(e, TelemetryReading):
+            last_tel = e
+        elif (e.ts - last_tel.ts).total_seconds() > 120:  # max_telemetry_age_s
+            stale.append(e.frame_id)
+    assert stale == ["f017", "f018", "f019"]
