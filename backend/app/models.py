@@ -1,0 +1,127 @@
+from datetime import UTC
+from enum import Enum
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
+
+# Timezone-aware on input (naive is rejected), normalised to UTC.
+UtcDatetime = Annotated[AwareDatetime, AfterValidator(lambda d: d.astimezone(UTC))]
+
+
+class ObjType(str, Enum):
+    person = "person"
+    vehicle = "vehicle"
+    package = "package"
+    animal = "animal"
+    other = "other"
+
+
+class Subtype(str, Enum):
+    truck = "truck"
+    van = "van"
+    car = "car"
+    motorcycle = "motorcycle"
+
+
+class Action(str, Enum):
+    enter = "enter"
+    exit = "exit"
+    stand = "stand"
+    walk = "walk"
+    park = "park"
+    idle = "idle"
+    unknown = "unknown"
+
+
+class Severity(str, Enum):
+    low = "LOW"
+    medium = "MEDIUM"
+    high = "HIGH"
+
+
+# Compare severities with RANK[a] > RANK[b], never as strings.
+RANK = {Severity.low: 1, Severity.medium: 2, Severity.high: 3}
+
+
+class FlightState(str, Enum):
+    docked = "docked"
+    patrolling = "patrolling"
+    returning = "returning"
+    charging = "charging"
+
+
+AIRBORNE = {FlightState.patrolling, FlightState.returning}
+
+
+class Frame(BaseModel):
+    frame_id: str
+    ts: UtcDatetime
+    description: str = Field(min_length=1, max_length=500)
+    track_ids: list[str] = []  # e.g. ["person_1"]; prefix = object type
+
+
+class TelemetryReading(BaseModel):
+    ts: UtcDatetime
+    zone: str
+    altitude: float = Field(ge=0)
+    battery: float = Field(ge=0, le=100)
+    state: FlightState
+    lat: float | None = None
+    lon: float | None = None
+
+
+class Detection(BaseModel):
+    type: ObjType
+    subtype: Subtype | None = None  # vehicles only
+    color: str | None = None
+    make: str | None = None
+    model: str | None = None
+    action: Action = Action.unknown
+    zone: str | None = None  # from text; else filled from telemetry (FR-9)
+    confidence: float = Field(ge=0, le=1)
+    track_id: str | None = None
+    source: Literal["llm", "fallback"]
+
+
+class EntityState(BaseModel):
+    entity_id: str
+    type: ObjType
+    signature: str  # "vehicle:truck:blue:ford:f150"
+    visits: int
+    visit_open: bool
+    visit_started: UtcDatetime
+    first_seen: UtcDatetime
+    last_seen: UtcDatetime
+    last_confirmed_ts: UtcDatetime
+    zone: str | None
+    dwell_s: float  # lower bound: within current visit, current zone
+
+
+class Alert(BaseModel):
+    id: str
+    rule_id: str
+    severity: Severity
+    entity_id: str | None  # None for telemetry rules
+    zone: str | None  # telemetry rules: drone zone at first trigger, display only
+    visit_no: int | None  # None for telemetry rules
+    message: str
+    suggested_action: str | None
+    frame_ids: list[str]  # capped at 50
+    first_ts: UtcDatetime
+    last_ts: UtcDatetime
+    last_notified_ts: UtcDatetime
+    occurrences: int = 1
+    unverified: bool = False
+    source: Literal["template", "llm"] = "template"
+    status: Literal["new", "acknowledged", "resolved"] = "new"
+
+
+class Answer(BaseModel):
+    text: str
+    cited_frame_ids: list[str]
+    source: Literal["llm", "fallback"]
+
+
+class Summary(BaseModel):
+    text: str
+    source: Literal["llm", "fallback"]

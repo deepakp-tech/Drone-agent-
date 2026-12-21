@@ -1,0 +1,25 @@
+property:
+  timezone: Asia/Kolkata
+  night_hours: {start: "23:00", end: "05:00"}
+  ops_day_start: "05:00"          # visits are counted per ops day
+zones:
+  main_gate:      {restricted: false, aliases: [gate, front gate]}
+  garage:         {restricted: false}
+  warehouse_back: {restricted: true,  aliases: [back door, warehouse]}
+tracking:
+  absent_close_min: 10            # observed absence that closes a visit
+  max_telemetry_age_s: 120
+perception:
+  timeout_s: 3
+  unverified_below: 0.5
+  llm_call_budget: 500
+alerts:
+  re_notify_min: 60               # an open alert is re-announced after this long
+rules:
+  person_loitering:           {enabled: true, dwell_min: 10, severity_day: MEDIUM, severity_night: HIGH}
+  after_hours_presence:       {enabled: true, severity: HIGH}
+  repeat_vehicle_entry:       {enabled: true, visits: 2, severity: LOW}
+  unknown_vehicle_restricted: {enabled: true, severity: MEDIUM, allow_list: ["vehicle:truck:blue:ford:f150"]}
+  low_battery:                {enabled: true, below: 20, severity: HIGH}
+  altitude_out_of_band:       {enabled: true, min_m: 10, max_m: 120, severity: MEDIUM}
+  telemetry_gap:              {enabled: true, gap_s: 300, severity: HIGH}
