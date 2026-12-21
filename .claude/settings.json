@@ -1,0 +1,25 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(make test)",
+            "Bash(make demo)",
+            "Bash(pytest:*)",
+            "Bash(ruff check:*)",
+            "Bash(python -m:*)",
+            "Bash(git add:*)",
+            "Bash(git commit:*)"
+        ],
+        "ask": [
+            "Bash(pip install:*)",
+            "Bash(npm install:*)",
+            "Bash(git commit:*)",
+            "Bash(docker:*)"
+        ],
+        "deny": [
+            "Read(./.env)",
+            "Edit(./.env)",
+            "Bash(git push:*)",
+            "Bash(rm -rf:*)"
+        ]
+    }
+}
