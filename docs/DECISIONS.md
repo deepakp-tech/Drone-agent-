@@ -10,3 +10,8 @@
 - `SimClock` only, no `Clock` Protocol: there is one implementation and tests use it directly. Ties (`ts == now`) are allowed because telemetry and a frame can share a timestamp.
 - Config: one Pydantic model per section and per rule, all `extra="forbid"`, so a typo in `rules.yaml` fails at startup. Timezone is checked against `available_timezones()` (raises `ValueError`, which pydantic reports) because `ZoneInfo()` raises a `KeyError` subclass that pydantic does not convert.
 
+## T02 — scenario + event source
+- `read_scenario` returns `(events, rejected)` lists and yields the existing `Frame`/`TelemetryReading` models directly. Rejected: separate `FrameEvent`/`TelemetryEvent` wrappers and a `TextFrameSource` class — no extra state or fields to justify them.
+- Out-of-order is checked per stream (frames, telemetry) in file order, then the two sorted streams are merged with `heapq.merge`, key `(ts, is_frame)` so telemetry wins ties. Rejected: sort everything — it would silently "fix" out-of-order input instead of rejecting it as FR-2/ARCH §4 require.
+- Scenario telemetry every 5 min (= `gap_s`, which must be exceeded to fire) plus one reading at every frame time; patrol zones are scheduled so the coverage model sees the PRD §10 story (details in `docs/ai_usage.md`).
+
