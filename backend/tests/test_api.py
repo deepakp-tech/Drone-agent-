@@ -105,6 +105,18 @@ def test_inject_fresh_sandbox_deterministic():
     assert client.post("/inject", json=body).json() == out
 
 
+def test_inject_time_sets_night_rules():
+    api.HITS.clear()
+    body = {"description": "Man climbing fence at back door"}
+    night = client.post("/inject", json={**body, "time": "02:30"}).json()
+    day = client.post("/inject", json={**body, "time": "14:00"}).json()
+    assert [a["rule_id"] for a in night["alerts"]] == ["after_hours_presence"]
+    assert night["alerts"][0]["first_ts"].startswith("2026-12-22T21:00")  # 02:30 local belongs to the 22nd's ops day
+    assert day["alerts"] == [] and day["detections"][0]["zone"] == "warehouse_back"
+    assert client.post("/inject", json={**body, "time": "25:00"}).status_code == 422
+    api.HITS.clear()
+
+
 def test_inject_and_ask_reject_bad_input():
     assert client.post("/inject", json={"description": "   "}).status_code == 422
     assert client.post("/inject", json={"description": "x" * 501}).status_code == 422

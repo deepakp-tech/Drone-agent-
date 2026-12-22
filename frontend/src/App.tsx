@@ -1,5 +1,5 @@
 import { Component, useState, type ReactNode } from "react";
-import { BatteryWarning, Bell, ChevronDown, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
+import { BatteryWarning, Bell, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import type { Alert, Health, Mode, Severity, Summary } from "./types";
 import { ICON, ICON_BTN, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { usePlayer, type Player } from "./player";
@@ -8,13 +8,14 @@ import Explorer from "./Explorer";
 import Rail from "./Rail";
 import Logo from "./Logo";
 import Proof from "./Proof";
+import Simulator from "./Simulator";
 
-const TABS: [string, LucideIcon][] = [["Live", Radio], ["Explorer", Search], ["Proof", ShieldCheck]];
+const TABS: [string, string, LucideIcon][] = [["live", "Live", Radio], ["explorer", "Explorer", Search], ["simulator", "Simulator", FlaskConical], ["proof", "Proof & Scorecard", ShieldCheck]];
 export type OpenFrames = (ids: string[], label: string) => void;
 export type Focus = { ids: string[]; label: string } | null;
 
 export default function App() {
-  const [tab, setTab] = useState("Live");
+  const [tab, setTab] = useState("live");
   const [mode, setMode] = useState<Mode>("llm");
   const [focus, setFocus] = useState<Focus>(null);
   const [railOpen, setRailOpen] = useState(() => matchMedia("(min-width: 768px)").matches);
@@ -22,7 +23,7 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null); // alert open in the rail; map and log highlight it
   const player = usePlayer(mode);
   const unread = player.order.filter((id) => !seen.has(id)).length;
-  const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("Explorer"); if (!matchMedia("(min-width: 768px)").matches) setRailOpen(false); };
+  const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("explorer"); if (!matchMedia("(min-width: 768px)").matches) setRailOpen(false); };
   const openAlert = (a: Alert) => { player.seekMs(new Date(a.first_ts).getTime()); setSelected(a.id); setRailOpen(true); setSeen((s) => new Set(s).add(a.id)); };
   const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); setSelected(null); };
 
@@ -38,18 +39,19 @@ export default function App() {
       <div className="flex min-h-0 flex-1 gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-line" role="tablist">
-            {TABS.map(([t, Icon]) => (
+            {TABS.map(([t, label, Icon]) => (
               <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
                 className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2 text-sm ${tab === t ? "border-primary text-primary" : "border-transparent text-muted hover:text-fg"}`}>
-                <Icon {...ICON_BTN} aria-hidden />{t}
+                <Icon {...ICON_BTN} aria-hidden /><span className="whitespace-nowrap">{label}</span>
               </button>
             ))}
           </nav>
           {/* Views stay mounted so the replay survives a jump to Explorer; key={mode} resets the others per mode. */}
           <main className="min-h-0 flex-1">
-            <div hidden={tab !== "Live"} className="h-full"><Guard><Live player={player} mode={mode} selected={selected ? player.alerts[selected] : undefined} openAlert={openAlert} /></Guard></div>
-            <div hidden={tab !== "Explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
-            <div hidden={tab !== "Proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
+            <div hidden={tab !== "live"} className="h-full"><Guard><Live player={player} mode={mode} selected={selected ? player.alerts[selected] : undefined} openAlert={openAlert} /></Guard></div>
+            <div hidden={tab !== "explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
+            <div hidden={tab !== "simulator"} className="h-full overflow-y-auto"><Guard><Simulator /></Guard></div>
+            <div hidden={tab !== "proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
           </main>
         </div>
         <Guard><Rail p={player} mode={mode} openFrames={openFrames} open={railOpen} close={() => setRailOpen(false)}

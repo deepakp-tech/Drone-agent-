@@ -8,6 +8,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
+from datetime import time as dtime
 from typing import Annotated, Any, Literal
 
 from dotenv import load_dotenv
@@ -230,6 +231,16 @@ class InjectIn(BaseModel):
     description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
     zone: str | None = None
     drone_state: FlightState | None = None
+    time: Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")] | None = None  # local HH:MM
+
+
+def _inject_ts(hhmm: str | None) -> datetime:
+    """Local HH:MM on the demo ops day (05:00 on the 22nd to 05:00 on the 23rd); default 02:30."""
+    if not hhmm:
+        return INJECT_TS
+    h, m = map(int, hhmm.split(":"))
+    day = INJECT_TS.date() - timedelta(days=0 if h < 5 else 1)
+    return datetime.combine(day, dtime(h, m), INJECT_TS.tzinfo)
 
 
 @app.post("/inject")
@@ -239,9 +250,10 @@ def inject(body: InjectIn, request: Request) -> dict:
         raise HTTPException(422, f"unknown zone: {body.zone}")
     p = Pipeline(CFG, None, _live())  # fresh sandbox: no DB, no scenario entities
     zone = body.zone or _last_zone(normalise(body.description), CFG.zones) or "main_gate"
-    out = p.process(TelemetryReading(ts=INJECT_TS, zone=zone, altitude=40, battery=80,
+    at = _inject_ts(body.time)
+    out = p.process(TelemetryReading(ts=at, zone=zone, altitude=40, battery=80,
                                      state=body.drone_state or FlightState.patrolling))
-    ts = INJECT_TS + timedelta(seconds=1)
+    ts = at + timedelta(seconds=1)
     emitted = p.process(Frame(frame_id="inject", ts=ts, description=body.description))
     out += emitted + p.enrich(emitted)
     detections, entities = p.last
