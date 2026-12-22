@@ -1,18 +1,32 @@
 // Right rail: alerts and the analyst chat. 400px column on desktop, full-screen sheet on mobile.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ShieldCheck, X } from "lucide-react";
 import type { Mode } from "./types";
 import type { OpenFrames } from "./App";
 import type { Player } from "./player";
 import { AlertCard } from "./Live";
 import Ask from "./Ask";
+import AlertDetail from "./AlertDetail";
 import { Empty, ICON, ICON_BTN, RANK } from "./ui";
 
-type Props = { p: Player; mode: Mode; openFrames: OpenFrames; open: boolean; close: () => void };
+type Props = {
+  p: Player; mode: Mode; openFrames: OpenFrames; open: boolean; close: () => void;
+  seen: Set<string>; markSeen: (id: string) => void;
+};
 
-export default function Rail({ p, mode, openFrames, open, close }: Props) {
+export default function Rail({ p, mode, openFrames, open, close, seen, markSeen }: Props) {
   const [tab, setTab] = useState<"alerts" | "ask">("alerts");
+  const [selected, setSelected] = useState<string | null>(null);
+  const select = (id: string) => { setSelected(id); setTab("alerts"); markSeen(id); };
+  const count = useRef(p.order.length);
+  useEffect(() => { // auto-open the newest alert when a HIGH one fires (not on rewinds)
+    const newest = p.order[p.order.length - 1];
+    if (p.order.length > count.current && p.alerts[newest]?.severity === "HIGH") select(newest);
+    if (p.order.length < count.current) setSelected(null);
+    count.current = p.order.length;
+  }, [p.order.length]); // only when the count changes
   const all = p.order.map((id) => p.alerts[id]);
+  const sel = selected ? p.alerts[selected] : undefined;
   const openAlerts = all.filter((a) => a.status !== "resolved");
   const tabs = [["alerts", `Alerts (${openAlerts.length})`], ["ask", "Ask the analyst"]] as const;
   return (
@@ -26,7 +40,8 @@ export default function Rail({ p, mode, openFrames, open, close }: Props) {
         <button onClick={close} aria-label="Close panel" className="ml-auto rounded p-1.5 text-muted hover:text-fg"><X {...ICON_BTN} aria-hidden /></button>
       </div>
       <div hidden={tab !== "alerts"} className="min-h-0 flex-1 overflow-y-auto p-3">
-        <AlertList p={p} openFrames={openFrames} />
+        {sel ? <AlertDetail key={sel.id} a={sel} history={p.history[sel.id] ?? []} ctx={p.context[sel.id]} mode={mode} back={() => setSelected(null)} openFrames={openFrames} />
+          : <AlertList p={p} openFrames={openFrames} select={select} seen={seen} />}
         {!all.length && <Empty icon={ShieldCheck} title="No alerts yet" hint="Alerts appear here as rules fire during the replay." />}
       </div>
       <div hidden={tab !== "ask"} className="min-h-0 flex-1 overflow-y-auto p-3"><Ask key={mode} mode={mode} openFrames={openFrames} /></div>
@@ -34,13 +49,14 @@ export default function Rail({ p, mode, openFrames, open, close }: Props) {
   );
 }
 
-function AlertList({ p, openFrames }: { p: Player; openFrames: OpenFrames }) {
+function AlertList({ p, openFrames, select, seen }: { p: Player; openFrames: OpenFrames; select: (id: string) => void; seen: Set<string> }) {
   const all = p.order.map((id) => p.alerts[id]);
   const open = all.filter((a) => a.status !== "resolved")
     .sort((a, b) => RANK[b.severity] - RANK[a.severity] || b.first_ts.localeCompare(a.first_ts));
   const resolved = all.filter((a) => a.status === "resolved");
   const card = (a: (typeof all)[number]) =>
-    <AlertCard key={`${a.id}-${p.escalatedAt[a.id] ?? 0}`} a={a} escalated={a.id in p.escalatedAt} openFrames={openFrames} />;
+    <AlertCard key={`${a.id}-${p.escalatedAt[a.id] ?? 0}`} a={a} escalated={a.id in p.escalatedAt} openFrames={openFrames}
+      onOpen={() => select(a.id)} unread={!seen.has(a.id)} />;
   return (
     <div className="flex flex-col gap-2">
       {open.map(card)}

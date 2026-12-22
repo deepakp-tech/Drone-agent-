@@ -1,5 +1,6 @@
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from app.config import load_config
 from app.models import Frame, TelemetryReading
@@ -86,3 +87,29 @@ def test_t3_midnight_loitering_one_row_escalated_and_renotified():
     assert (a.entity_id, a.visit_no, a.severity, a.first_ts) == ("person_1", 1, "HIGH", ist("2026-12-22T22:55"))
     assert a.last_notified_ts == ist("2026-12-23T00:01")
     assert ("alert_update", "[HIGH] Person loitering at main gate, 00:01.") in OUT
+
+
+def _contexts():
+    """(local HH:MM, kind, alert, context) for every alert event of the demo scenario."""
+    events, _ = read_scenario(BACKEND / "data" / "scenario.json")
+    p, out = Pipeline(CFG), []
+    for e in events:
+        for kind, a in p.process(e):
+            if kind != "log":
+                hhmm = e.ts.astimezone(ZoneInfo(TZ)).strftime("%H:%M")
+                out.append((hhmm, kind, a, p.context(a) if kind != "resolved" else None))
+    return out
+
+
+def test_alert_context_rule_detail_and_coverage():
+    ctx = {(t, a.rule_id): c for t, _, a, c in _contexts() if c}
+    first, renotify = ctx[("22:55", "person_loitering")], ctx[("00:01", "person_loitering")]
+    assert first["rule_detail"] == "dwell 10 min >= 10 min, day hours"
+    assert renotify["rule_detail"] == "dwell 76 min >= 10 min, night hours"
+    assert renotify["zone_unobserved_min"] > 15  # main gate unwatched 23:20 -> 00:01
+    assert first["zone_unobserved_min"] < 15
+    assert ctx[("23:30", "low_battery")] == {"rule_detail": "battery 18% < 20%, drone patrolling",
+                                              "zone_unobserved_min": None}  # drone rules: no zone coverage
+    assert "restricted" in ctx[("02:10", "unknown_vehicle_restricted")]["rule_detail"]
+    assert "not on allow-list" in ctx[("02:10", "unknown_vehicle_restricted")]["rule_detail"]
+    assert all(c["rule_detail"] for c in ctx.values())

@@ -37,9 +37,10 @@ try {
     await shot(`replay-${mode}-${after}`);
   }
 
-  const card = page.locator("[data-alert-card]", { hasText: "loitering" }).first();
-  if (!(await card.isVisible())) await page.getByRole("button", { name: /^Alerts panel/ }).click(); // mobile: rail is a sheet
-  await card.click();
+  if (!(await page.locator("aside").isVisible())) await page.getByRole("button", { name: /^Alerts panel/ }).click(); // mobile sheet
+  const back = page.getByRole("button", { name: "Back to alerts" }); // a HIGH alert auto-opened during the replay
+  if (await back.isVisible()) await back.click();
+  await page.locator("[data-alert-card]", { hasText: "loitering" }).first().click();
   if (!args.includes("--no-detail")) await page.locator("[data-alert-detail]").waitFor({ timeout: 5000 }); // from step C
   await rootFilled("after opening alert");
   await shot(`detail-${after}`);

@@ -125,3 +125,14 @@ def test_concurrent_reads_share_one_db_safely():
              lambda: api.frames("llm", None, None, None, None, None, None)] * 150
     with ThreadPoolExecutor(16) as pool:
         list(pool.map(lambda f: f(), calls))  # raises if any read failed
+
+
+def test_events_carry_alert_context_and_frame_detail():
+    evs = client.get("/events").json()
+    alerts = [e for e in evs if e["kind"] in ("alert", "alert_update", "enriched")]
+    assert alerts and all(e["context"]["rule_detail"] for e in alerts)
+    assert all("context" not in e for e in evs if e["kind"] in ("log", "telemetry", "resolved"))
+    fid = alerts[-1]["payload"]["frame_ids"][0]
+    f = client.get(f"/frames/{fid}").json()
+    assert f["frame_id"] == fid and f["description"] and f["detections"]
+    assert client.get("/frames/nope").status_code == 404

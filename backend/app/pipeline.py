@@ -15,10 +15,10 @@ from app.models import Alert, Frame, TelemetryReading
 from app.nodes.alerts import AlertManager
 from app.nodes.fusion import fuse
 from app.nodes.perception import perceive
-from app.nodes.rules import frame_rules, gap_rule, safety_rules
+from app.nodes.rules import frame_rules, gap_rule, is_night, ops_day_start, safety_rules
 from app.nodes.tracker import Tracker
 from app.nodes.triage import enrich
-from app.render import render_log
+from app.render import describe, render_log, zone_name
 from app.sources import read_scenario
 
 
@@ -74,6 +74,28 @@ class Pipeline:
         candidates = [c for d, e in zip(detections, entities, strict=True)
                       for c in frame_rules(frame.frame_id, frame.ts, d, e, self.tracker.visits.values(), self.cfg)]
         return logs + [ev for c in candidates for ev in self.alerts.handle(c, self.clock.now())]
+
+    def context(self, a: Alert) -> dict:
+        """Why the rule fired, from state at this moment (UI explanation only; never read by rules or alerts)."""
+        now, r, t = self.clock.now(), self.cfg.rules, self.latest
+        e = self.tracker.entities.get(a.entity_id or "")
+        drone = a.entity_id is None
+        seen = None if drone or not a.zone else self.tracker.last_patrol_before(a.zone, now)
+        night = "night hours" if is_night(now, self.cfg) else "day hours"
+        detail = {
+            "person_loitering": lambda: f"dwell {int(e.dwell_s // 60)} min >= {r.person_loitering.dwell_min:g} min, {night}",
+            "after_hours_presence": lambda: f"{zone_name(a.zone)} is restricted, {night}",
+            "repeat_vehicle_entry": lambda: f"{sum(v.entity_id == a.entity_id and v.start_ts >= ops_day_start(now, self.cfg)
+                                                  for v in self.tracker.visits.values())} visits this ops day "
+                                            f">= {r.repeat_vehicle_entry.visits}",
+            "unknown_vehicle_restricted": lambda: f"{describe(e.signature)} not on allow-list, {zone_name(a.zone)} is restricted",
+            "low_battery": lambda: f"battery {t.battery:g}% < {r.low_battery.below:g}%, drone {t.state.value}",
+            "altitude_out_of_band": lambda: f"altitude {t.altitude:g} m outside {r.altitude_out_of_band.min_m:g}-"
+                                            f"{r.altitude_out_of_band.max_m:g} m, drone {t.state.value}",
+            "telemetry_gap": lambda: f"no telemetry for {int((now - t.ts).total_seconds())} s > {r.telemetry_gap.gap_s:g} s",
+        }[a.rule_id]()
+        return {"rule_detail": detail,
+                "zone_unobserved_min": round((now - seen).total_seconds() / 60) if seen else None}
 
     def enrich(self, events: list[Event]) -> list[Event]:
         """Run after process() has persisted and emitted: Triage each new or re-notified alert (not escalations)

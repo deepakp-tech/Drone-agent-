@@ -49,6 +49,9 @@ HITS: dict[tuple[str, str], deque[float]] = defaultdict(deque)
 DB_LOCK = threading.Lock()  # handlers run on a thread pool; one shared sqlite connection must not be read in parallel
 
 
+CONTEXT_KINDS = {"alert", "alert_update", "enriched"}  # resolved events keep the context of when the rule fired
+
+
 def build(llm: LLM | None) -> dict:
     """Index the scenario; keep the end-of-day pipeline, every emitted event, a thread-safe reader and summary."""
     conn = connect()
@@ -56,20 +59,20 @@ def build(llm: LLM | None) -> dict:
     write_rejected(conn, rejected)
     p = Pipeline(CFG, conn, llm)
     out: list[tuple[datetime, Event]] = []
-    timeline: list[tuple[datetime, tuple[str, Any]]] = []  # out + throttled telemetry, for GET /events
+    timeline: list[tuple[datetime, tuple[str, Any], dict | None]] = []  # out + throttled telemetry + alert context
     prev, pending = None, None
     for n, e in enumerate(events):
         if isinstance(e, TelemetryReading):  # keep state changes, every 10th reading, the latest before a frame
             keep = e.state != prev or n % 10 == 0
-            timeline += [(e.ts, ("telemetry", e))] if keep else []
+            timeline += [(e.ts, ("telemetry", e), None)] if keep else []
             prev, pending = e.state, None if keep else e
         elif pending:
-            timeline.append((pending.ts, ("telemetry", pending)))
+            timeline.append((pending.ts, ("telemetry", pending), None))
             pending = None
         emitted = p.process(e)
         evs = [(e.ts, ev) for ev in emitted + p.enrich(emitted)]
         out += evs
-        timeline += evs
+        timeline += [(ts, ev, p.context(ev[1]) if ev[0] in CONTEXT_KINDS else None) for ts, ev in evs]
     reader = sqlite3.connect(":memory:", check_same_thread=False)  # read-only after startup
     conn.backup(reader)
     reader.row_factory = sqlite3.Row
@@ -134,7 +137,8 @@ async def stream(mode: Mode = "llm", speed: Annotated[int, Query(ge=1, le=60)] =
 def all_events(mode: Mode = "llm") -> list[dict]:
     """The /stream events at once (plus throttled telemetry), so the UI can pause, step and seek locally."""
     return [{"kind": k, "ts": ts.isoformat(), "line": "" if k == "telemetry" else _line(ts, k, p),
-             "payload": p.model_dump(mode="json")} for ts, (k, p) in STATE[mode]["timeline"]]
+             "payload": p.model_dump(mode="json"), **({"context": c} if c else {})}
+            for ts, (k, p), c in STATE[mode]["timeline"]]
 
 
 @app.get("/frames")
@@ -145,6 +149,20 @@ def frames(mode: Mode = "llm", object: str | None = None, color: str | None = No
     with DB_LOCK:
         return query.get_events(STATE[mode]["db"], **kind, color=color, zone=zone, start=start, end=to, text=q,
                                 limit=1000)
+
+
+@app.get("/frames/{frame_id}")
+def frame_detail(frame_id: str, mode: Mode = "llm") -> dict:
+    """UI evidence view only: includes the raw description, so it is not a query tool and never reaches a prompt."""
+    with DB_LOCK:
+        db = STATE[mode]["db"]
+        row = db.execute("SELECT frame_id, ts, description, zone, altitude, telemetry_stale FROM frames "
+                         "WHERE frame_id = ?", (frame_id,)).fetchone()
+        dets = db.execute("SELECT obj_type AS type, subtype, color, make, model, action, zone, confidence, entity_id, "
+                          "source FROM detections WHERE frame_id = ? ORDER BY id", (frame_id,)).fetchall()
+    if row is None:
+        raise HTTPException(404, "unknown frame")
+    return {**dict(row), "detections": [dict(d) for d in dets]}
 
 
 @app.get("/alerts")

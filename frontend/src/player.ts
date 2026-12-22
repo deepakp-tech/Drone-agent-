@@ -1,6 +1,6 @@
 // Local replay of GET /events: play/pause, step, live speed, seek. Everything shown is derived from events[0..idx).
 import { useEffect, useMemo, useState } from "react";
-import type { Alert, Ev, Mode, Telemetry } from "./types";
+import type { Alert, AlertContext, Ev, Mode, Telemetry } from "./types";
 import { RANK, hhmm, useLoad } from "./ui";
 
 const MAX_GAP_MS = 2000; // same cap as /stream: a quiet stretch never stalls the replay longer than this
@@ -13,6 +13,7 @@ export function opsMin(iso: string): number {
 }
 
 export type LogEntry = { i: number; ev: Exclude<Ev, { kind: "telemetry" | "enriched" }>; escalated: boolean };
+export type AlertEv = Extract<Ev, { payload: Alert }> & { escalated: boolean };
 const ms = (iso: string) => new Date(iso).getTime();
 
 export function usePlayer(mode: Mode) {
@@ -59,6 +60,8 @@ function derive(evs: Ev[], idx: number) {
   const alerts: Record<string, Alert> = {};
   const order: string[] = [];
   const escalatedAt: Record<string, number> = {};
+  const history: Record<string, AlertEv[]> = {}; // every event per alert id, for the detail timeline
+  const context: Record<string, AlertContext> = {}; // latest "why it fired" per alert id
   const log: LogEntry[] = [];
   let telemetry: Telemetry | null = null;
   evs.slice(0, idx).forEach((ev, i) => {
@@ -69,7 +72,9 @@ function derive(evs: Ev[], idx: number) {
     if (escalated) escalatedAt[a.id] = i;
     if (!prev) order.push(a.id);
     alerts[a.id] = a;
+    (history[a.id] ??= []).push({ ...ev, escalated });
+    if (ev.context) context[a.id] = ev.context;
     if (ev.kind !== "enriched") log.push({ i, ev, escalated });
   });
-  return { alerts, order, escalatedAt, log, telemetry: telemetry as Telemetry | null, now: idx ? evs[idx - 1].ts : null };
+  return { alerts, order, escalatedAt, history, context, log, telemetry: telemetry as Telemetry | null, now: idx ? evs[idx - 1].ts : null };
 }

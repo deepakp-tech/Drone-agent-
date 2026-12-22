@@ -49,7 +49,8 @@ export default function App() {
             <div hidden={tab !== "Proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
           </main>
         </div>
-        <Guard><Rail p={player} mode={mode} openFrames={openFrames} open={railOpen} close={() => setRailOpen(false)} /></Guard>
+        <Guard><Rail p={player} mode={mode} openFrames={openFrames} open={railOpen} close={() => setRailOpen(false)}
+          seen={seen} markSeen={(id) => setSeen((s) => new Set(s).add(id))} /></Guard>
       </div>
     </div>
   );

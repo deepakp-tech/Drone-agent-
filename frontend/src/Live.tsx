@@ -120,15 +120,21 @@ function LogRow({ e: { ev, escalated } }: { e: LogEntry }) {
   );
 }
 
-export function AlertCard({ a, escalated, openFrames }: { a: Alert; escalated?: boolean; openFrames?: OpenFrames }) {
+type CardProps = { a: Alert; escalated?: boolean; openFrames?: OpenFrames; onOpen?: () => void; unread?: boolean };
+
+export function AlertCard({ a, escalated, openFrames, onOpen, unread }: CardProps) {
   const resolved = a.status === "resolved";
   const Icon = resolved ? CheckCircle2 : SEV[a.severity].icon;
+  const open = onOpen && { role: "button", tabIndex: 0, onClick: onOpen, onKeyDown: (e: { key: string }) => e.key === "Enter" && onOpen() };
   return (
-    <article data-alert-card className={`relative shrink-0 overflow-hidden rounded-md border py-3 pr-3 pl-4 ${resolved ? "border-line bg-surface" : SEV[a.severity].card} ${escalated && !resolved ? "escalate" : ""}`}>
+    <article data-alert-card {...open} aria-label={onOpen ? `Open alert: ${a.message}` : undefined}
+      className={`relative shrink-0 overflow-hidden rounded-md border py-3 pr-3 pl-4 ${resolved ? "border-line bg-surface" : SEV[a.severity].card} ${escalated && !resolved ? "escalate" : ""} ${onOpen ? "cursor-pointer hover:brightness-110 focus-visible:outline-2 focus-visible:outline-primary" : ""}`}>
       <span className={`absolute inset-y-0 left-0 w-1 ${resolved ? "bg-line" : SEV[a.severity].stripe}`} aria-hidden />
       <div className="flex items-start gap-2">
         <Icon {...ICON_BTN} className={`mt-0.5 shrink-0 ${resolved ? "text-ok" : SEV[a.severity].text}`} aria-label={resolved ? "Resolved" : SEV[a.severity].label} />
-        <h3 className={`flex-1 font-semibold ${resolved ? "text-muted" : "text-fg"}`}>{a.message}</h3>
+        <h3 className={`flex-1 font-semibold ${resolved ? "text-muted" : "text-fg"}`}>
+          {unread && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-primary align-middle" title="Not opened yet" aria-label="Unread" />}{a.message}
+        </h3>
         <span className="shrink-0 font-mono text-xs text-muted">{hhmm(a.first_ts)}{a.last_ts !== a.first_ts && `–${hhmm(a.last_ts)}`}</span>
       </div>
       {a.suggested_action && (
@@ -148,7 +154,7 @@ export function AlertCard({ a, escalated, openFrames }: { a: Alert; escalated?: 
         {a.entity_id && <span>· {pretty(a.entity_id)}</span>}
         {a.occurrences > 1 && <span>· seen {a.occurrences}×</span>}
         {openFrames && a.frame_ids.length > 0 && (
-          <button onClick={() => openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`)} className="ml-auto text-fg underline underline-offset-2 hover:text-primary">
+          <button onClick={(e) => { e.stopPropagation(); openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`); }} className="ml-auto text-fg underline underline-offset-2 hover:text-primary">
             View {a.frame_ids.length} frame{a.frame_ids.length > 1 ? "s" : ""}
           </button>
         )}
