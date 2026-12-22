@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { MessageSquare } from "lucide-react";
 import { post } from "./api";
 import type { Answer, Mode } from "./types";
-import { Badge, Card, Status, useLoad, type OpenFrames } from "./App";
+import type { OpenFrames } from "./App";
+import { Card, Chip, Empty, ErrorNote, ICON_BTN, Skeleton, SourceBadge, prettyText, useLoad } from "./ui";
 
 type Turn = { q: string; a?: Answer; error?: string };
 
@@ -21,38 +23,38 @@ export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: Open
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <Status loading={suggested.loading} error={suggested.error} />
-        {suggested.data?.map((s) => (
-          <button key={s} onClick={() => ask(s)} disabled={busy}
-            className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 hover:border-cyan-500 hover:text-cyan-200 disabled:opacity-50">{s}</button>
-        ))}
+        {suggested.loading && <Skeleton rows={1} />}
+        {suggested.error && <ErrorNote error={suggested.error} />}
+        {suggested.data?.map((s) => <Chip key={s} onClick={() => ask(s)}>{s}</Chip>)}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="flex gap-2">
-        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Ask about the day…"
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-        <button disabled={busy || !text.trim()} className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Ask</button>
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Ask about the day…" aria-label="Question"
+          className="flex-1 rounded-md border border-line bg-bg px-3 py-2 text-sm text-fg" />
+        <button disabled={busy || !text.trim()} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50">
+          <MessageSquare {...ICON_BTN} aria-hidden />Ask
+        </button>
       </form>
       <Card title="Answers">
-        <div className="flex flex-col divide-y divide-slate-800">
-          <Status empty={!turns.length} emptyText="Ask a question or pick a suggestion." />
+        <div className="flex flex-col divide-y divide-line">
+          {!turns.length && <Empty icon={MessageSquare} title="No questions yet" hint="Pick a suggestion above or type your own question." />}
           {turns.map((t, i) => (
             <div key={turns.length - i} className="p-4">
-              <p className="text-sm font-semibold text-slate-200">Q: {t.q}</p>
-              {!t.a && !t.error && <p className="mt-1 text-sm text-slate-500">Thinking…</p>}
-              {t.error && <p className="mt-1 text-sm text-red-400">Error: {t.error}</p>}
+              <p className="text-sm font-semibold text-fg">{t.q}</p>
+              {!t.a && !t.error && <Skeleton rows={2} />}
+              {t.error && <ErrorNote error={t.error} />}
               {t.a && (
                 <>
-                  <p className="mt-1 text-sm text-slate-300">{t.a.text}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-fg">{prettyText(t.a.text)}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <Badge tone={t.a.source === "llm" ? "violet" : "slate"}>{t.a.llm_model ?? t.a.source}</Badge>
+                    <SourceBadge source={t.a.source} model={t.a.llm_model} />
                     {t.a.cited_frame_ids.map((id) => (
-                      <button key={id} onClick={() => openFrames([id], id)}
-                        className="rounded border border-cyan-800 px-1.5 font-mono text-[11px] text-cyan-300 hover:bg-cyan-900/40">{id}</button>
+                      <button key={id} onClick={() => openFrames([id], id)} title="Open in Explorer"
+                        className="rounded border border-line px-1.5 font-mono text-[11px] text-primary hover:bg-surface-2">{id}</button>
                     ))}
                     {t.a.cited_frame_ids.length > 1 && (
-                      <button onClick={() => openFrames(t.a!.cited_frame_ids, `answer: ${t.q}`)} className="text-[11px] text-cyan-400 underline">open all</button>
+                      <button onClick={() => openFrames(t.a!.cited_frame_ids, `Answer: ${t.q}`)} className="text-[11px] text-primary hover:underline">Open all in Explorer</button>
                     )}
                   </div>
                 </>

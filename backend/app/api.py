@@ -54,13 +54,24 @@ def build(llm: LLM | None) -> dict:
     write_rejected(conn, rejected)
     p = Pipeline(CFG, conn, llm)
     out: list[tuple[datetime, Event]] = []
-    for e in events:
+    timeline: list[tuple[datetime, tuple[str, Any]]] = []  # out + throttled telemetry, for GET /events
+    prev, pending = None, None
+    for n, e in enumerate(events):
+        if isinstance(e, TelemetryReading):  # keep state changes, every 10th reading, the latest before a frame
+            keep = e.state != prev or n % 10 == 0
+            timeline += [(e.ts, ("telemetry", e))] if keep else []
+            prev, pending = e.state, None if keep else e
+        elif pending:
+            timeline.append((pending.ts, ("telemetry", pending)))
+            pending = None
         emitted = p.process(e)
-        out += [(e.ts, ev) for ev in emitted + p.enrich(emitted)]
+        evs = [(e.ts, ev) for ev in emitted + p.enrich(emitted)]
+        out += evs
+        timeline += evs
     reader = sqlite3.connect(":memory:", check_same_thread=False)  # read-only after startup
     conn.backup(reader)
     reader.row_factory = sqlite3.Row
-    return {"db": reader, "events": out, "summary": summarise(conn, llm)}
+    return {"db": reader, "events": out, "timeline": timeline, "summary": summarise(conn, llm)}
 
 
 STATE = {"llm": build(LLM([], CFG.perception.llm_call_budget, CACHE)), "fallback": build(None)}
@@ -115,6 +126,13 @@ async def stream(mode: Mode = "llm", speed: Annotated[int, Query(ge=1, le=60)] =
             yield {"id": str(i), "event": kind, "data": json.dumps(data)}
         yield {"event": "done", "data": json.dumps({"kind": "done"})}
     return EventSourceResponse(events(), ping=15, headers={"X-Accel-Buffering": "no"})  # no proxy buffering
+
+
+@app.get("/events")
+def all_events(mode: Mode = "llm") -> list[dict]:
+    """The /stream events at once (plus throttled telemetry), so the UI can pause, step and seek locally."""
+    return [{"kind": k, "ts": ts.isoformat(), "line": "" if k == "telemetry" else _line(ts, k, p),
+             "payload": p.model_dump(mode="json")} for ts, (k, p) in STATE[mode]["timeline"]]
 
 
 @app.get("/frames")

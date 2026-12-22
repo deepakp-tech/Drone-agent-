@@ -1,12 +1,13 @@
 import { useState } from "react";
+import { CheckCircle2, FlaskConical, Play, ShieldCheck, XCircle } from "lucide-react";
 import { post } from "./api";
 import type { Diff, DiffAlert, EvalResults, FrameRow, InjectResult } from "./types";
-import { Badge, Card, Status, sevTone, useLoad } from "./App";
+import { Card, Empty, ErrorNote, ICON_BTN, ResolvedBadge, SevBadge, Skeleton, SourceBadge, UnverifiedBadge, Badge, pretty, useLoad } from "./ui";
 import { AlertCard } from "./Live";
 
 export default function Proof() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <DiffPanel />
       <InjectPanel />
       <EvalPanel />
@@ -19,14 +20,15 @@ function DiffPanel() {
   const d = diff.data;
   return (
     <Card title="LLM on vs off: alert outcomes">
-      <Status loading={diff.loading} error={diff.error} />
+      {diff.loading && <Skeleton rows={4} />}
+      {diff.error && <ErrorNote error={diff.error} />}
       {d && (
         <div className="flex flex-col gap-4 p-4">
-          <div className={`flex items-center gap-3 rounded-lg border p-4 ${d.identical ? "border-emerald-600 bg-emerald-950/40" : "border-red-600 bg-red-950/40"}`}>
-            <span className={`text-4xl ${d.identical ? "text-emerald-400" : "text-red-400"}`}>{d.identical ? "✓" : "✗"}</span>
+          <div className={`flex items-center gap-3 rounded-md border p-4 ${d.identical ? "border-emerald-400/40 bg-emerald-400/10" : "border-red-500/40 bg-red-500/10"}`}>
+            {d.identical ? <CheckCircle2 size={32} strokeWidth={1.75} className="text-emerald-300" aria-hidden /> : <XCircle size={32} strokeWidth={1.75} className="text-red-300" aria-hidden />}
             <div>
-              <p className="text-lg font-bold">{d.identical ? "Identical" : "Different"}</p>
-              <p className="text-sm text-slate-400">Rule, entity, zone, visit, severity, status and unverified flag of every alert, LLM run vs rules-only run. Rules decide; the LLM only explains.</p>
+              <p className="text-lg font-semibold text-fg">{d.identical ? "Identical" : "Different"}</p>
+              <p className="text-sm text-muted">Rule, entity, zone, visit, severity, status and unverified flag of every alert, LLM run vs rules-only run. Rules decide; the LLM only explains.</p>
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -42,15 +44,15 @@ function DiffPanel() {
 function DiffList({ title, rows }: { title: string; rows: DiffAlert[] }) {
   return (
     <div>
-      <h3 className="mb-2 text-xs font-semibold text-slate-400 uppercase">{title} ({rows.length})</h3>
-      <Status empty={!rows.length} emptyText="No alerts." />
-      <ul className="flex flex-col gap-1 font-mono text-xs">
+      <h3 className="mb-2 text-xs font-semibold text-muted">{title} ({rows.length})</h3>
+      {!rows.length && <Empty icon={ShieldCheck} title="No alerts" />}
+      <ul className="flex flex-col gap-1 text-sm">
         {rows.map((r, i) => (
-          <li key={i} className="flex flex-wrap items-center gap-1.5 rounded border border-slate-800 px-2 py-1.5">
-            <Badge tone={sevTone(r.severity)}>{r.severity}</Badge>{r.rule_id}
-            <span className="text-slate-500">{r.entity_id ?? "drone"} · {r.zone ?? "—"}{r.visit_no != null && ` · v${r.visit_no}`}</span>
-            {r.status === "resolved" && <Badge tone="green">resolved</Badge>}
-            {!!r.unverified && <Badge tone="amber">unverified</Badge>}
+          <li key={i} className="flex flex-wrap items-center gap-1.5 rounded border border-line px-2 py-1.5">
+            <SevBadge s={r.severity} /><span className="text-fg">{pretty(r.rule_id)}</span>
+            <span className="text-muted">{r.entity_id ? pretty(r.entity_id) : "Drone"} · {pretty(r.zone)}{r.visit_no != null && ` · visit ${r.visit_no}`}</span>
+            {r.status === "resolved" && <ResolvedBadge />}
+            {!!r.unverified && <UnverifiedBadge />}
           </li>
         ))}
       </ul>
@@ -72,41 +74,43 @@ function InjectPanel() {
 
   const r = res.data;
   return (
-    <Card title="Inject a frame (sandbox, night time, persists nothing)">
+    <Card title="Inject a frame (sandbox at 02:30, persists nothing)">
       <div className="flex flex-col gap-3 p-4">
-        <textarea value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={500} rows={2}
-          className="rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm" placeholder="Describe what the drone sees…" />
+        <textarea value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={500} rows={2} aria-label="Frame description"
+          className="rounded-md border border-line bg-bg p-2 text-sm text-fg" placeholder="Describe what the drone sees…" />
         <div className="flex flex-wrap gap-2">
-          <select value={zone} onChange={(e) => setZone(e.target.value)} className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm">
-            <option value="">zone from text</option>
-            {zones.map((z) => <option key={z}>{z}</option>)}
+          <select value={zone} onChange={(e) => setZone(e.target.value)} aria-label="Zone" className="rounded-md border border-line bg-bg px-2 py-1.5 text-sm text-fg">
+            <option value="">Zone from text</option>
+            {zones.map((z) => <option key={z} value={z}>{pretty(z)}</option>)}
           </select>
           <button onClick={run} disabled={res.loading || !desc.trim()}
-            className="rounded-md bg-cyan-600 px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50">{res.loading ? "Running…" : "Run frame"}</button>
+            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-1.5 text-sm font-semibold text-on-primary disabled:opacity-50"><Play {...ICON_BTN} aria-hidden />{res.loading ? "Running…" : "Run frame"}</button>
         </div>
-        <Status loading={res.loading} error={res.error} />
+        {res.loading && <Skeleton rows={3} />}
+        {res.error && <ErrorNote error={res.error} />}
+        {!r && !res.loading && !res.error && <Empty icon={Play} title="No frame run yet" hint="Edit the description and press Run frame." />}
         {r && (
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="flex flex-col gap-3">
               <div>
-                <h3 className="mb-1 text-xs font-semibold text-slate-400 uppercase">Lines</h3>
-                <pre className="overflow-x-auto rounded bg-slate-950 p-2 text-xs whitespace-pre-wrap text-slate-300">{r.lines.join("\n") || "(none)"}</pre>
+                <h3 className="mb-1 text-xs font-semibold text-muted">Lines</h3>
+                <pre className="overflow-x-auto rounded bg-bg p-2 font-mono text-xs whitespace-pre-wrap text-fg">{r.lines.join("\n") || "(none)"}</pre>
               </div>
               <div>
-                <h3 className="mb-1 text-xs font-semibold text-slate-400 uppercase">Detections ({r.detections.length})</h3>
-                <Status empty={!r.detections.length} emptyText="Nothing detected." />
+                <h3 className="mb-1 text-xs font-semibold text-muted">Detections ({r.detections.length})</h3>
+                {!r.detections.length && <p className="text-sm text-muted">Nothing detected. Try naming a person or vehicle.</p>}
                 {r.detections.map((d, i) => (
-                  <div key={i} className="flex flex-wrap items-center gap-1.5 text-sm">
-                    {[d.color, d.make, d.model, d.subtype ?? d.type].filter(Boolean).join(" ")} · {d.action} · {d.zone}
-                    <Badge tone={d.confidence < 0.5 ? "amber" : "slate"}>conf {d.confidence.toFixed(2)}</Badge>
-                    <Badge tone={d.source === "llm" ? "violet" : "slate"}>{d.llm_model ?? d.source}</Badge>
+                  <div key={i} className="flex flex-wrap items-center gap-1.5 text-sm text-fg">
+                    {pretty([d.color, d.make, d.model, d.subtype ?? d.type].filter(Boolean).join(" "))} · {d.action} · {pretty(d.zone)}
+                    <Badge tone={d.confidence < 0.5 ? "amber" : "slate"}>Confidence {d.confidence.toFixed(2)}</Badge>
+                    <SourceBadge source={d.source} model={d.llm_model} />
                   </div>
                 ))}
               </div>
             </div>
             <div>
-              <h3 className="mb-1 text-xs font-semibold text-slate-400 uppercase">Alerts ({r.alerts.length})</h3>
-              <Status empty={!r.alerts.length} emptyText="No rule fired." />
+              <h3 className="mb-1 text-xs font-semibold text-muted">Alerts ({r.alerts.length})</h3>
+              {!r.alerts.length && <p className="text-sm text-muted">No rule fired for this frame.</p>}
               <div className="flex flex-col gap-2">{r.alerts.map((a) => <AlertCard key={a.id} a={a} />)}</div>
             </div>
           </div>
@@ -120,16 +124,16 @@ function EvalPanel() {
   const ev = useLoad<EvalResults>("/eval");
   return (
     <Card title="Eval results">
-      <Status loading={ev.loading} />
-      {ev.error && <p className="p-4 text-sm text-slate-500">Eval not run yet ({ev.error}).</p>}
+      {ev.loading && <Skeleton rows={3} />}
+      {ev.error && <Empty icon={FlaskConical} title="Eval not run yet" hint={<>Run <code className="font-mono">make eval</code>, then reload this tab.</>} />}
       {ev.data && (
         <table className="w-full text-left text-sm">
           <tbody>
             {Object.entries(ev.data).map(([k, v]) => (
-              <tr key={k} className="border-t border-slate-800 align-top">
-                <td className="px-4 py-2 font-mono text-xs text-slate-400">{k}</td>
-                <td className="px-4 py-2">{typeof v === "object" && v !== null
-                  ? <pre className="overflow-x-auto text-xs text-slate-300">{JSON.stringify(v, null, 2)}</pre> : String(v)}</td>
+              <tr key={k} className="border-t border-line align-top">
+                <td className="px-4 py-2 text-muted">{pretty(k)}</td>
+                <td className="px-4 py-2 text-fg">{typeof v === "object" && v !== null
+                  ? <pre className="overflow-x-auto font-mono text-xs">{JSON.stringify(v, null, 2)}</pre> : String(v)}</td>
               </tr>
             ))}
           </tbody>

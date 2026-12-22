@@ -42,12 +42,16 @@ export interface FrameRow {
   entity_id: string | null;
 }
 
-export interface LogLine { text: string; source: "llm" | "fallback" }
-export type StreamKind = "log" | "alert" | "alert_update" | "resolved" | "enriched";
-export type StreamMsg =
+export interface LogLine { text: string; source: "llm" | "fallback"; entity_id: string | null; signature: string | null; zone: string | null }
+export interface Telemetry {
+  ts: string; zone: string; altitude: number; battery: number;
+  state: "docked" | "patrolling" | "returning" | "charging"; lat: number | null; lon: number | null;
+}
+/** One item of GET /events (same shape as /stream data, plus throttled telemetry). */
+export type Ev =
   | { kind: "log"; ts: string; line: string; payload: LogLine }
-  | { kind: Exclude<StreamKind, "log">; ts: string; line: string; payload: Alert }
-  | { kind: "done" };
+  | { kind: "telemetry"; ts: string; line: ""; payload: Telemetry }
+  | { kind: "alert" | "alert_update" | "resolved" | "enriched"; ts: string; line: string; payload: Alert };
 
 export type DiffAlert = Pick<Alert, "rule_id" | "entity_id" | "zone" | "visit_no" | "severity" | "status" | "unverified">;
 export interface Diff { llm: DiffAlert[]; fallback: DiffAlert[]; identical: boolean }

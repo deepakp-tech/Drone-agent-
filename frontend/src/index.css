@@ -1,4 +1,19 @@
 @import "tailwindcss";
 
-@keyframes escalate { 0% { box-shadow: 0 0 0 0 rgb(239 68 68 / .9); transform: scale(1.03); } 100% { box-shadow: 0 0 0 12px rgb(239 68 68 / 0); transform: scale(1); } }
-.escalate { animation: escalate .9s ease-out 2; }
+@theme {
+  --color-bg: #0A0F1A;
+  --color-surface: #111827;
+  --color-surface-2: #1F2937;
+  --color-line: #1F2937;
+  --color-fg: #E5E7EB;
+  --color-muted: #9CA3AF;
+  --color-primary: #22D3EE;
+  --color-on-primary: #0A0F1A;
+}
+
+body { background: var(--color-bg); color: var(--color-fg); }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes escalate { 0% { box-shadow: 0 0 0 2px rgb(239 68 68 / .9); background-color: rgb(239 68 68 / .18); } 100% { box-shadow: 0 0 0 2px rgb(239 68 68 / 0); } }
+.escalate { animation: escalate 1.2s ease-out 1; }

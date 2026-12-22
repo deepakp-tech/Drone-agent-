@@ -25,6 +25,9 @@ from app.sources import read_scenario
 class LogLine(BaseModel):
     text: str  # "Blue Ford F150 spotted at garage, 12:00."
     source: Literal["llm", "fallback"]
+    entity_id: str | None = None  # structured fields so the UI needn't parse text
+    signature: str | None = None
+    zone: str | None = None
 
 
 Event = tuple[str, LogLine | Alert]  # kind: log | alert | alert_update | resolved | enriched
@@ -66,7 +69,8 @@ class Pipeline:
         if self.conn:
             db.write_frame(self.conn, fused, detections, entities)
         logs: list[Event] = [("log", LogLine(text=render_log(e, frame.ts, self.cfg.property.timezone),
-                                             source=d.source)) for d, e in zip(detections, entities, strict=True)]
+                                             source=d.source, entity_id=e.entity_id, signature=e.signature,
+                                             zone=e.zone)) for d, e in zip(detections, entities, strict=True)]
         candidates = [c for d, e in zip(detections, entities, strict=True)
                       for c in frame_rules(frame.frame_id, frame.ts, d, e, self.tracker.visits.values(), self.cfg)]
         return logs + [ev for c in candidates for ev in self.alerts.handle(c, self.clock.now())]

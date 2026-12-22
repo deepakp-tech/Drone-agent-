@@ -103,3 +103,15 @@ def test_rate_limit_429():
 def test_no_live_llm_calls():
     client.post("/inject", json={"description": "person standing at garage"})
     assert api.LIVE.calls == 0
+
+
+def test_events_timeline_ordered_with_throttled_telemetry():
+    rows = client.get("/events", params={"mode": "fallback"}).json()
+    assert [r["ts"] for r in rows] == sorted(r["ts"] for r in rows)
+    tel = [r for r in rows if r["kind"] == "telemetry"]
+    assert 0 < len(tel) < 150
+    assert {"zone", "state", "battery"} <= tel[0]["payload"].keys()
+    assert any(r["kind"] == "alert_update" and "Person loitering at main gate, 00:01." in r["line"]
+               for r in rows)
+    log = next(r for r in rows if r["kind"] == "log")["payload"]
+    assert log["entity_id"] and log["signature"].startswith("vehicle:truck") and log["zone"] == "garage"

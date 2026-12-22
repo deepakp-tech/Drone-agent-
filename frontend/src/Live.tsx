@@ -1,125 +1,183 @@
 import { useEffect, useRef, useState } from "react";
-import type { Alert, Mode, StreamKind, StreamMsg } from "./types";
-import { Badge, Card, Status, hhmm, sevClass, sevTone, type OpenFrames } from "./App";
+import {
+  BatteryWarning, BellRing, Car, CheckCircle2, ChevronDown, ChevronsRight, Gauge, Mountain, Pause, Play, RefreshCw,
+  RotateCcw, Scale, ShieldCheck, SkipForward, Truck, TrendingUp, User, WifiOff, type LucideIcon,
+} from "lucide-react";
+import type { Alert } from "./types";
+import type { OpenFrames } from "./App";
+import { KEY_MOMENTS, type LogEntry, type Player } from "./player";
+import {
+  Badge, Card, Chip, Empty, ErrorNote, GuardedBadge, ICON, ICON_BTN, RANK, ResolvedBadge, RuleBadge, SEV, Skeleton,
+  SourceBadge, UnverifiedBadge, Zone, hhmm, pretty,
+} from "./ui";
 
-const KINDS: StreamKind[] = ["log", "alert", "alert_update", "resolved", "enriched"];
-const RANK = { LOW: 1, MEDIUM: 2, HIGH: 3 };
-type Line = { id: number; ts: string; tag: string; text: string };
-type Run = "idle" | "running" | "done" | "error";
+const DRONE_RULES = new Set(["telemetry_gap", "low_battery", "altitude_out_of_band"]);
+const RULE_ICON: Record<string, LucideIcon> = { telemetry_gap: WifiOff, low_battery: BatteryWarning, altitude_out_of_band: Mountain };
+const FILTERS = ["All", "Alerts", "People", "Vehicles", "Drone"] as const;
+type Filter = (typeof FILTERS)[number];
+const ms = (iso: string) => new Date(iso).getTime();
 
-export default function Live({ mode, openFrames }: { mode: Mode; openFrames: OpenFrames }) {
-  const [speed, setSpeed] = useState(10);
-  const [run, setRun] = useState<Run>("idle");
-  const [lines, setLines] = useState<Line[]>([]);
-  const [alerts, setAlerts] = useState<Record<string, Alert>>({});
-  const [order, setOrder] = useState<string[]>([]);
-  const [flash, setFlash] = useState<Record<string, number>>({}); // alert id -> escalation count (re-keys the animation)
-  const es = useRef<EventSource | null>(null);
-  const logEnd = useRef<HTMLDivElement>(null);
-
-  const stop = () => { es.current?.close(); es.current = null; };
-  useEffect(() => stop, []);
-  // Braces matter: scrollIntoView now returns a Promise in Chrome, and React would call a returned value as cleanup.
-  useEffect(() => { logEnd.current?.scrollIntoView({ block: "nearest" }); }, [lines]);
-
-  function start() {
-    stop();
-    setLines([]); setAlerts({}); setOrder([]); setFlash({});
-    const src = new EventSource(`/stream?mode=${mode}&speed=${speed}`);
-    es.current = src;
-    setRun("running");
-    const onMsg = (ev: MessageEvent) => {
-      const m = JSON.parse(ev.data) as StreamMsg;
-      if (m.kind === "done") return;
-      const tag = m.kind === "log" ? m.payload.source : m.kind === "enriched" ? m.payload.enrichment_source ?? "rule" : "rule";
-      setLines((ls) => [...ls, { id: Number(ev.lastEventId), ts: m.ts, tag, text: m.line.replace(/^\[\w+\] /, "") }]);
-      if (m.kind === "log") return;
-      const a = m.payload;
-      setOrder((o) => (o.includes(a.id) ? o : [...o, a.id]));
-      setAlerts((prev) => {
-        if (prev[a.id] && RANK[a.severity] > RANK[prev[a.id].severity]) setFlash((f) => ({ ...f, [a.id]: (f[a.id] ?? 0) + 1 }));
-        return { ...prev, [a.id]: a };
-      });
-    };
-    KINDS.forEach((k) => src.addEventListener(k, onMsg));
-    src.addEventListener("done", () => { stop(); setRun("done"); });
-    // The server replays from the start on reconnect, so don't let EventSource retry: stop and offer a restart.
-    src.onerror = () => { stop(); setRun((r) => (r === "running" ? "error" : r)); };
-  }
-
-  const shown = [...order].reverse().map((id) => alerts[id]); // newest alert first
+export default function Live({ player: p, openFrames }: { player: Player; openFrames: OpenFrames }) {
+  if (p.loading) return <Card title="Replay"><Skeleton rows={6} /></Card>;
+  if (p.error) return <Card title="Replay"><ErrorNote error={p.error} /></Card>;
+  const all = p.order.map((id) => p.alerts[id]);
+  const open = all.filter((a) => a.status !== "resolved")
+    .sort((a, b) => RANK[b.severity] - RANK[a.severity] || b.first_ts.localeCompare(a.first_ts));
+  const resolved = all.filter((a) => a.status === "resolved");
+  const card = (a: Alert) => <AlertCard key={`${a.id}-${p.escalatedAt[a.id] ?? 0}`} a={a} escalated={a.id in p.escalatedAt} openFrames={openFrames} />;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <button onClick={start} className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-500">
-          {run === "idle" ? "Start replay" : "Restart replay"}
-        </button>
-        <div className="flex rounded-lg border border-slate-700 p-0.5 text-xs">
-          {[1, 10, 60].map((s) => (
-            <button key={s} onClick={() => setSpeed(s)}
-              className={`rounded-md px-3 py-1.5 ${speed === s ? "bg-slate-700 text-white" : "text-slate-400"}`}>{s}x</button>
-          ))}
-        </div>
-        <span className="text-xs text-slate-500">
-          {run === "running" && "Replaying… (speed applies on restart)"}
-          {run === "done" && "Replay finished."}
-          {run === "error" && <span className="text-red-400">Connection lost. Restart the replay.</span>}
-        </span>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-2">
-        <Card title={`Log (${lines.length})`}>
-          <div className="h-[28rem] overflow-y-auto p-2 font-mono text-xs lg:h-[34rem]">
-            <Status empty={!lines.length} emptyText={run === "idle" ? "Press Start replay to stream the day." : "Waiting for events…"} />
-            {lines.map((l) => (
-              <div key={l.id} className="flex items-start gap-2 border-b border-slate-800/60 py-1">
-                <span className="text-slate-500">{hhmm(l.ts)}</span>
-                <Badge tone={l.tag === "rule" ? "red" : l.tag === "llm" ? "violet" : "slate"}>{l.tag}</Badge>
-                <span className="text-slate-300">{l.text}</span>
-              </div>
-            ))}
-            <div ref={logEnd} />
+    <div className="flex flex-col gap-3 md:h-full">
+      <Controls p={p} />
+      <div className="grid gap-3 md:min-h-0 md:flex-1 md:grid-cols-5">
+        <Log p={p} />
+        <Card title={`Alerts (${open.length} open)`} className="order-1 md:order-2 md:col-span-3">
+          <div className="flex max-h-[70vh] flex-col gap-2 overflow-y-auto p-3 md:max-h-none md:flex-1">
+            {!all.length && <Empty icon={ShieldCheck} title="No alerts yet" hint="Alerts appear here as rules fire during the replay." />}
+            {open.map(card)}
+            {!!resolved.length && (
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-xs font-semibold text-muted">
+                  <ChevronDown {...ICON} className="transition group-open:rotate-180" aria-hidden />Resolved ({resolved.length})
+                </summary>
+                <div className="mt-2 flex flex-col gap-2">{resolved.map(card)}</div>
+              </details>
+            )}
           </div>
         </Card>
-        </div>
-        <div className="lg:col-span-3">
-          <Card title={`Alerts (${shown.length})`}>
-            <div className="flex h-[28rem] flex-col gap-2 overflow-y-auto p-2 lg:h-[34rem]">
-              <Status empty={!shown.length} emptyText="No alerts yet." />
-              {shown.map((a) => <AlertCard key={`${a.id}-${flash[a.id] ?? 0}`} a={a} escalated={!!flash[a.id]} openFrames={openFrames} />)}
-            </div>
-          </Card>
-        </div>
       </div>
     </div>
   );
 }
 
-export function AlertCard({ a, escalated, openFrames }: { a: Alert; escalated?: boolean; openFrames?: OpenFrames }) {
-  const canOpen = !!openFrames && a.frame_ids.length > 0;
+function Controls({ p }: { p: Player }) {
+  const start = p.evs.length ? ms(p.evs[0].ts) : 0, end = p.evs.length ? ms(p.evs[p.evs.length - 1].ts) : 1;
+  const pos = (iso: string) => `${((ms(iso) - start) / (end - start)) * 100}%`;
+  const btn = "inline-flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-fg hover:bg-surface-2";
   return (
-    <button disabled={!canOpen} onClick={() => openFrames?.(a.frame_ids, `${a.rule_id} (${a.id})`)}
-      className={`w-full rounded-lg border p-3 text-left transition ${sevClass(a.severity)} ${escalated ? "escalate" : ""} ${canOpen ? "cursor-pointer hover:brightness-125" : "cursor-default"} ${a.status === "resolved" ? "opacity-60" : ""}`}>
+    <div className="flex shrink-0 flex-col gap-3 rounded-lg border border-line bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button onClick={p.toggle} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-1.5 text-sm font-semibold text-on-primary hover:brightness-110">
+          {p.playing ? <><Pause {...ICON_BTN} aria-hidden />Pause</> : <><Play {...ICON_BTN} aria-hidden />{p.done ? "Replay again" : p.idx ? "Resume" : "Play"}</>}
+        </button>
+        <button onClick={p.step} disabled={p.done} className={`${btn} disabled:opacity-50`} title="Step to next event"><SkipForward {...ICON_BTN} aria-hidden />Step</button>
+        <button onClick={p.restart} className={btn} title="Restart from the beginning"><RotateCcw {...ICON_BTN} aria-hidden />Restart</button>
+        <div className="flex items-center gap-1 rounded-md border border-line p-0.5 text-xs" role="group" aria-label="Replay speed">
+          <Gauge {...ICON_BTN} className="mx-1 text-muted" aria-label="Speed" />
+          {[1, 10, 60].map((s) => (
+            <button key={s} onClick={() => p.setSpeed(s)} aria-pressed={p.speed === s}
+              className={`rounded px-2.5 py-1 ${p.speed === s ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{s}x</button>
+          ))}
+        </div>
+        <span className="text-xs text-muted" aria-live="polite">{p.done ? "Replay finished." : p.playing ? "Replaying…" : p.idx ? "Paused." : ""}</span>
+      </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone={sevTone(a.severity)}>{a.severity}</Badge>
-        <span className="font-semibold text-slate-100">{a.message}</span>
-        <span className="ml-auto font-mono text-xs text-slate-400">{hhmm(a.first_ts)}{a.last_ts !== a.first_ts && `–${hhmm(a.last_ts)}`}</span>
+        <span className="text-xs text-muted">Key moments:</span>
+        {KEY_MOMENTS.map((m) => <Chip key={m} onClick={() => p.jump(m)}><ChevronsRight {...ICON} aria-hidden /><span className="font-mono">{m}</span></Chip>)}
       </div>
-      <div className="mt-1.5 flex flex-wrap gap-1.5">
-        <Badge>{a.rule_id}</Badge>
-        {a.status === "resolved" && <Badge tone="green">resolved</Badge>}
-        {!!a.unverified && <Badge tone="amber">unverified</Badge>}
-        {!!a.action_guarded && <Badge tone="cyan">action guarded</Badge>}
-        {a.enrichment_source && <Badge tone="violet">{a.enrichment_model ?? a.enrichment_source}</Badge>}
-        {a.occurrences > 1 && <Badge>×{a.occurrences}</Badge>}
+      <div className="relative h-7 cursor-pointer rounded bg-surface-2" role="slider" aria-label="Replay timeline" aria-valuenow={p.idx} aria-valuemax={p.evs.length}
+        onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); p.seekMs(start + ((e.clientX - r.left) / r.width) * (end - start)); }}>
+        {p.evs.flatMap((ev) => ev.kind === "alert" ? [ev] : []).map((ev) => (
+          <span key={ev.payload.id} title={`${hhmm(ev.ts)} ${ev.payload.message}`} style={{ left: pos(ev.ts) }}
+            className={`absolute top-1 bottom-1 w-1 -translate-x-1/2 rounded-sm ${SEV[ev.payload.severity].stripe}`} />
+        ))}
+        {p.now && <span className="absolute -top-0.5 -bottom-0.5 w-0.5 bg-primary" style={{ left: pos(p.now) }} aria-hidden />}
+        <span className="absolute bottom-0 left-1 font-mono text-[11px] text-muted">{p.evs.length ? hhmm(p.evs[0].ts) : ""}</span>
+        <span className="absolute right-1 bottom-0 font-mono text-[11px] text-muted">{p.evs.length ? hhmm(p.evs[p.evs.length - 1].ts) : ""}</span>
       </div>
-      {a.explanation && <p className="mt-2 text-sm text-slate-300">{a.explanation}</p>}
-      {a.suggested_action && <p className="mt-1 text-sm text-cyan-200">→ {a.suggested_action}</p>}
-      <p className="mt-1 text-xs text-slate-500">
-        {a.zone ?? "—"}{a.entity_id && ` · ${a.entity_id}`}{" · "}
-        {a.frame_ids.length ? `${a.frame_ids.length} frame(s)${canOpen ? ", click to open" : ""}` : "drone alert, no frames"}
-      </p>
-    </button>
+    </div>
+  );
+}
+
+function Log({ p }: { p: Player }) {
+  const [filter, setFilter] = useState<Filter>("All");
+  const [openMobile, setOpenMobile] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const rows = p.log.filter((e) => matches(e, filter));
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [rows.length]);
+  return (
+    <Card className="order-2 md:order-1 md:col-span-2" title={`Log (${rows.length})`}
+      right={<button onClick={() => setOpenMobile((o) => !o)} className="text-xs text-primary md:hidden" aria-expanded={openMobile}>{openMobile ? "Hide" : "Show"}</button>}>
+      <div className={`${openMobile ? "flex" : "hidden"} min-h-0 flex-1 flex-col md:flex`}>
+        <div className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2">
+          {FILTERS.map((f) => <Chip key={f} active={filter === f} onClick={() => setFilter(f)}>{f}</Chip>)}
+        </div>
+        <div ref={box} className="max-h-[60vh] min-h-0 flex-1 overflow-y-auto px-3 py-1 text-sm leading-normal md:max-h-none">
+          {!rows.length && <Empty icon={Play} title={p.idx ? "No events match this filter" : "Nothing replayed yet"} hint={p.idx ? "Pick another filter." : "Press Play or jump to a key moment."} />}
+          {rows.map((e) => <LogRow key={e.i} e={e} />)}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function matches({ ev }: LogEntry, f: Filter): boolean {
+  const who = ev.kind === "log" ? ev.payload.signature ?? "" : ev.payload.entity_id ?? "";
+  if (f === "Alerts") return ev.kind !== "log";
+  if (f === "People") return who.includes("person");
+  if (f === "Vehicles") return who.includes("vehicle");
+  if (f === "Drone") return ev.kind !== "log" && DRONE_RULES.has(ev.payload.rule_id);
+  return true;
+}
+
+function LogRow({ e: { ev, escalated } }: { e: LogEntry }) {
+  let Icon: LucideIcon | null, text: string, tone = "text-muted";
+  if (ev.kind === "log") {
+    const [type, subtype] = (ev.payload.signature ?? "").split(":");
+    Icon = type === "person" ? User : type === "vehicle" ? (subtype === "car" ? Car : Truck) : null;
+    text = ev.payload.text.replace(/, \d\d:\d\d\.$/, "");
+  } else {
+    const a = ev.payload;
+    tone = ev.kind === "resolved" ? "text-emerald-300" : SEV_TEXT[a.severity];
+    Icon = ev.kind === "resolved" ? CheckCircle2 : RULE_ICON[a.rule_id] ?? (ev.kind === "alert" ? BellRing : escalated ? TrendingUp : RefreshCw);
+    const label = ev.kind === "alert" ? `New ${SEV[a.severity].label.toLowerCase()} alert` : ev.kind === "resolved" ? "Resolved"
+      : escalated ? `Escalated to ${SEV[a.severity].label.toLowerCase()}` : "Re-notified";
+    text = `${label}: ${a.message}${a.unverified ? " (unverified)" : ""}`;
+  }
+  return (
+    <div className="flex items-start gap-2 border-b border-line/70 py-1.5">
+      <span className="shrink-0 font-mono text-xs leading-5 text-muted">{hhmm(ev.ts)}</span>
+      <span className={`mt-0.5 w-3.5 shrink-0 ${tone}`}>{Icon && <Icon {...ICON} aria-hidden />}</span>
+      <span className="flex-1 text-fg">{text}</span>
+      {ev.kind === "log" ? <SourceBadge source={ev.payload.source} /> : <Badge icon={Scale} title={`Rule: ${ev.payload.rule_id}`}>Rule</Badge>}
+    </div>
+  );
+}
+const SEV_TEXT = { HIGH: "text-red-300", MEDIUM: "text-amber-200", LOW: "text-sky-200" } as const;
+const DO_NOW = { HIGH: "bg-red-500/15", MEDIUM: "bg-amber-400/15", LOW: "bg-sky-400/15" } as const;
+
+export function AlertCard({ a, escalated, openFrames }: { a: Alert; escalated?: boolean; openFrames?: OpenFrames }) {
+  const resolved = a.status === "resolved";
+  const Icon = resolved ? CheckCircle2 : SEV[a.severity].icon;
+  return (
+    <article className={`relative shrink-0 overflow-hidden rounded-md border border-line bg-surface py-3 pr-3 pl-4 ${escalated && !resolved ? "escalate" : ""}`}>
+      <span className={`absolute inset-y-0 left-0 w-1 ${resolved ? "bg-slate-600" : SEV[a.severity].stripe}`} aria-hidden />
+      <div className="flex items-start gap-2">
+        <Icon {...ICON_BTN} className={`mt-0.5 shrink-0 ${resolved ? "text-emerald-300" : SEV_TEXT[a.severity]}`} aria-label={resolved ? "Resolved" : SEV[a.severity].label} />
+        <h3 className={`flex-1 font-semibold ${resolved ? "text-muted" : "text-fg"}`}>{a.message}</h3>
+        <span className="shrink-0 font-mono text-xs text-muted">{hhmm(a.first_ts)}{a.last_ts !== a.first_ts && `–${hhmm(a.last_ts)}`}</span>
+      </div>
+      {a.suggested_action && (
+        <div className={`mt-2 flex gap-2 rounded px-3 py-2 text-sm ${resolved ? "bg-surface-2" : DO_NOW[a.severity]}`}>
+          <span className="shrink-0 font-semibold text-fg">{resolved ? "Was:" : "Do now:"}</span><span className={resolved ? "text-muted" : "text-fg"}>{a.suggested_action}</span>
+        </div>
+      )}
+      {a.explanation && <p className="mt-2 text-sm text-muted">{a.explanation}</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+        {escalated && <Badge tone="red" icon={TrendingUp}>Escalated</Badge>}
+        {resolved && <ResolvedBadge />}
+        <RuleBadge rule={a.rule_id} />
+        {!!a.unverified && <UnverifiedBadge />}
+        {!!a.action_guarded && <GuardedBadge />}
+        {a.enrichment_source && <SourceBadge source={a.enrichment_source} model={a.enrichment_model} />}
+        <Zone zone={a.zone} />
+        {a.entity_id && <span>· {pretty(a.entity_id)}</span>}
+        {a.occurrences > 1 && <span>· seen {a.occurrences}×</span>}
+        {openFrames && a.frame_ids.length > 0 && (
+          <button onClick={() => openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`)} className="ml-auto text-primary underline-offset-2 hover:underline">
+            View {a.frame_ids.length} frame{a.frame_ids.length > 1 ? "s" : ""}
+          </button>
+        )}
+      </div>
+    </article>
   );
 }
