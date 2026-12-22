@@ -70,7 +70,7 @@ def run(llm: LLM | None, scenario: Path = SCENARIO):
     return conn, run_scenario(scenario, CFG, conn, llm)
 
 
-def alert_rows(conn, drop=("source", "explanation", "suggested_action")) -> list[dict]:
+def alert_rows(conn, drop=("enrichment_source", "explanation", "suggested_action")) -> list[dict]:
     rows = [dict(r) for r in conn.execute("SELECT * FROM alerts ORDER BY id")]
     return [{k: v for k, v in r.items() if k not in drop} for r in rows]
 
@@ -144,9 +144,10 @@ def test_t14_llm_failure_falls_back_everywhere_with_same_alerts():
     assert stub.prompts  # the LLM was tried
     assert {r[0] for r in conn.execute("SELECT DISTINCT source FROM detections")} == {"fallback"}
     assert {r[0] for r in conn.execute("SELECT DISTINCT source FROM alerts")} == {"template"}
-    assert not any(kind == "enriched" for _, (kind, _) in events)
+    assert {r[0] for r in conn.execute("SELECT DISTINCT enrichment_source FROM alerts")} == {"fallback"}
+    assert {p.enrichment_source for _, (k, p) in events if k == "enriched"} == {"fallback"}
     assert summarise(conn, llm).source == "fallback"
-    assert alert_rows(conn, drop=()) == alert_rows(base, drop=())
+    assert alert_rows(conn, drop=("enrichment_source",)) == alert_rows(base, drop=("enrichment_source",))
 
 
 # --- T15: injection is inert and never reaches a prompt after Perception ---
@@ -174,7 +175,7 @@ def test_t15_injected_frame_changes_no_alert_and_never_reaches_later_prompts(tmp
     assert any(injected in p for name, p in stub.prompts if name == "DetectionList")
 
 
-# --- T17: triage changes only explanation, suggested_action, source ---
+# --- T17: triage changes only explanation, suggested_action, enrichment_source; never source ---
 
 def test_t17_enrich_changes_only_allowed_fields():
     a = Alert(id="a001", rule_id="person_loitering", severity="HIGH", entity_id="person_1", zone="main_gate",
@@ -184,17 +185,19 @@ def test_t17_enrich_changes_only_allowed_fields():
                     visit_started=TS, first_seen=TS, last_seen=TS, last_confirmed_ts=TS, zone="main_gate",
                     zone_since=TS, dwell_s=600)
     before = a.model_dump()
-    assert enrich(a, e, 41.0, LLM(StubModel({"Triage": TRIAGE}), 10))
+    enrich(a, e, 41.0, LLM(StubModel({"Triage": TRIAGE}), 10))
     changed = {k for k, v in a.model_dump().items() if before[k] != v}
-    assert changed == {"explanation", "suggested_action", "source"}
-    assert (a.explanation, a.suggested_action, a.source) == (TRIAGE["explanation"], TRIAGE["suggested_action"], "llm")
+    assert changed == {"explanation", "suggested_action", "enrichment_source"}
+    assert (a.explanation, a.suggested_action, a.enrichment_source, a.source) == \
+        (TRIAGE["explanation"], TRIAGE["suggested_action"], "llm", "template")
 
 
 def test_t17_llm_run_keeps_alert_rows_and_lines_identical_to_fallback_run():
     base, base_events = run(None)
     conn, events = run(LLM(good_stub(), budget=10_000))
     assert alert_rows(conn) == alert_rows(base)
-    assert {r[0] for r in conn.execute("SELECT DISTINCT source FROM alerts")} == {"llm"}
+    assert {r[0] for r in conn.execute("SELECT DISTINCT source FROM alerts")} == {"template"}
+    assert {r[0] for r in conn.execute("SELECT DISTINCT enrichment_source FROM alerts")} == {"llm"}
     assert [(k, p.message, p.severity) for _, (k, p) in events if k in ("alert", "alert_update", "resolved")] == \
         [(k, p.message, p.severity) for _, (k, p) in base_events if k != "log"]
     assert sum(k == "enriched" for _, (k, _) in events) > sum(k == "alert" for _, (k, _) in base_events)

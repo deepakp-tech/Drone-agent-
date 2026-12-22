@@ -1,6 +1,7 @@
 """Triage enrichment (ARCH §6.7): explains an alert after it was persisted and emitted.
 
-Input is structured fields only (never frame text). It may change explanation, suggested_action and source;
+Input is structured fields only (never frame text). It may change explanation, suggested_action and
+enrichment_source (never `source`, which describes the rule-written message);
 whether the alert exists, its severity and its message stay with the rules. On failure the template stays.
 """
 
@@ -27,14 +28,14 @@ class Triage(BaseModel):
 
 
 def enrich(alert: Alert, entity: EntityState | None, minutes_unobserved_before_this_frame: float | None,
-           llm: LLM) -> bool:
-    """Updates the alert in place; returns False (template kept) when the LLM is unavailable."""
+           llm: LLM) -> None:
+    """Updates the alert in place; when the LLM is unavailable the template action stays (`fallback`)."""
     data = {"alert": alert.model_dump(mode="json", include=ALERT_FIELDS),
             "entity": entity.model_dump(mode="json", include=ENTITY_FIELDS) if entity else None,
             "minutes_unobserved_before_this_frame": minutes_unobserved_before_this_frame}
     try:
         t = llm.structured("triage", VERSION, SYSTEM, json.dumps(data, sort_keys=True), Triage)
     except LLMUnavailable:
-        return False
-    alert.explanation, alert.suggested_action, alert.source = t.explanation, t.suggested_action, "llm"
-    return True
+        alert.enrichment_source = "fallback"
+        return
+    alert.explanation, alert.suggested_action, alert.enrichment_source = t.explanation, t.suggested_action, "llm"

@@ -41,10 +41,11 @@ def run(scenario: Annotated[Path, typer.Argument()] = SCENARIO,
     cfg, conn, out = _build(scenario, model)
     for ts, (kind, p) in out:
         if kind == "enriched":
-            typer.echo(f"[{p.source}]   {p.id} {p.explanation} Suggested: {p.suggested_action}")
-            continue
-        line = p.text if kind == "log" else render_alert(p, ts, cfg.property.timezone)
-        typer.echo(f"[{p.source}] {line}" + (f" ({kind})" if kind in ("alert_update", "resolved") else ""))
+            typer.echo(f"[{p.enrichment_source}]   {p.id} {p.explanation or ''} Suggested: {p.suggested_action}")
+        elif kind == "log":
+            typer.echo(f"[{p.source}] {p.text}")
+        else:  # rules decide alerts
+            typer.echo(f"[rule] {render_alert(p, ts, cfg.property.timezone)}" + ("" if kind == "alert" else f" ({kind})"))
     for kind, raw, reason in conn.execute("SELECT kind, raw, reason FROM rejected ORDER BY id"):
         typer.echo(f"[rejected] {kind} {json.loads(raw).get('frame_id', '?')}: {reason}")
     s = summarise(conn, model)

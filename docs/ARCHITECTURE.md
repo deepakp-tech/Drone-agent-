@@ -160,7 +160,8 @@ class Alert(BaseModel):
     last_notified_ts: datetime
     occurrences: int = 1
     unverified: bool = False
-    source: Literal["template", "llm"] = "template"
+    source: Literal["template"] = "template"   # describes message; rules write it, nothing changes it
+    enrichment_source: Literal["llm", "fallback"] | None = None   # Triage provenance (None = not triaged)
     status: Literal["new", "acknowledged", "resolved"] = "new"
 
 class Answer(BaseModel):  text: str; cited_frame_ids: list[str]; source: Literal["llm", "fallback"]

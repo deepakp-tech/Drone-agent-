@@ -12,7 +12,7 @@ from app.db import iso
 EVENT_COLS = ("d.frame_id, d.ts, d.zone, d.obj_type AS type, d.subtype, d.color, d.make, d.model, d.action, "
               "d.entity_id")
 ALERT_COLS = ("id, rule_id, severity, entity_id, zone, visit_no, message, suggested_action, explanation, frame_ids, "
-              "first_ts, last_ts, occurrences, unverified, source, status")
+              "first_ts, last_ts, occurrences, unverified, source, status, enrichment_source")
 
 
 def _cut(as_of: datetime | None) -> str:

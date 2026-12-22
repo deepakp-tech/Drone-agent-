@@ -82,8 +82,8 @@ class Pipeline:
         for a in (live[i] for i in ids):
             seen = self.observed_before.get(a.zone) if a.zone else None
             minutes = round((self.clock.now() - seen).total_seconds() / 60, 1) if seen else None
-            if enrich(a, self.tracker.entities.get(a.entity_id or ""), minutes, self.llm):
-                out.append(("enriched", a.model_copy(deep=True)))
+            enrich(a, self.tracker.entities.get(a.entity_id or ""), minutes, self.llm)
+            out.append(("enriched", a.model_copy(deep=True)))
         if out and self.conn:
             db.write_state(self.conn, self.tracker, self.alerts.alerts)
             self.conn.commit()

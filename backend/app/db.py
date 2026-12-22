@@ -28,7 +28,8 @@ CREATE TABLE visits (entity_id TEXT, visit_no INTEGER, start_ts TEXT, end_ts TEX
 CREATE TABLE alerts (id TEXT PRIMARY KEY, rule_id TEXT, severity TEXT, entity_id TEXT,
                      zone TEXT, visit_no INTEGER, message TEXT, suggested_action TEXT, explanation TEXT,
                      frame_ids TEXT, first_ts TEXT, last_ts TEXT, last_notified_ts TEXT,
-                     occurrences INTEGER, unverified INTEGER, source TEXT, status TEXT);
+                     occurrences INTEGER, unverified INTEGER, source TEXT, status TEXT,
+                     enrichment_source TEXT);
 CREATE TABLE rejected (id INTEGER PRIMARY KEY, kind TEXT, raw TEXT, reason TEXT);
 CREATE VIRTUAL TABLE frames_fts USING fts5(frame_id UNINDEXED, description);
 CREATE INDEX idx_frames_ts ON frames(ts);
