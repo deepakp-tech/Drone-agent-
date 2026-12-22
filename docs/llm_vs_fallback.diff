@@ -10,7 +10,7 @@
 > [llm] Blue Ford F150 spotted at garage, 12:10.
 > [llm] Blue Ford F150 spotted at main gate, 12:20.
 6a6
-> [llm]   a001 The drone reported a medium‑severity altitude deviation. Suggested: Inspect and recalibrate the drone's altitude controls.
+> [llm]   a001 The drone reported an out‑of‑band altitude while patrolling with sufficient battery. Suggested: Review and correct altitude settings via ground control.
 8c8
 < [fallback] Blue Ford F150 spotted at main gate, 17:30.
 ---
@@ -22,7 +22,7 @@
 < [fallback] Person spotted at main gate, 22:50.
 < [fallback] Person spotted at main gate, 22:55.
 ---
-> [llm]   a002 A blue Ford F150 entered the main_gate twice today, flagged as a low‑severity repeat entry. Suggested: Log the event and continue monitoring.
+> [llm]   a002 A blue Ford F150 entered the main_gate twice and the drone is currently observing the zone. Suggested: Dispatch security to inspect the vehicle immediately.
 > [llm] Blue Ford F150 spotted at garage, 17:40.
 > [llm] Blue Ford F150 spotted at main gate, 18:30.
 > [llm] Person spotted at main gate, 22:45.
@@ -31,7 +31,7 @@
 16c17,18
 < [fallback] Person spotted at main gate, 23:00.
 ---
-> [llm]   a003 A person was observed loitering at the main gate for about ten minutes. Suggested: Monitor the individual and consider alerting security if behavior continues.
+> [llm]   a003 A person is loitering at the main gate, observed by the drone. Suggested: Dispatch security to investigate the main gate immediately.
 > [llm] Person spotted at main gate, 23:00.
 18,19c20,21
 < [fallback] Person spotted at main gate, 23:05.
@@ -40,9 +40,9 @@
 > [llm] Person spotted at main gate, 23:05.
 > [llm] Person spotted at main gate, 23:10.
 20a23
-> [llm]   a004 The drone reports a high‑severity low‑battery condition. Suggested: Land the drone immediately and replace the battery.
+> [llm]   a004 The drone reports low battery while patrolling with 18% remaining. Suggested: Prepare to return to dock soon.
 21a25
-> [llm]   a005 The drone has lost telemetry, indicating a critical communication failure. Suggested: Initiate immediate recovery and diagnostic procedures.
+> [llm]   a005 The drone has lost telemetry while it is in the process of returning. Suggested: Complete the drone's return to the dock.
 24c28
 < [fallback] Person spotted at main gate, 00:01.
 ---
@@ -50,16 +50,16 @@
 26c30,31
 < [fallback] Person spotted at warehouse back, 01:30.
 ---
-> [llm]   a003 The main gate has been unwatched for 47 minutes, and a person was detected loitering there. Suggested: Re‑patrol main gate immediately.
+> [llm]   a003 High‑severity alert: person loitering at main gate, zone unwatched for 47 minutes. Suggested: Send security personnel to investigate immediately.
 > [llm] Person spotted at warehouse back, 01:30.
 28c33,34
 < [fallback] Dark van spotted at warehouse back, 02:10.
 ---
-> [llm]   a006 A person was detected at the warehouse back after hours. Suggested: Investigate the person at the warehouse back immediately.
+> [llm]   a006 A high‑severity, low‑confidence person detection was reported at the warehouse back while the drone is present. Suggested: Send security personnel to check the warehouse back area immediately.
 > [llm] Dark van spotted at warehouse back, 02:10.
 30a37,38
-> [llm]   a007 A dark van was detected at the back of the warehouse after hours. Suggested: Review camera footage and verify the vehicle's purpose.
-> [llm]   a008 A dark van was detected at the back of the warehouse. Suggested: Review live camera feed of the warehouse back area.
+> [llm]   a007 A dark van was detected at the back of the warehouse after hours while the drone is present. Suggested: Alert security personnel to investigate the van on site.
+> [llm]   a008 A dark van was detected at the warehouse back while the drone is present. Suggested: Alert security personnel to investigate the vehicle on site.
 32,40c40
 < [fallback] Summary: 22 frames, 2 people, 2 vehicles, 8 alerts, busiest zone main gate.
 < cd backend && /Users/saisk1411/drone-agent/.venv/bin/python -m app.cli ask "What objects were in the video?"
@@ -71,4 +71,4 @@
 < cd backend && /Users/saisk1411/drone-agent/.venv/bin/python -m app.cli ask "Did a helicopter land?"
 < [fallback] I can't answer that from the data.
 ---
-> [llm] Summary: The patrol recorded 8 alerts across 22 frames, with the busiest zone at main_gate, detecting 2 people and 2 vehicles, and new high‑severity alerts for person loitering and after‑hours presence alongside medium‑severity repeat vehicle entry and unknown vehicle in the warehouse back.
+> [llm] Summary: During the day the drones captured 22 frames, detected 2 people and 2 vehicles, logged 8 alerts with main_gate as the busiest zone, including new HIGH person_loitering, new HIGH after_hours_presence (twice), new MEDIUM unknown_vehicle_restricted, new LOW repeat_vehicle_entry, and resolved alerts for MEDIUM altitude_out_of_band, HIGH low_battery and HIGH telemetry_gap.

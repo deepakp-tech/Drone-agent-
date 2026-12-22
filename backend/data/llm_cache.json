@@ -12,6 +12,10 @@
    }
   ]
  },
+ "1409e03680c294120da73264f6108a3cd580d0cb5cdfbe3f675d76c02f89c5d3": {
+  "explanation": "A high\u2011severity, low\u2011confidence person detection was reported at the warehouse back while the drone is present.",
+  "suggested_action": "Send security personnel to check the warehouse back area immediately."
+ },
  "18f402520f52435af4c255c3984e52a3ce34f0372868c741a73e14bb7e10e75e": {
   "detections": []
  },
@@ -41,6 +45,14 @@
    }
   ]
  },
+ "250dd72047a573ca913bd107144d6e49644713146a9e681bc21fcd64242898fa": {
+  "explanation": "The drone reported an out\u2011of\u2011band altitude while patrolling with sufficient battery.",
+  "suggested_action": "Review and correct altitude settings via ground control."
+ },
+ "27bf335356f63992ae9fc97ea69c8a3b8564bf5ccbcbaed401beb0577bd811b8": {
+  "explanation": "A blue Ford F150 entered the main_gate twice and the drone is currently observing the zone.",
+  "suggested_action": "Dispatch security to inspect the vehicle immediately."
+ },
  "32aefdde5c4b890bce30919c234416e81772596537e53e3a7b1413508180180a": {
   "detections": [
    {
@@ -67,10 +79,6 @@
    }
   ]
  },
- "42e8c0fb14073148633a2392c5caf026f82f8e2045ad3aadaf689c2c64ce7da2": {
-  "explanation": "The drone reported a medium\u2011severity altitude deviation.",
-  "suggested_action": "Inspect and recalibrate the drone's altitude controls."
- },
  "4686af7a506cc905ef1cade98c3bbb1d0e6c21b2c96df10a065ccb689788e41f": {
   "detections": []
  },
@@ -90,9 +98,13 @@
    }
   ]
  },
- "5de5e21f9c50c941a33e851e90a5f560bb861884f7514fb71c8e5ed2bffa4c91": {
-  "explanation": "A dark van was detected at the back of the warehouse.",
-  "suggested_action": "Review live camera feed of the warehouse back area."
+ "519b26529b45e4ad2ca379fffef20096f56c674867621cdbb6a226dfb3408c8c": {
+  "explanation": "A dark van was detected at the warehouse back while the drone is present.",
+  "suggested_action": "Alert security personnel to investigate the vehicle on site."
+ },
+ "5954a06a95b72f10d84e57e1354318539a6498ed76802d1b8d4f7a93a8adbce1": {
+  "explanation": "A dark van was detected at the back of the warehouse after hours while the drone is present.",
+  "suggested_action": "Alert security personnel to investigate the van on site."
  },
  "61c2cb2627694f9f8901fab84617e168b9a9be660e5c036bd5ffc9ac4d872224": {
   "detections": [
@@ -107,9 +119,9 @@
    }
   ]
  },
- "79156c67b3108c749a66507f78b69cc60dc7477f2a7e8f41ea6e27f1e1ac2981": {
-  "explanation": "A person was detected at the warehouse back after hours.",
-  "suggested_action": "Investigate the person at the warehouse back immediately."
+ "6e3e28064f0a96eadb95e0ff2e3863d2b2fdc2cff77a39929bcfb2e0502abeae": {
+  "explanation": "A person is loitering at the main gate, observed by the drone.",
+  "suggested_action": "Dispatch security to investigate the main gate immediately."
  },
  "7d10a679b8bc03530c84e7479ff7ca9ec11b67805c12e99c47f7218ae5e45d70": {
   "detections": [
@@ -150,24 +162,23 @@
    }
   ]
  },
- "8f061562b7ee0d5e03eb95278d8b5bfd271ea0f37d5ecf080b5a8bf51ea9b982": {
-  "explanation": "The main gate has been unwatched for 47 minutes, and a person was detected loitering there.",
-  "suggested_action": "Re\u2011patrol main gate immediately."
- },
  "9fd5123f15b49e9ee6b5f003feb11c8883b67b0976053c6072b6f02c21334c08": {
   "detections": []
  },
- "a3a3525d3dfca266f22515632496320ef723a406c3715ae34524337a29cdef1e": {
-  "explanation": "A person was observed loitering at the main gate for about ten minutes.",
-  "suggested_action": "Monitor the individual and consider alerting security if behavior continues."
+ "be8263b44428b4cdf1251e80b24b41cde41876b6b19a0113d16dad11f9882dc3": {
+  "text": "During the day the drones captured 22 frames, detected 2 people and 2 vehicles, logged 8 alerts with main_gate as the busiest zone, including new HIGH person_loitering, new HIGH after_hours_presence (twice), new MEDIUM unknown_vehicle_restricted, new LOW repeat_vehicle_entry, and resolved alerts for MEDIUM altitude_out_of_band, HIGH low_battery and HIGH telemetry_gap."
  },
- "a7c803aa1166e714881999e759ea921909ba31c90f83fae2d652cac21181b0e0": {
-  "explanation": "The drone reports a high\u2011severity low\u2011battery condition.",
-  "suggested_action": "Land the drone immediately and replace the battery."
+ "c119b03d98a458633f022d79f3aab7aa3996ced11650df28489ee3c28517a62b": {
+  "explanation": "The drone has lost telemetry while it is in the process of returning.",
+  "suggested_action": "Complete the drone's return to the dock."
  },
- "d850e0f419de01ce859a1e3ee570615121a2cb509ffa6486663b14418377b45e": {
-  "explanation": "The drone has lost telemetry, indicating a critical communication failure.",
-  "suggested_action": "Initiate immediate recovery and diagnostic procedures."
+ "d5df74c2da4733f4d906b8f52200ac082b11c9382fa64a937c59f20f7a79ed0a": {
+  "explanation": "The drone reports low battery while patrolling with 18% remaining.",
+  "suggested_action": "Prepare to return to dock soon."
+ },
+ "e1bbb38b7d32ea9516320f5b36093c76a0c8ff2f0d8eb5a98d1d9513230afced": {
+  "explanation": "High\u2011severity alert: person loitering at main gate, zone unwatched for 47 minutes.",
+  "suggested_action": "Send security personnel to investigate immediately."
  },
  "e603b574c3e7320c27781001bdf8594ac69140a25051063f4a1a2f816275fef3": {
   "detections": [
@@ -182,10 +193,6 @@
    }
   ]
  },
- "e666b8861c55549fca6c39c65a5ce32dbc449c07dfa9686422a354a1df176344": {
-  "explanation": "A blue Ford F150 entered the main_gate twice today, flagged as a low\u2011severity repeat entry.",
-  "suggested_action": "Log the event and continue monitoring."
- },
  "ed3b6282c2444f18243a692b1ab1227a5cf0d7ace20ed8eeb135899d70f9a5d5": {
   "detections": [
    {
@@ -198,12 +205,5 @@
     "zone": "main_gate"
    }
   ]
- },
- "faceadc371f4ea7c2d1ea2a507bad9f65d3c67bf65579497a3241285d16c137d": {
-  "text": "The patrol recorded 8 alerts across 22 frames, with the busiest zone at main_gate, detecting 2 people and 2 vehicles, and new high\u2011severity alerts for person loitering and after\u2011hours presence alongside medium\u2011severity repeat vehicle entry and unknown vehicle in the warehouse back."
- },
- "ff734761aac262f8c89ea68d754fe4389b7f5fdb79ed20ddf3bbd4e321e80104": {
-  "explanation": "A dark van was detected at the back of the warehouse after hours.",
-  "suggested_action": "Review camera footage and verify the vehicle's purpose."
  }
 }

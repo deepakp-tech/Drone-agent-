@@ -83,7 +83,7 @@ class Pipeline:
             now = self.clock.now()
             seen = self.tracker.last_patrol_before(a.zone, now) if a.zone else None
             minutes = round((now - seen).total_seconds() / 60, 1) if seen else None
-            enrich(a, self.tracker.entities.get(a.entity_id or ""), minutes, self.llm)
+            enrich(a, self.tracker.entities.get(a.entity_id or ""), minutes, self.latest, self.llm)
             out.append(("enriched", a.model_copy(deep=True)))
         if out and self.conn:
             db.write_state(self.conn, self.tracker, self.alerts.alerts)

@@ -185,7 +185,7 @@ def test_t17_enrich_changes_only_allowed_fields():
                     visit_started=TS, first_seen=TS, last_seen=TS, last_confirmed_ts=TS, zone="main_gate",
                     zone_since=TS, dwell_s=600)
     before = a.model_dump()
-    enrich(a, e, 41.0, LLM(StubModel({"Triage": TRIAGE}), 10))
+    enrich(a, e, 41.0, None, LLM(StubModel({"Triage": TRIAGE}), 10))
     changed = {k for k, v in a.model_dump().items() if before[k] != v}
     assert changed == {"explanation", "suggested_action", "enrichment_source"}
     assert (a.explanation, a.suggested_action, a.enrichment_source, a.source) == \
@@ -244,3 +244,28 @@ def test_triage_coverage_comes_from_telemetry_and_safety_prompts_have_no_zone():
     assert all(t["note"] == "This alert concerns the drone itself." for t in safety)
     safety_prompts = [p for name, p in stub.prompts if name == "Triage" and '"note"' in p]
     assert not [z for z in CFG.zones for p in safety_prompts if z in p or z.replace("_", " ") in p]
+
+
+def test_triage_gets_unverified_observing_zone_and_drone_state():
+    stub = good_stub()
+    run(LLM(stub, budget=10_000))
+    triage = [json.loads(p.split("\n")[-1]) for name, p in stub.prompts if name == "Triage"]
+    zone = [t for t in triage if "note" not in t]
+    assert all(isinstance(t["drone_observing_zone"], bool) and "unverified" in t["alert"] for t in zone)
+    assert any(t["alert"]["unverified"] for t in zone)  # the 01:30 "possibly someone" frame
+    loiter = [t for t in zone if t["alert"]["rule_id"] == "person_loitering"]
+    assert loiter[-1]["drone_observing_zone"] is True  # 00:01: back at the gate, so no re-patrol advice
+    drone = {t["alert"]["rule_id"]: t["drone"] for t in triage if "note" in t}
+    assert drone["low_battery"] == {"state": "patrolling", "battery": 18.0}
+    assert drone["telemetry_gap"]["state"] == "returning"
+
+
+@pytest.mark.parametrize(("text", "source"), [
+    ("The day had a medium-severity repeat vehicle entry and high loitering at the gate.", "fallback"),
+    ("The day had a LOW repeat vehicle entry, a low battery and HIGH person loitering.", "llm"),
+])
+def test_summary_severity_words_must_match_the_alert_list(text, source):
+    conn, _ = run(None)
+    s = summarise(conn, LLM(StubModel({"Sentence": {"text": text}}), 10))
+    assert s.source == source
+    assert (s.text == text) == (source == "llm")
