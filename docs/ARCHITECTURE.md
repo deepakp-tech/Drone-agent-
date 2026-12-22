@@ -153,6 +153,7 @@ class Alert(BaseModel):
     visit_no: int | None               # None for telemetry rules
     message: str
     suggested_action: str | None
+    explanation: str | None = None     # Triage (LLM) only; message stays the rule's template
     frame_ids: list[str]               # capped at 50
     first_ts: datetime
     last_ts: datetime
@@ -393,7 +394,7 @@ One scenario run per DB. The API builds its DBs once at startup (section 11); no
 
 | Endpoint | Returns |
 |---|---|
-| `GET /stream?speed=10&mode=llm\|fallback` (SSE) | Per-client replay of the stored `log`, `alert`, `alert_update` events, each with an id. Each client gets its own stream; there is no global start or reset |
+| `GET /stream?speed=10&mode=llm\|fallback` (SSE) | Per-client replay of the stored `log`, `alert`, `alert_update`, `resolved`, `enriched` events, each with an id. Each client gets its own stream; there is no global start or reset |
 | `GET /frames?object=&color=&zone=&from=&to=&q=` | Indexed frames (`q` uses FTS5) |
 | `GET /alerts?severity=` | Alerts |
 | `GET /entities/{id}` | Entity and visit history |

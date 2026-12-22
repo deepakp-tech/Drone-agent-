@@ -7,10 +7,12 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from dotenv import load_dotenv
 
-from app.agent import answer_fallback
+from app.agent import answer_fallback, summarise
 from app.config import Config, load_config
 from app.db import connect
+from app.llm import LLM, make_llm
 from app.pipeline import Event, run_scenario
 from app.render import render_alert
 
@@ -21,20 +23,32 @@ RULES = BACKEND / "config" / "rules.yaml"
 app = typer.Typer(add_completion=False)
 
 
-def _build(scenario: Path) -> tuple[Config, sqlite3.Connection, list[tuple[datetime, Event]]]:
+def _build(scenario: Path, llm: LLM | None = None) -> tuple[Config, sqlite3.Connection, list[tuple[datetime, Event]]]:
     """Index the scenario into an in-memory DB (fast and deterministic, no stale file)."""
     cfg, conn = load_config(RULES), connect()
-    return cfg, conn, run_scenario(scenario, cfg, conn)
+    return cfg, conn, run_scenario(scenario, cfg, conn, llm)
 
 
 @app.command()
-def run(scenario: Annotated[Path, typer.Argument()] = SCENARIO) -> None:
-    cfg, conn, out = _build(scenario)
+def run(scenario: Annotated[Path, typer.Argument()] = SCENARIO,
+        llm: Annotated[bool, typer.Option("--llm", help="Use the LLM (cache first); default is fully offline")] = False,
+        write_cache: Annotated[bool, typer.Option("--write-cache", help="Save new LLM answers to the cache")] = False,
+        ) -> None:
+    model = None
+    if llm:
+        load_dotenv()
+        model = make_llm(load_config(RULES).perception, write_cache)
+    cfg, conn, out = _build(scenario, model)
     for ts, (kind, p) in out:
+        if kind == "enriched":
+            typer.echo(f"[{p.source}]   {p.id} {p.explanation} Suggested: {p.suggested_action}")
+            continue
         line = p.text if kind == "log" else render_alert(p, ts, cfg.property.timezone)
         typer.echo(f"[{p.source}] {line}" + (f" ({kind})" if kind in ("alert_update", "resolved") else ""))
     for kind, raw, reason in conn.execute("SELECT kind, raw, reason FROM rejected ORDER BY id"):
         typer.echo(f"[rejected] {kind} {json.loads(raw).get('frame_id', '?')}: {reason}")
+    s = summarise(conn, model)
+    typer.echo(f"[{s.source}] Summary: {s.text}")
 
 
 @app.command()

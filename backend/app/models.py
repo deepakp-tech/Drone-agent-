@@ -107,6 +107,7 @@ class Alert(BaseModel):
     visit_no: int | None  # None for telemetry rules
     message: str
     suggested_action: str | None
+    explanation: str | None = None  # Triage (LLM) only; message stays the rule's template
     frame_ids: list[str]  # capped at 50
     first_ts: UtcDatetime
     last_ts: UtcDatetime

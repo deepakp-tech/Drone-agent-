@@ -1,14 +1,19 @@
 """Question answering. Fallback: intent router + slots matched against DB values (FR-18, ARCH §6.9).
 
 Uses the query tools only, so answers are built from structured fields and cite frame ids.
+Summary (FR-20): one sentence by the LLM from structured stats, template fallback.
 """
 
+import json
 import re
 import sqlite3
 from datetime import datetime
 
+from pydantic import BaseModel, Field
+
 from app.fallbacks import normalise
-from app.models import Answer
+from app.llm import LLM, LLMUnavailable
+from app.models import Answer, Summary
 from app.query import count_visits, get_alerts, get_events, list_objects, summary_stats
 from app.render import describe, hhmm, zone_name
 
@@ -22,6 +27,13 @@ SYNONYMS = {
     **dict.fromkeys(["vehicle", "vehicles"], ("type", "vehicle")),
 }
 EVENT_WORDS = {"show", "list", "all", "when", "where", "events"}
+SUMMARY_VERSION = "summary-1"
+SUMMARY_SYSTEM = """Write one plain sentence summarising a day of drone security patrol for the property owner.
+Use only the JSON counts and alerts given. No lists, no speculation."""
+
+
+class Sentence(BaseModel):
+    text: str = Field(max_length=300)
 
 
 def _answer(text: str, cited: list[str] | None = None) -> Answer:
@@ -58,9 +70,7 @@ def answer_fallback(conn: sqlite3.Connection, question: str, tz: str) -> Answer:
         return _answer(f"{len(rows)} {sev + ' ' if sev else ''}alerts: {text}.",
                        [a["frame_ids"][0] for a in rows if a["frame_ids"]])
     if "summar" in q:
-        s = summary_stats(conn)
-        return _answer(f"{s['frames']} frames, {s['people']} people, {s['vehicles']} vehicles, {s['alerts']} alerts, "
-                       f"busiest zone {zone_name(s['busiest_zone'])}.")
+        return _answer(_summary_template(summary_stats(conn)))
     if "object" in q:
         return _objects(get_events(conn, limit=ALL))
     rows = get_events(conn, **slots, limit=ALL) if slots else []
@@ -76,6 +86,24 @@ def answer_fallback(conn: sqlite3.Connection, question: str, tz: str) -> Answer:
         text = ", ".join(f"{_time(r['ts'], tz)} {zone_name(r['zone'])}" for r in rows)
         return _answer(f"{len(rows)} {label + ' ' if label else ''}events: {text}.", [r["frame_id"] for r in rows])
     return _answer(CANT)
+
+
+def summarise(conn: sqlite3.Connection, llm: LLM | None = None) -> Summary:
+    s = summary_stats(conn)
+    if llm:
+        alerts = [{k: a[k] for k in ("rule_id", "severity", "zone", "status")} for a in get_alerts(conn)]
+        try:
+            out = llm.structured("summary", SUMMARY_VERSION, SUMMARY_SYSTEM,
+                                 json.dumps({"stats": s, "alerts": alerts}, sort_keys=True), Sentence)
+            return Summary(text=out.text, source="llm")
+        except LLMUnavailable:
+            pass
+    return Summary(text=_summary_template(s), source="fallback")
+
+
+def _summary_template(s: dict) -> str:
+    return (f"{s['frames']} frames, {s['people']} people, {s['vehicles']} vehicles, {s['alerts']} alerts, "
+            f"busiest zone {zone_name(s['busiest_zone'])}.")
 
 
 def _objects(rows: list[dict]) -> Answer:

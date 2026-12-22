@@ -39,12 +39,14 @@ class Tracker:
         self.entities: dict[str, EntityState] = {}
         self.visits: dict[tuple[str, int], VisitRecord] = {}
         self.absent_since: dict[str, datetime] = {}  # start of observed absence, per entity
+        self.observed: dict[str, datetime] = {}  # zone -> last frame time the drone was there
 
     def update(self, fused: FusedFrame, detections: list[Detection]) -> list[EntityState]:
         """One entity per detection, in order. Time is the frame's event timestamp."""
         now = fused.frame.ts
         out = [self._resolve(d, now) for d in detections]
         if fused.drone_zone:  # the frame observes the drone's zone, even with no detections
+            self.observed[fused.drone_zone] = now
             self._absence(fused.drone_zone, {e.entity_id for e in out}, now)
         return out
 

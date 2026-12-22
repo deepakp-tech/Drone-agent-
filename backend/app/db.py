@@ -26,7 +26,7 @@ CREATE TABLE entities (entity_id TEXT PRIMARY KEY, type TEXT, signature TEXT, vi
 CREATE TABLE visits (entity_id TEXT, visit_no INTEGER, start_ts TEXT, end_ts TEXT, left_by TEXT, zones TEXT,
                      PRIMARY KEY (entity_id, visit_no));
 CREATE TABLE alerts (id TEXT PRIMARY KEY, rule_id TEXT, severity TEXT, entity_id TEXT,
-                     zone TEXT, visit_no INTEGER, message TEXT, suggested_action TEXT,
+                     zone TEXT, visit_no INTEGER, message TEXT, suggested_action TEXT, explanation TEXT,
                      frame_ids TEXT, first_ts TEXT, last_ts TEXT, last_notified_ts TEXT,
                      occurrences INTEGER, unverified INTEGER, source TEXT, status TEXT);
 CREATE TABLE rejected (id INTEGER PRIMARY KEY, kind TEXT, raw TEXT, reason TEXT);
