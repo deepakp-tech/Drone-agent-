@@ -52,7 +52,7 @@ export default function Live({ player: p, openFrames }: { player: Player; openFr
 function Controls({ p }: { p: Player }) {
   const start = p.evs.length ? ms(p.evs[0].ts) : 0, end = p.evs.length ? ms(p.evs[p.evs.length - 1].ts) : 1;
   const pos = (iso: string) => `${((ms(iso) - start) / (end - start)) * 100}%`;
-  const btn = "inline-flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-fg hover:bg-surface-2";
+  const btn = "inline-flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-fg hover:bg-raised";
   return (
     <div className="flex shrink-0 flex-col gap-3 rounded-lg border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@ function Controls({ p }: { p: Player }) {
         <span className="text-xs text-muted">Key moments:</span>
         {KEY_MOMENTS.map((m) => <Chip key={m} onClick={() => p.jump(m)}><ChevronsRight {...ICON} aria-hidden /><span className="font-mono">{m}</span></Chip>)}
       </div>
-      <div className="relative h-7 cursor-pointer rounded bg-surface-2" role="slider" aria-label="Replay timeline" aria-valuenow={p.idx} aria-valuemax={p.evs.length}
+      <div className="relative h-7 cursor-pointer rounded bg-raised" role="slider" aria-label="Replay timeline" aria-valuenow={p.idx} aria-valuemax={p.evs.length}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); p.seekMs(start + ((e.clientX - r.left) / r.width) * (end - start)); }}>
         {p.evs.flatMap((ev) => ev.kind === "alert" ? [ev] : []).map((ev) => (
           <span key={ev.payload.id} title={`${hhmm(ev.ts)} ${ev.payload.message}`} style={{ left: pos(ev.ts) }}
@@ -127,7 +127,7 @@ function LogRow({ e: { ev, escalated } }: { e: LogEntry }) {
     text = ev.payload.text.replace(/, \d\d:\d\d\.$/, "");
   } else {
     const a = ev.payload;
-    tone = ev.kind === "resolved" ? "text-emerald-300" : SEV_TEXT[a.severity];
+    tone = ev.kind === "resolved" ? "text-ok" : SEV[a.severity].text;
     Icon = ev.kind === "resolved" ? CheckCircle2 : RULE_ICON[a.rule_id] ?? (ev.kind === "alert" ? BellRing : escalated ? TrendingUp : RefreshCw);
     const label = ev.kind === "alert" ? `New ${SEV[a.severity].label.toLowerCase()} alert` : ev.kind === "resolved" ? "Resolved"
       : escalated ? `Escalated to ${SEV[a.severity].label.toLowerCase()}` : "Re-notified";
@@ -142,28 +142,26 @@ function LogRow({ e: { ev, escalated } }: { e: LogEntry }) {
     </div>
   );
 }
-const SEV_TEXT = { HIGH: "text-red-300", MEDIUM: "text-amber-200", LOW: "text-sky-200" } as const;
-const DO_NOW = { HIGH: "bg-red-500/15", MEDIUM: "bg-amber-400/15", LOW: "bg-sky-400/15" } as const;
 
 export function AlertCard({ a, escalated, openFrames }: { a: Alert; escalated?: boolean; openFrames?: OpenFrames }) {
   const resolved = a.status === "resolved";
   const Icon = resolved ? CheckCircle2 : SEV[a.severity].icon;
   return (
-    <article className={`relative shrink-0 overflow-hidden rounded-md border border-line bg-surface py-3 pr-3 pl-4 ${escalated && !resolved ? "escalate" : ""}`}>
-      <span className={`absolute inset-y-0 left-0 w-1 ${resolved ? "bg-slate-600" : SEV[a.severity].stripe}`} aria-hidden />
+    <article data-alert-card className={`relative shrink-0 overflow-hidden rounded-md border py-3 pr-3 pl-4 ${resolved ? "border-line bg-surface" : SEV[a.severity].card} ${escalated && !resolved ? "escalate" : ""}`}>
+      <span className={`absolute inset-y-0 left-0 w-1 ${resolved ? "bg-line" : SEV[a.severity].stripe}`} aria-hidden />
       <div className="flex items-start gap-2">
-        <Icon {...ICON_BTN} className={`mt-0.5 shrink-0 ${resolved ? "text-emerald-300" : SEV_TEXT[a.severity]}`} aria-label={resolved ? "Resolved" : SEV[a.severity].label} />
+        <Icon {...ICON_BTN} className={`mt-0.5 shrink-0 ${resolved ? "text-ok" : SEV[a.severity].text}`} aria-label={resolved ? "Resolved" : SEV[a.severity].label} />
         <h3 className={`flex-1 font-semibold ${resolved ? "text-muted" : "text-fg"}`}>{a.message}</h3>
         <span className="shrink-0 font-mono text-xs text-muted">{hhmm(a.first_ts)}{a.last_ts !== a.first_ts && `–${hhmm(a.last_ts)}`}</span>
       </div>
       {a.suggested_action && (
-        <div className={`mt-2 flex gap-2 rounded px-3 py-2 text-sm ${resolved ? "bg-surface-2" : DO_NOW[a.severity]}`}>
+        <div className={`mt-2 flex gap-2 rounded px-3 py-2 text-sm ${resolved ? "bg-raised" : "bg-surface"}`}>
           <span className="shrink-0 font-semibold text-fg">{resolved ? "Was:" : "Do now:"}</span><span className={resolved ? "text-muted" : "text-fg"}>{a.suggested_action}</span>
         </div>
       )}
       {a.explanation && <p className="mt-2 text-sm text-muted">{a.explanation}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-        {escalated && <Badge tone="red" icon={TrendingUp}>Escalated</Badge>}
+        {escalated && <Badge tone="high" icon={TrendingUp}>Escalated</Badge>}
         {resolved && <ResolvedBadge />}
         <RuleBadge rule={a.rule_id} />
         {!!a.unverified && <UnverifiedBadge />}
@@ -173,7 +171,7 @@ export function AlertCard({ a, escalated, openFrames }: { a: Alert; escalated?: 
         {a.entity_id && <span>· {pretty(a.entity_id)}</span>}
         {a.occurrences > 1 && <span>· seen {a.occurrences}×</span>}
         {openFrames && a.frame_ids.length > 0 && (
-          <button onClick={() => openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`)} className="ml-auto text-primary underline-offset-2 hover:underline">
+          <button onClick={() => openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`)} className="ml-auto text-fg underline underline-offset-2 hover:text-primary">
             View {a.frame_ids.length} frame{a.frame_ids.length > 1 ? "s" : ""}
           </button>
         )}

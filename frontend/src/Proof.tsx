@@ -24,8 +24,8 @@ function DiffPanel() {
       {diff.error && <ErrorNote error={diff.error} />}
       {d && (
         <div className="flex flex-col gap-4 p-4">
-          <div className={`flex items-center gap-3 rounded-md border p-4 ${d.identical ? "border-emerald-400/40 bg-emerald-400/10" : "border-red-500/40 bg-red-500/10"}`}>
-            {d.identical ? <CheckCircle2 size={32} strokeWidth={1.75} className="text-emerald-300" aria-hidden /> : <XCircle size={32} strokeWidth={1.75} className="text-red-300" aria-hidden />}
+          <div className={`flex items-center gap-3 rounded-md border p-4 ${d.identical ? "border-ok/40 bg-ok/12" : "border-high/40 bg-high/12"}`}>
+            {d.identical ? <CheckCircle2 size={32} strokeWidth={1.75} className="text-ok" aria-hidden /> : <XCircle size={32} strokeWidth={1.75} className="text-high" aria-hidden />}
             <div>
               <p className="text-lg font-semibold text-fg">{d.identical ? "Identical" : "Different"}</p>
               <p className="text-sm text-muted">Rule, entity, zone, visit, severity, status and unverified flag of every alert, LLM run vs rules-only run. Rules decide; the LLM only explains.</p>
@@ -102,7 +102,7 @@ function InjectPanel() {
                 {r.detections.map((d, i) => (
                   <div key={i} className="flex flex-wrap items-center gap-1.5 text-sm text-fg">
                     {pretty([d.color, d.make, d.model, d.subtype ?? d.type].filter(Boolean).join(" "))} · {d.action} · {pretty(d.zone)}
-                    <Badge tone={d.confidence < 0.5 ? "amber" : "slate"}>Confidence {d.confidence.toFixed(2)}</Badge>
+                    <Badge tone={d.confidence < 0.5 ? "medium" : "neutral"}>Confidence {d.confidence.toFixed(2)}</Badge>
                     <SourceBadge source={d.source} model={d.llm_model} />
                   </div>
                 ))}
@@ -125,8 +125,9 @@ function EvalPanel() {
   return (
     <Card title="Eval results">
       {ev.loading && <Skeleton rows={3} />}
-      {ev.error && <Empty icon={FlaskConical} title="Eval not run yet" hint={<>Run <code className="font-mono">make eval</code>, then reload this tab.</>} />}
-      {ev.data && (
+      {ev.error && <ErrorNote error={ev.error} />}
+      {ev.data && !Object.keys(ev.data).length && <Empty icon={FlaskConical} title="Eval not run yet" hint={<>Run <code className="font-mono">make eval</code>, then reload this tab.</>} />}
+      {ev.data && !!Object.keys(ev.data).length && (
         <table className="w-full text-left text-sm">
           <tbody>
             {Object.entries(ev.data).map(([k, v]) => (

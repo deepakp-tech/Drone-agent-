@@ -50,7 +50,7 @@ def test_summary_diff_suggested_eval():
     d = client.get("/diff").json()
     assert d["identical"] is True and d["llm"] and len(d["llm"]) == len(d["fallback"])
     assert len(client.get("/suggested").json()) == 6
-    assert client.get("/eval").status_code in (200, 404)
+    assert client.get("/eval").status_code == 200  # {} until make eval has run
 
 
 def test_stream_yields_0001_alert_update(monkeypatch):

@@ -170,9 +170,7 @@ def diff() -> dict:
 
 @app.get("/eval")
 def eval_results() -> dict:
-    if not EVAL.exists():
-        raise HTTPException(404, "no eval results yet (make eval)")
-    return json.loads(EVAL.read_text())
+    return json.loads(EVAL.read_text()) if EVAL.exists() else {}  # {} = not run yet (a 404 logs a browser console error)
 
 
 @app.get("/suggested")

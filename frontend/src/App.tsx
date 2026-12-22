@@ -1,7 +1,7 @@
 import { Component, useState, type ReactNode } from "react";
-import { BatteryWarning, ChevronDown, MessageSquare, Radio, Search, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BatteryWarning, ChevronDown, MessageSquare, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import type { Health, Mode, Severity, Summary } from "./types";
-import { ICON, ICON_BTN, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad } from "./ui";
+import { ICON, ICON_BTN, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { usePlayer, type Player } from "./player";
 import Live from "./Live";
 import Explorer from "./Explorer";
@@ -47,7 +47,7 @@ function StatusStrip({ player, mode, setMode }: { player: Player; mode: Mode; se
   const open = Object.values(player.alerts).filter((a) => a.status !== "resolved");
   const count = (s: Severity) => open.filter((a) => a.severity === s).length;
   const t = player.telemetry;
-  const dot = health.loading ? "animate-pulse bg-slate-500" : health.error ? "bg-red-500" : health.data?.llm_available ? "bg-emerald-400" : "bg-amber-400";
+  const dot = health.loading ? "animate-pulse bg-low" : health.error ? "bg-high" : health.data?.llm_available ? "bg-ok" : "bg-medium";
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm">
       <div className="flex items-center gap-2">
@@ -56,15 +56,15 @@ function StatusStrip({ player, mode, setMode }: { player: Player; mode: Mode; se
         <span className="text-xs text-muted">{health.loading ? "checking..." : health.error ? "API unreachable" : health.data?.llm_available ? "AI online" : "AI offline, rules only"}</span>
       </div>
       <div className="flex items-center gap-2" title="Simulated time (property timezone)">
-        {player.playing && <span className="flex items-center gap-1 text-xs font-semibold text-red-300"><span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />LIVE</span>}
+        {player.playing && <span className="flex items-center gap-1 text-xs font-semibold text-high"><span className="h-2 w-2 animate-pulse rounded-full bg-high" />LIVE</span>}
         <span className="font-mono text-fg">{player.now ? hhmm(player.now) : "--:--"}</span>
       </div>
       <div className="flex items-center gap-3 text-xs text-muted" title="Drone, from the latest telemetry">
         {t ? <>
           <span className="text-fg">{pretty(t.state)}</span><Zone zone={t.zone} />
           <span className="flex items-center gap-1">
-            {t.battery < 20 && <BatteryWarning {...ICON} className="text-red-300" aria-label="Low battery" />}
-            <span className="h-1.5 w-12 overflow-hidden rounded bg-surface-2"><span className={`block h-full ${t.battery < 20 ? "bg-red-500" : t.battery < 50 ? "bg-amber-400" : "bg-emerald-400"}`} style={{ width: `${t.battery}%` }} /></span>
+            {t.battery < 20 && <BatteryWarning {...ICON} className="text-high" aria-label="Low battery" />}
+            <span className="h-1.5 w-12 overflow-hidden rounded bg-raised"><span className={`block h-full ${t.battery < 20 ? "bg-high" : t.battery < 50 ? "bg-medium" : "bg-ok"}`} style={{ width: `${t.battery}%` }} /></span>
             <span className="font-mono text-fg">{Math.round(t.battery)}%</span>
           </span>
         </> : <span>Drone: no telemetry yet</span>}
@@ -72,7 +72,7 @@ function StatusStrip({ player, mode, setMode }: { player: Player; mode: Mode; se
       <div className="flex items-center gap-1.5 text-xs">
         {(["HIGH", "MEDIUM", "LOW"] as Severity[]).map((s) => {
           const Icon = SEV[s].icon;
-          return <span key={s} title={`Open ${SEV[s].label} alerts`} className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 ${count(s) ? CHIP[s] : "border-line text-muted"}`}><Icon {...ICON} aria-hidden />{s === "MEDIUM" ? "MED" : s} {count(s)}</span>;
+          return <span key={s} title={`Open ${SEV[s].label} alerts`} className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 ${count(s) ? `${SEV[s].card} text-fg` : "border-line text-muted"}`}><Icon {...ICON} className={count(s) ? SEV[s].text : ""} aria-hidden />{s === "MEDIUM" ? "MED" : s} {count(s)}</span>;
         })}
         <span className="rounded border border-line px-2 py-0.5 text-muted">Open {open.length}</span>
       </div>
@@ -82,10 +82,10 @@ function StatusStrip({ player, mode, setMode }: { player: Player; mode: Mode; se
             className={`rounded px-3 py-1 ${mode === m ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{m === "llm" ? "LLM" : "Rules-only"}</button>
         ))}
       </div>
+      <ThemeToggle />
     </header>
   );
 }
-const CHIP: Record<Severity, string> = { HIGH: "border-red-500/40 bg-red-500/15 text-red-300", MEDIUM: "border-amber-400/40 bg-amber-400/15 text-amber-200", LOW: "border-sky-400/40 bg-sky-400/15 text-sky-200" };
 
 function DaySummary({ mode }: { mode: Mode }) {
   const summary = useLoad<Summary>(`/summary?mode=${mode}`);
@@ -96,9 +96,18 @@ function DaySummary({ mode }: { mode: Mode }) {
         {summary.data && <SourceBadge source={summary.data.source} model={summary.data.llm_model} />}
       </summary>
       <p className="mt-2 leading-relaxed text-fg">
-        {summary.loading ? <span className="text-muted">Loading summary…</span> : summary.error ? <span className="text-red-300">Summary unavailable: {summary.error}</span> : prettyText(summary.data?.text ?? "")}
+        {summary.loading ? <span className="text-muted">Loading summary…</span> : summary.error ? <span className="text-high">Summary unavailable: {summary.error}</span> : prettyText(summary.data?.text ?? "")}
       </p>
     </details>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, toggle] = useTheme();
+  const Icon = theme === "dark" ? Sun : Moon;
+  return (
+    <button onClick={toggle} aria-label="Toggle theme" title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+      className="rounded-md border border-line p-1.5 text-muted hover:text-fg"><Icon {...ICON_BTN} aria-hidden /></button>
   );
 }
 
@@ -109,9 +118,9 @@ class Guard extends Component<{ children: ReactNode }, { error?: Error }> {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-        Something broke, reload. <span className="text-red-300/80">({this.state.error.message})</span>
-        <button onClick={() => location.reload()} className="ml-3 rounded border border-red-400/60 px-2 py-0.5 text-xs">Reload</button>
+      <div className="rounded-lg border border-high/40 bg-high/12 p-4 text-sm text-fg">
+        Something broke, reload. <span className="text-muted">({this.state.error.message})</span>
+        <button onClick={() => location.reload()} className="ml-3 rounded border border-high/60 px-2 py-0.5 text-xs">Reload</button>
       </div>
     );
   }

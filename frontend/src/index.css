@@ -1,19 +1,41 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #0A0F1A;
-  --color-surface: #111827;
-  --color-surface-2: #1F2937;
-  --color-line: #1F2937;
-  --color-fg: #E5E7EB;
-  --color-muted: #9CA3AF;
-  --color-primary: #22D3EE;
-  --color-on-primary: #0A0F1A;
+/* Theme tokens. Every color in the app comes from these; scripts/contrast.mjs checks the text pairs. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0F17; --surface: #121826; --raised: #1A2232; --line: #263042;
+  --fg: #E6EAF2; --muted: #A3ADBF; --primary: #5B8DEF; --on-primary: #0B0F17; --ai: #A78BFA;
+  --high: #F04438; --medium: #F79009; --low: #94A3B8; --ok: #12B76A;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F7F9; --surface: #FFFFFF; --raised: #F9FAFB; --line: #E4E7EC;
+  --fg: #101828; --muted: #475467; --primary: #2563EB; --on-primary: #FFFFFF; --ai: #6D28D9;
+  --high: #D92D20; --medium: #B54708; --low: #475467; --ok: #067647;
 }
 
-body { background: var(--color-bg); color: var(--color-fg); }
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-ai: var(--ai);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --color-low: var(--low);
+  --color-ok: var(--ok);
+}
+
+body { background: var(--bg); color: var(--fg); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-@keyframes escalate { 0% { box-shadow: 0 0 0 2px rgb(239 68 68 / .9); background-color: rgb(239 68 68 / .18); } 100% { box-shadow: 0 0 0 2px rgb(239 68 68 / 0); } }
+@keyframes escalate {
+  0% { box-shadow: 0 0 0 2px var(--high); background-color: color-mix(in srgb, var(--high) 18%, var(--surface)); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
 .escalate { animation: escalate 1.2s ease-out 1; }

@@ -1,5 +1,5 @@
 // Shared UI pieces: tokens live in index.css (@theme); this file has badges, states, icons and text helpers.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { get } from "./api";
 import {
   AlertOctagon, AlertTriangle, CheckCircle2, CircleDashed, DoorOpen, EyeOff, HelpCircle, Home, Info, Lock,
@@ -26,10 +26,11 @@ export function pretty(id: string | null | undefined): string {
 /** Prettify snake_case ids inside free text (summary sentence). */
 export const prettyText = (t: string) => t.replace(/\b[a-z]+(?:_[a-z0-9]+)+\b/g, (m) => pretty(m));
 
-export const SEV: Record<Severity, { icon: LucideIcon; tone: Tone; stripe: string; label: string }> = {
-  HIGH: { icon: AlertOctagon, tone: "red", stripe: "bg-red-500", label: "High" },
-  MEDIUM: { icon: AlertTriangle, tone: "amber", stripe: "bg-amber-400", label: "Medium" },
-  LOW: { icon: Info, tone: "sky", stripe: "bg-sky-400", label: "Low" },
+/** Per severity: tone, stripe, text (accent text only on bg/surface), card tint (12%) + border. */
+export const SEV: Record<Severity, { icon: LucideIcon; tone: Tone; stripe: string; text: string; card: string; label: string }> = {
+  HIGH: { icon: AlertOctagon, tone: "high", stripe: "bg-high", text: "text-high", card: "bg-high/12 border-high/40", label: "High" },
+  MEDIUM: { icon: AlertTriangle, tone: "medium", stripe: "bg-medium", text: "text-medium", card: "bg-medium/12 border-medium/40", label: "Medium" },
+  LOW: { icon: Info, tone: "low", stripe: "bg-low", text: "text-low", card: "bg-low/12 border-low/40", label: "Low" },
 };
 export const RANK: Record<Severity, number> = { LOW: 1, MEDIUM: 2, HIGH: 3 };
 
@@ -39,41 +40,41 @@ export function Zone({ zone }: { zone: string | null | undefined }) {
   return <span className="inline-flex items-center gap-1"><Icon {...ICON} aria-hidden />{zone ? pretty(zone) : "Unobserved"}</span>;
 }
 
-type Tone = "slate" | "red" | "amber" | "sky" | "green" | "violet" | "cyan";
-const TONES: Record<Tone, string> = {
-  slate: "border-slate-500/60 text-slate-300",
-  red: "border-red-500/40 bg-red-500/15 text-red-300",
-  amber: "border-amber-400/40 bg-amber-400/15 text-amber-200",
-  sky: "border-sky-400/40 bg-sky-400/15 text-sky-200",
-  green: "border-emerald-400/40 bg-emerald-400/15 text-emerald-300",
-  violet: "border-violet-400/40 bg-violet-400/15 text-violet-200",
-  cyan: "border-cyan-400/40 bg-cyan-400/15 text-cyan-200",
+// Tinted badges: text stays fg (contrast on tints), the accent is on the border and icon.
+type Tone = "neutral" | "high" | "medium" | "low" | "ok" | "ai";
+const TONES: Record<Tone, [string, string]> = {
+  neutral: ["border-line text-muted", "text-muted"],
+  high: ["border-high/40 bg-high/12 text-fg", "text-high"],
+  medium: ["border-medium/40 bg-medium/12 text-fg", "text-medium"],
+  low: ["border-low/40 bg-low/12 text-fg", "text-low"],
+  ok: ["border-ok/40 bg-ok/12 text-fg", "text-ok"],
+  ai: ["border-ai/40 bg-ai/12 text-fg", "text-ai"],
 };
 
-export function Badge({ children, tone = "slate", icon: Icon, title }: { children: ReactNode; tone?: Tone; icon?: LucideIcon; title?: string }) {
+export function Badge({ children, tone = "neutral", icon: Icon, title }: { children: ReactNode; tone?: Tone; icon?: LucideIcon; title?: string }) {
   return (
-    <span title={title} className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-px text-[11px] leading-4 ${TONES[tone]}`}>
-      {Icon && <Icon size={12} strokeWidth={1.75} aria-hidden />}{children}
+    <span title={title} className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-px text-[11px] leading-4 ${TONES[tone][0]}`}>
+      {Icon && <Icon size={12} strokeWidth={1.75} className={TONES[tone][1]} aria-hidden />}{children}
     </span>
   );
 }
 
 export const SevBadge = ({ s }: { s: Severity }) => <Badge tone={SEV[s].tone} icon={SEV[s].icon}>{SEV[s].label}</Badge>;
 export const RuleBadge = ({ rule }: { rule: string }) => <Badge icon={Scale} title={`Rule: ${rule}`}>{pretty(rule)}</Badge>;
-export const ResolvedBadge = () => <Badge tone="green" icon={CheckCircle2}>Resolved</Badge>;
-export const UnverifiedBadge = () => <Badge tone="amber" icon={HelpCircle} title="Low-confidence detection">Unverified</Badge>;
-export const GuardedBadge = () => <Badge tone="sky" icon={ShieldAlert} title="AI suggestion replaced by the deterministic action guard">Guarded</Badge>;
+export const ResolvedBadge = () => <Badge tone="ok" icon={CheckCircle2}>Resolved</Badge>;
+export const UnverifiedBadge = () => <Badge tone="medium" icon={HelpCircle} title="Low-confidence detection">Unverified</Badge>;
+export const GuardedBadge = () => <Badge tone="low" icon={ShieldAlert} title="AI suggestion replaced by the deterministic action guard">Guarded</Badge>;
 
 /** "AI" (full model in the tooltip) or "Fallback" for deterministic output. */
 export function SourceBadge({ source, model }: { source: string | null | undefined; model?: string | null }) {
-  if (source === "llm") return <Badge tone="violet" icon={Sparkles} title={model ?? "LLM"}>AI</Badge>;
+  if (source === "llm") return <Badge tone="ai" icon={Sparkles} title={model ?? "LLM"}>AI</Badge>;
   return <Badge icon={CircleDashed} title="Deterministic fallback">Fallback</Badge>;
 }
 
 export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface-2" style={{ width: `${90 - i * 15}%` }} />)}
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-4 animate-pulse rounded bg-raised" style={{ width: `${90 - i * 15}%` }} />)}
     </div>
   );
 }
@@ -89,7 +90,7 @@ export function Empty({ icon: Icon, title, hint }: { icon: LucideIcon; title: st
 }
 
 export function ErrorNote({ error }: { error: string }) {
-  return <p className="flex items-center gap-2 p-4 text-sm text-red-300"><AlertOctagon {...ICON} aria-hidden />Error: {error}</p>;
+  return <p className="flex items-center gap-2 p-4 text-sm text-fg"><AlertOctagon {...ICON} className="text-high" aria-hidden />Error: {error}</p>;
 }
 
 export function Card({ title, children, right, className = "" }: { title: ReactNode; children: ReactNode; right?: ReactNode; className?: string }) {
@@ -125,3 +126,23 @@ export function useLoad<T>(path: string) {
   }, [path, n]);
   return { ...state, reload: () => setN((x) => x + 1) };
 }
+
+export type Theme = "dark" | "light";
+const root = () => document.documentElement;
+const subscribe = (cb: () => void) => {
+  const o = new MutationObserver(cb);
+  o.observe(root(), { attributes: true, attributeFilter: ["data-theme"] });
+  return () => o.disconnect();
+};
+/** Current theme (set before paint by index.html) and a toggle that remembers the choice. */
+export function useTheme(): [Theme, () => void] {
+  const theme = useSyncExternalStore(subscribe, () => (root().dataset.theme as Theme) ?? "dark");
+  const toggle = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    root().dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch { /* storage blocked: theme still applies for this visit */ }
+  };
+  return [theme, toggle];
+}
+/** A token's value for SVG/Recharts attributes (call inside a component that uses useTheme, so it re-reads). */
+export const tok = (name: string) => getComputedStyle(root()).getPropertyValue(`--${name}`).trim();

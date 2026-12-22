@@ -3,17 +3,17 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { Search, X } from "lucide-react";
 import type { Alert, FrameRow, Mode } from "./types";
 import type { Focus } from "./App";
-import { Badge, Card, Empty, ErrorNote, ICON, ICON_BTN, Skeleton, TZ, Zone, hhmm, pretty, useLoad } from "./ui";
+import { Badge, Card, Empty, ErrorNote, ICON, ICON_BTN, Skeleton, TZ, Zone, hhmm, pretty, tok, useLoad, useTheme } from "./ui";
 
 const OBJECTS = ["", "person", "vehicle", "truck", "van", "car", "package"];
 const empty = { object: "", color: "", zone: "", from: "", to: "", q: "" };
-const SEV_HEX = { HIGH: "#EF4444", MEDIUM: "#FBBF24", LOW: "#38BDF8" } as const;
 
 /** datetime-local value (property-local wall time) -> ISO with the property offset (Asia/Kolkata is fixed +05:30). */
 const toIso = (v: string) => (v ? `${v}:00+05:30` : "");
 const hourOf = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit" }) + ":00";
 
 export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focus: Focus; clearFocus: () => void }) {
+  useTheme(); // re-render on theme change so tok() re-reads the chart colors
   const [form, setForm] = useState(empty);
   const [applied, setApplied] = useState(empty);
   const params = new URLSearchParams({ mode });
@@ -55,7 +55,7 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
 
       {focus && (
         <div className="flex items-center gap-2 text-sm text-fg">
-          Showing frames for <Badge tone="cyan">{focus.label}</Badge>
+          Showing frames for <Badge>{focus.label}</Badge>
           <button onClick={clearFocus} className="inline-flex items-center gap-1 text-xs text-primary hover:underline"><X {...ICON} aria-hidden />Show all</button>
         </div>
       )}
@@ -65,12 +65,12 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
           {frames.loading ? <Skeleton /> : chart.length ? (
             <ResponsiveContainer>
               <BarChart data={chart}>
-                <CartesianGrid stroke="#1F2937" vertical={false} />
-                <XAxis dataKey="hour" stroke="#9CA3AF" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="#9CA3AF" fontSize={11} width={28} />
-                <Tooltip contentStyle={{ background: "#111827", border: "1px solid #1F2937", color: "#E5E7EB" }} cursor={{ fill: "#1F2937" }} />
-                {[...marks].map(([h, s]) => <ReferenceLine key={h} x={h} stroke={SEV_HEX[s]} strokeDasharray="3 3" />)}
-                <Bar dataKey="frames" fill="#22D3EE" radius={[3, 3, 0, 0]} />
+                <CartesianGrid stroke={tok("line")} vertical={false} />
+                <XAxis dataKey="hour" stroke={tok("muted")} fontSize={11} />
+                <YAxis allowDecimals={false} stroke={tok("muted")} fontSize={11} width={28} />
+                <Tooltip contentStyle={{ background: tok("surface"), border: `1px solid ${tok("line")}`, color: tok("fg") }} cursor={{ fill: tok("raised") }} />
+                {[...marks].map(([h, s]) => <ReferenceLine key={h} x={h} stroke={tok(s.toLowerCase())} strokeDasharray="3 3" />)}
+                <Bar dataKey="frames" fill={tok("muted")} radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : <Empty icon={Search} title="No frames to chart" hint="Widen the filters or press Reset." />}
@@ -87,7 +87,7 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
               </thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={`${r.frame_id}-${i}`} className="border-t border-line hover:bg-surface-2/60">
+                  <tr key={`${r.frame_id}-${i}`} className="border-t border-line hover:bg-raised">
                     <td className="px-3 py-1.5 font-mono text-muted">{hhmm(r.ts)}</td>
                     <td className="px-3 py-1.5 font-mono text-fg">{r.frame_id}</td>
                     <td className="px-3 py-1.5 text-fg"><Zone zone={r.zone} /></td>

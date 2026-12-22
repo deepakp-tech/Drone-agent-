@@ -51,7 +51,7 @@ export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: Open
                     <SourceBadge source={t.a.source} model={t.a.llm_model} />
                     {t.a.cited_frame_ids.map((id) => (
                       <button key={id} onClick={() => openFrames([id], id)} title="Open in Explorer"
-                        className="rounded border border-line px-1.5 font-mono text-[11px] text-primary hover:bg-surface-2">{id}</button>
+                        className="rounded border border-line px-1.5 font-mono text-[11px] text-primary hover:bg-raised">{id}</button>
                     ))}
                     {t.a.cited_frame_ids.length > 1 && (
                       <button onClick={() => openFrames(t.a!.cited_frame_ids, `Answer: ${t.q}`)} className="text-[11px] text-primary hover:underline">Open all in Explorer</button>
