@@ -158,3 +158,10 @@ export function useTheme(): [Theme, () => void] {
 }
 /** A token's value for SVG/Recharts attributes (call inside a component that uses useTheme, so it re-reads). */
 export const tok = (name: string) => getComputedStyle(root()).getPropertyValue(`--${name}`).trim();
+
+/** Small text button that copies `text` and says "Copied" for a moment. */
+export function CopyButton({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  const copy = () => navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => {});
+  return <button onClick={copy} className="text-xs text-primary hover:underline">{done ? "Copied" : label}</button>;
+}

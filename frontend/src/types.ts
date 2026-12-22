@@ -53,7 +53,7 @@ export type Ev =
   | { kind: "telemetry"; ts: string; line: ""; payload: Telemetry }
   | { kind: "alert" | "alert_update" | "resolved" | "enriched"; ts: string; line: string; payload: Alert; context?: AlertContext };
 /** Why the rule fired, computed when the event was emitted (absent on resolved events). */
-export interface AlertContext { rule_detail: string; zone_unobserved_min: number | null }
+export interface AlertContext { rule_detail: string; zone_unobserved_min: number | null; drone_action: string }
 /** GET /frames/{id}: UI evidence view, the only response with the raw description. */
 export interface FrameDetail {
   frame_id: string; ts: string; description: string; zone: string | null; altitude: number | null; telemetry_stale: number;

@@ -19,6 +19,17 @@ ACTIONS = {  # fixed suggested_action per rule; Triage (T07) may refine it
 }
 
 
+DRONE_ACTIONS = {  # what the drone itself does (display only; the drone is never flown by this agent)
+    "person_loitering": "Hold over {zone} and record",
+    "after_hours_presence": "Hold over {zone}, spotlight on, record",
+    "repeat_vehicle_entry": "Capture plate on next pass",
+    "unknown_vehicle_restricted": "Hold over {zone} and capture plate",
+    "low_battery": "Return to dock for battery swap",
+    "altitude_out_of_band": "Return to patrol altitude band",
+    "telemetry_gap": "Fly last-known route home on link loss",
+}
+
+
 class AlertManager:
     def __init__(self, re_notify_min: float):
         self.re_notify = timedelta(minutes=re_notify_min)

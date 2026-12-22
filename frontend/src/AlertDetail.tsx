@@ -1,16 +1,20 @@
 // One alert in the rail: what to do, why, which rule, its timeline, coverage and evidence frames.
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, Bell, CheckCircle2, ChevronDown, Eye, EyeOff, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowLeft, Bell, Check, CheckCircle2, ChevronDown, Circle, Eye, EyeOff, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
 import { get } from "./api";
 import type { Alert, AlertContext, FrameDetail, Mode } from "./types";
 import type { OpenFrames } from "./App";
 import type { AlertEv } from "./player";
 import {
-  Badge, ErrorNote, GuardedBadge, ICON, ICON_BTN, ResolvedBadge, RuleBadge, SEV, SevBadge, Skeleton, SourceBadge,
+  Badge, CopyButton, ErrorNote, GuardedBadge, ICON, ICON_BTN, ResolvedBadge, RuleBadge, SEV, SevBadge, Skeleton, SourceBadge,
   UnverifiedBadge, Zone, hhmm, pretty, prettyText,
 } from "./ui";
 
 const EVIDENCE_MAX = 6; // newest frames shown; the Explorer link has them all
+const SITE = "demo-property";
+const LADDER = { HIGH: ["Verify on camera", "Notify guard", "Call police"], MEDIUM: ["Verify on camera", "Notify guard"], LOW: ["Log & monitor"] };
+type Local = "open" | "ack" | "closed";
+const local = new Map<string, Local>(); // operator clicks, this page load only; the API is read-only
 
 type Props = { a: Alert; history: AlertEv[]; ctx?: AlertContext; mode: Mode; back: () => void; openFrames: OpenFrames };
 
@@ -31,13 +35,24 @@ export default function AlertDetail({ a, history, ctx, mode, back, openFrames }:
         </div>
       </div>
 
-      {a.suggested_action && (
-        <Section title={resolved ? "Was suggested" : "Do now"}>
-          <p className={`rounded-md border px-3 py-2 text-sm font-semibold text-fg ${resolved ? "border-line bg-raised" : SEV[a.severity].card}`}>
-            {prettyText(a.suggested_action)}{!!a.action_guarded && <span className="ml-2 align-middle"><GuardedBadge /></span>}
-          </p>
-        </Section>
-      )}
+      <Section title={resolved ? "Was suggested" : "Do now"}>
+        <dl className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md border px-3 py-2 text-sm ${resolved ? "border-line bg-raised" : SEV[a.severity].card}`}>
+          <dt className="text-muted">Drone</dt><dd className="font-semibold text-fg">{ctx?.drone_action ?? "—"}</dd>
+          <dt className="text-muted">Operator</dt>
+          <dd className="font-semibold text-fg">{a.suggested_action ? prettyText(a.suggested_action) : "—"}{!!a.action_guarded && <span className="ml-2 align-middle"><GuardedBadge /></span>}</dd>
+        </dl>
+      </Section>
+
+      <Section title="Verification">
+        <p className="flex flex-wrap gap-x-2 text-sm text-fg">
+          <span>Rule fired <Check {...ICON} className="inline text-ok" aria-label="yes" /></span><span className="text-muted">·</span>
+          <span>AI explained {a.enrichment_source === "llm" ? <Check {...ICON} className="inline text-ok" aria-label="yes" />
+            : <span className="text-muted">{a.enrichment_source === "fallback" ? "fallback" : "—"}</span>}</span><span className="text-muted">·</span>
+          <span>{!a.entity_id ? "Drone telemetry" : a.unverified ? <span className="text-medium">Detection unverified</span> : "Detection verified"}</span>
+        </p>
+      </Section>
+
+      <Ladder a={a} />
 
       <Section title="Why" right={a.enrichment_source && <SourceBadge source={a.enrichment_source} model={a.enrichment_model} />}>
         <p className="text-sm text-fg">{a.explanation ? prettyText(a.explanation) : <span className="text-muted">No AI explanation in this mode; the rule below is the reason.</span>}</p>
@@ -70,6 +85,10 @@ export default function AlertDetail({ a, history, ctx, mode, back, openFrames }:
           : <p className="text-sm text-muted">Telemetry alert: no video frames.</p>}
       </Section>
 
+      <Section title="Alarm JSON" right={<CopyButton text={alarm(a)} label="Copy" />}>
+        <pre className="overflow-x-auto rounded bg-bg p-2 font-mono text-[11px] text-fg">{alarm(a)}</pre>
+      </Section>
+
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-muted">
           <ChevronDown {...ICON} className="transition group-open:rotate-180" aria-hidden />Raw JSON
@@ -77,6 +96,39 @@ export default function AlertDetail({ a, history, ctx, mode, back, openFrames }:
         <pre className="mt-2 overflow-x-auto rounded bg-bg p-2 font-mono text-[11px] text-fg">{JSON.stringify({ ...a, context: ctx }, null, 2)}</pre>
       </details>
     </article>
+  );
+}
+
+/** Hand-off payload for an alarm-receiving centre; fields only, no free text. */
+function alarm(a: Alert): string {
+  return JSON.stringify({
+    event: a.entity_id ? "security_alarm" : "drone_safety", severity: a.severity, site: SITE, zone: a.zone,
+    entity: a.entity_id, rule: a.rule_id, evidence_frame_ids: a.frame_ids, ts: a.first_ts,
+  }, null, 2);
+}
+
+function Ladder({ a }: { a: Alert }) {
+  const [st, setSt] = useState<Local>(a.status === "resolved" ? "closed" : local.get(a.id) ?? "open");
+  const set = (v: Local) => { local.set(a.id, v); setSt(v); };
+  const done = (i: number) => st === "closed" || (st === "ack" && i === 0);
+  return (
+    <Section title="Response ladder" right={<span className="text-[11px] text-muted">this session only, not saved</span>}>
+      <ol className="flex flex-col gap-1 text-sm">
+        {LADDER[a.severity].map((step, i) => (
+          <li key={step} className={`flex items-center gap-2 ${done(i) ? "text-muted line-through" : "text-fg"}`}>
+            {done(i) ? <CheckCircle2 {...ICON} className="text-ok" aria-label="done" /> : <Circle {...ICON} className="text-muted" aria-label="to do" />}
+            {i + 1}. {step}
+          </li>
+        ))}
+      </ol>
+      {st !== "closed" && (
+        <div className="flex gap-2">
+          {st === "open" && <button onClick={() => set("ack")} className="rounded-md border border-line px-3 py-1 text-xs text-fg hover:bg-raised">Acknowledge</button>}
+          <button onClick={() => set("closed")} className="rounded-md border border-line px-3 py-1 text-xs text-fg hover:bg-raised">Resolve</button>
+        </div>
+      )}
+      {st === "closed" && <p className="text-xs text-ok">Closed{a.status === "resolved" ? " (condition cleared)" : " by operator"}.</p>}
+    </Section>
   );
 }
 

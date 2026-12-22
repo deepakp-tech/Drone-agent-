@@ -109,7 +109,9 @@ def test_alert_context_rule_detail_and_coverage():
     assert renotify["zone_unobserved_min"] > 15  # main gate unwatched 23:20 -> 00:01
     assert first["zone_unobserved_min"] < 15
     assert ctx[("23:30", "low_battery")] == {"rule_detail": "battery 18% < 20%, drone patrolling",
-                                              "zone_unobserved_min": None}  # drone rules: no zone coverage
+                                              "zone_unobserved_min": None,  # drone rules: no zone coverage
+                                              "drone_action": "Return to dock for battery swap"}
+    assert ctx[("22:55", "person_loitering")]["drone_action"] == "Hold over main gate and record"
     assert "restricted" in ctx[("02:10", "unknown_vehicle_restricted")]["rule_detail"]
     assert "not on allow-list" in ctx[("02:10", "unknown_vehicle_restricted")]["rule_detail"]
     assert all(c["rule_detail"] for c in ctx.values())

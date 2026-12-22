@@ -12,7 +12,7 @@ from app.clock import SimClock
 from app.config import Config
 from app.llm import LLM
 from app.models import Alert, Frame, TelemetryReading
-from app.nodes.alerts import AlertManager
+from app.nodes.alerts import DRONE_ACTIONS, AlertManager
 from app.nodes.fusion import fuse
 from app.nodes.perception import perceive
 from app.nodes.rules import frame_rules, gap_rule, is_night, ops_day_start, safety_rules
@@ -95,7 +95,8 @@ class Pipeline:
             "telemetry_gap": lambda: f"no telemetry for {int((now - t.ts).total_seconds())} s > {r.telemetry_gap.gap_s:g} s",
         }[a.rule_id]()
         return {"rule_detail": detail,
-                "zone_unobserved_min": round((now - seen).total_seconds() / 60) if seen else None}
+                "zone_unobserved_min": round((now - seen).total_seconds() / 60) if seen else None,
+                "drone_action": DRONE_ACTIONS[a.rule_id].format(zone=zone_name(a.zone))}
 
     def enrich(self, events: list[Event]) -> list[Event]:
         """Run after process() has persisted and emitted: Triage each new or re-notified alert (not escalations)
