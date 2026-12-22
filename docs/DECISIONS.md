@@ -71,5 +71,5 @@
 
 ## T08 API
 - At import the scenario is indexed twice (`llm` from the committed cache only, and `fallback`). Each run keeps its event list, its end-of-day `Pipeline` and a reader DB copied with `conn.backup()`, opened `check_same_thread=False`. `/stream` replays the stored events per client, sleeping `min(Δsim/speed, 2 s)`, with a 15 s ping and `X-Accel-Buffering: no`. Rejected: a shared broadcaster or global replay state.
-- `/inject` uses `deepcopy(pipeline, memo={id(conn): None, id(llm): LIVE})`, so the copy has no DB and nothing persists. Rejected: a temporary DB per request.
+- `/inject` runs on a fresh `Pipeline` with no DB. It is seeded with one patrolling telemetry reading at 02:30 local (night): the zone comes from the request, else from the text, else `main_gate`. The frame is processed 1 s later. Output is the same for the same input, and it never merges with scenario entities. `alerts` holds the final state per alert id. Rejected: a deep copy of the end-of-day pipeline, which merged injected people into `person_1` and made results depend on the scenario.
 - Wall time in `app/` is allowed only for API rate limiting (`time.monotonic()`, 10/min per IP per endpoint) and the daily LLM cap reset (250 calls, `LIVE.now()`), never in pipeline logic. Rejected: `slowapi`, which would be a new dependency for about 10 lines.

@@ -2,7 +2,6 @@
 Wall time (time.monotonic, LIVE.now) is used only for rate limits and the daily LLM cap, never in pipeline logic."""
 
 import asyncio
-import copy
 import json
 import sqlite3
 import time
@@ -22,8 +21,9 @@ from app.agent import answer_fallback, summarise
 from app.cli import BACKEND, RULES, SCENARIO
 from app.config import load_config
 from app.db import connect, write_rejected
+from app.fallbacks import _last_zone, normalise
 from app.llm import CACHE, LLM, make_llm
-from app.models import Answer, FlightState, Frame, ObjType, Summary
+from app.models import Answer, FlightState, Frame, ObjType, Summary, TelemetryReading
 from app.pipeline import Event, Pipeline
 from app.render import render_alert
 from app.sources import read_scenario
@@ -33,6 +33,7 @@ EVAL = BACKEND / "data" / "eval_results.json"
 MAX_SLEEP_S = 2.0  # cap on one replay gap, so quiet stretches don't stall the stream
 DAILY_LLM_CAP = 250
 RATE_PER_MIN = 10
+INJECT_TS = datetime.fromisoformat("2026-12-23T02:30:00+05:30")  # night, so after-hours rules apply
 DIFF_KEY = ("rule_id", "entity_id", "zone", "visit_no", "severity", "status", "unverified")
 SUGGESTED = ["What objects were in the video?", "How many times did the truck come in?", "Show all truck events",
              "Show HIGH alerts", "Summarise the day", "Did a helicopter land?"]
@@ -59,7 +60,7 @@ def build(llm: LLM | None) -> dict:
     reader = sqlite3.connect(":memory:", check_same_thread=False)  # read-only after startup
     conn.backup(reader)
     reader.row_factory = sqlite3.Row
-    return {"db": reader, "pipeline": p, "events": out, "summary": summarise(conn, llm)}
+    return {"db": reader, "events": out, "summary": summarise(conn, llm)}
 
 
 STATE = {"llm": build(LLM([], CFG.perception.llm_call_budget, CACHE)), "fallback": build(None)}
@@ -183,19 +184,17 @@ def inject(body: InjectIn, request: Request) -> dict:
     _limit(request)
     if body.zone and body.zone not in CFG.zones:  # rules look zones up in config
         raise HTTPException(422, f"unknown zone: {body.zone}")
-    src = STATE["llm"]["pipeline"]
-    p = copy.deepcopy(src, {id(src.conn): None, id(src.llm): _live()})  # no DB on the copy: nothing persists
-    ts = p.clock.now() + timedelta(minutes=1)
-    out: list[Event] = []
-    if body.zone or body.drone_state:  # the drone is where the caller says, at the frame's time
-        update = {k: v for k, v in (("zone", body.zone), ("state", body.drone_state)) if v}
-        out += p.process(p.latest.model_copy(update={"ts": ts, **update}))  # type: ignore[union-attr]
+    p = Pipeline(CFG, None, _live())  # fresh sandbox: no DB, no scenario entities
+    zone = body.zone or _last_zone(normalise(body.description), CFG.zones) or "main_gate"
+    out = p.process(TelemetryReading(ts=INJECT_TS, zone=zone, altitude=40, battery=80,
+                                     state=body.drone_state or FlightState.patrolling))
+    ts = INJECT_TS + timedelta(seconds=1)
     emitted = p.process(Frame(frame_id="inject", ts=ts, description=body.description))
     out += emitted + p.enrich(emitted)
     detections, entities = p.last
     return {"detections": [d.model_dump(mode="json") for d in detections],
             "entities": [e.model_dump(mode="json") for e in entities],
-            "alerts": [x.model_dump(mode="json") for kind, x in out if kind != "log"],
+            "alerts": [a.model_dump(mode="json") for a in {x.id: x for k, x in out if k != "log"}.values()],
             "lines": [_line(ts, kind, x) for kind, x in out]}
 
 

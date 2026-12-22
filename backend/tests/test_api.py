@@ -65,16 +65,25 @@ def test_stream_yields_0001_alert_update(monkeypatch):
 
 
 def test_inject_persists_nothing():
-    state = api.STATE["llm"]
-    counts = [state["pipeline"].conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")]
-    alerts_before = [a.model_dump() for a in state["pipeline"].alerts.alerts]
+    db = api.STATE["llm"]["db"]
+    counts = [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")]
     r = client.post("/inject", json={"description": "Unknown red van parked at warehouse back door"})
     assert r.status_code == 200
     out = r.json()
     assert out["detections"][0]["subtype"] == "van"
     assert any(line.startswith("[rule] [HIGH]") for line in out["lines"])
-    assert [state["pipeline"].conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")] == counts
-    assert [a.model_dump() for a in state["pipeline"].alerts.alerts] == alerts_before
+    assert [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")] == counts
+
+
+def test_inject_fresh_sandbox_deterministic():
+    body = {"description": "man climbing the fence at the warehouse back door"}
+    out = client.post("/inject", json=body).json()
+    assert [(a["rule_id"], a["severity"]) for a in out["alerts"]] == [("after_hours_presence", "HIGH")]
+    assert len({a["id"] for a in out["alerts"]}) == len(out["alerts"])
+    e = out["entities"][0]
+    assert e["type"] == "person" and e["visits"] == 1 and e["zone"] == "warehouse_back"
+    assert e["entity_id"] not in {"person_1"}
+    assert client.post("/inject", json=body).json() == out
 
 
 def test_inject_and_ask_reject_bad_input():
