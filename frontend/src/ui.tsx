@@ -1,9 +1,9 @@
 // Shared UI pieces: tokens live in index.css (@theme); this file has badges, states, icons and text helpers.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { get } from "./api";
 import {
   AlertOctagon, AlertTriangle, CheckCircle2, CircleDashed, DoorOpen, EyeOff, HelpCircle, Home, Info, Lock,
-  Scale, ShieldAlert, Sparkles, Warehouse, type LucideIcon,
+  Scale, ShieldAlert, Sparkles, Warehouse, X, type LucideIcon,
 } from "lucide-react";
 import type { Severity } from "./types";
 
@@ -164,4 +164,24 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   const copy = () => navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => {});
   return <button onClick={copy} className="text-xs text-primary hover:underline">{done ? "Copied" : label}</button>;
+}
+
+/** Native modal dialog: Esc and a backdrop click close it, focus stays inside while open. */
+export function Modal({ open, close, title, children }: { open: boolean; close: () => void; title: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (open && !d?.open) d?.showModal();
+    if (!open && d?.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} onClose={close} onClick={(e) => e.target === ref.current && close()} aria-label={title}
+      className="m-auto max-h-[85dvh] w-[min(640px,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-fg backdrop:bg-black/60">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3">
+        <h2 className="text-base font-semibold">{title}</h2>
+        <button onClick={close} aria-label="Close" className="rounded p-1 text-muted hover:text-fg"><X {...ICON_BTN} aria-hidden /></button>
+      </div>
+      <div className="flex flex-col gap-4 p-4 text-sm leading-relaxed">{children}</div>
+    </dialog>
+  );
 }

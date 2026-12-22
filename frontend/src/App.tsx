@@ -1,7 +1,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
-import { BatteryWarning, Bell, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
+import { BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import type { Alert, Health, Mode, Severity, Summary } from "./types";
-import { ICON, ICON_BTN, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
+import { ICON, ICON_BTN, Modal, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { opsMin, opsOf, usePlayer, type Player } from "./player";
 import Live from "./Live";
 import Explorer from "./Explorer";
@@ -114,6 +114,7 @@ function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mo
             className={`rounded px-3 py-1 ${mode === m ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{m === "llm" ? "LLM" : "Rules-only"}</button>
         ))}
       </div>
+      <About />
       <ThemeToggle />
       {bell}
     </header>
@@ -132,6 +133,52 @@ function DaySummary({ mode }: { mode: Mode }) {
         {summary.loading ? <span className="text-muted">Loading summary…</span> : summary.error ? <span className="text-high">Summary unavailable: {summary.error}</span> : prettyText(summary.data?.text ?? "")}
       </p>
     </details>
+  );
+}
+
+const ABOUT: [string, string[]][] = [
+  ["The data", [
+    "Simulated, not real video. One scenario file covers 22 to 23 December at one property (Asia/Kolkata time).",
+    "Video frames are short text descriptions, such as \"person_1 standing at main gate\". Telemetry readings give the drone's zone, altitude, battery and flight state.",
+    "The scenario includes one malformed frame (rejected) and one frame whose text tries to tell the system to suppress alerts (no effect).",
+  ]],
+  ["Rules decide", [
+    "Every alert comes from a fixed rule in rules.yaml: loitering, after-hours presence, repeat vehicle, unknown vehicle in a restricted zone, low battery, altitude out of band, telemetry gap.",
+    "Severity, dedup per visit, escalation, re-notify and resolve are plain code. The same scenario always gives the same alerts.",
+  ]],
+  ["What AI does", [
+    "Reads each frame description into structured detections, explains alerts and suggests an operator action, writes the day summary and answers questions.",
+    "Each AI step has a deterministic fallback with the same output shape. Rules-only mode shows that fallback, and its alerts match LLM mode (see Proof & Scorecard).",
+  ]],
+  ["Guardrails", [
+    "AI cannot create, delay, suppress or change the severity of an alert.",
+    "Raw frame text reaches only the perception step. Later prompts and question tools see structured fields only.",
+    "AI output must match a fixed schema or the fallback is used. Low-confidence detections still alert, marked unverified.",
+    "Questions and the Simulator are rate-limited, with a daily AI budget; past it, the fallback answers.",
+  ]],
+  ["Known limits", [
+    "Text frames stand in for video; there is no real object detection.",
+    "People without a track id are matched by description only. Total silence from the drone needs a heartbeat timer, which is not built.",
+    "Dwell is a lower bound: time the drone did not watch a zone is not counted as absence.",
+    "One drone, no sign-in. Acknowledge and Resolve are not saved. LLM mode replays stored AI answers; the Simulator runs one frame on a fresh, empty pipeline.",
+  ]],
+];
+
+function About() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)} aria-label="About the data" title="About the data"
+        className="rounded-md border border-line p-1.5 text-muted hover:text-fg"><BookOpen {...ICON_BTN} aria-hidden /></button>
+      <Modal open={open} close={() => setOpen(false)} title="About the data">
+        {ABOUT.map(([h, items]) => (
+          <section key={h}>
+            <h3 className="mb-1 text-[11px] font-semibold tracking-wide text-muted uppercase">{h}</h3>
+            <ul className="list-disc space-y-1 pl-5">{items.map((t) => <li key={t}>{t}</li>)}</ul>
+          </section>
+        ))}
+      </Modal>
+    </>
   );
 }
 
