@@ -399,6 +399,7 @@ One scenario run per DB. The API builds its DBs once at startup (section 11); no
 | `GET /stream?speed=10&mode=llm\|fallback` (SSE) | Per-client replay of the stored `log`, `alert`, `alert_update`, `resolved`, `enriched` events, each with an id. Each client gets its own stream; there is no global start or reset |
 | `GET /frames?object=&color=&zone=&from=&to=&q=` | Indexed frames (`q` uses FTS5) |
 | `GET /alerts?severity=` | Alerts |
+| `GET /telemetry?mode=` | Every telemetry reading (`ts, zone, state, battery, altitude`; unthrottled, unlike `/events`), zone positions (`pos` in metres) and `property.dock`, and the safety thresholds from `rules.yaml` (altitude band, low-battery level, telemetry gap), for the site plan and telemetry charts |
 | `GET /entities/{id}` | Entity and visit history |
 | `POST /ask` body `{question}` | `Answer` |
 | `GET /summary` | `Summary` |

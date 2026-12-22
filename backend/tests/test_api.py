@@ -76,6 +76,13 @@ def test_telemetry_all_readings_positions_thresholds():
     assert t["thresholds"] == {"altitude_min_m": 10, "altitude_max_m": 120, "battery_below": 20, "gap_s": 300}
 
 
+def test_telemetry_thresholds_follow_config(monkeypatch):
+    monkeypatch.setattr(api.CFG.rules.low_battery, "below", 25)
+    monkeypatch.setattr(api.CFG.rules.telemetry_gap, "gap_s", 600)
+    th = client.get("/telemetry").json()["thresholds"]
+    assert (th["battery_below"], th["gap_s"]) == (25, 600)
+
+
 def test_inject_persists_nothing():
     db = api.STATE["llm"]["db"]
     counts = [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")]
