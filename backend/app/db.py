@@ -19,7 +19,7 @@ CREATE TABLE frames (frame_id TEXT PRIMARY KEY, ts TEXT, description TEXT, zone 
                      altitude REAL, telemetry_stale INTEGER);
 CREATE TABLE detections (id INTEGER PRIMARY KEY, frame_id TEXT, ts TEXT, obj_type TEXT,
                          subtype TEXT, color TEXT, make TEXT, model TEXT, action TEXT, zone TEXT,
-                         confidence REAL, track_id TEXT, entity_id TEXT, source TEXT);
+                         confidence REAL, track_id TEXT, entity_id TEXT, source TEXT, llm_model TEXT);
 CREATE TABLE entities (entity_id TEXT PRIMARY KEY, type TEXT, signature TEXT, visits INTEGER,
                        visit_open INTEGER, visit_started TEXT, first_seen TEXT, last_seen TEXT,
                        last_confirmed_ts TEXT, zone TEXT, zone_since TEXT, dwell_s REAL);
@@ -29,7 +29,8 @@ CREATE TABLE alerts (id TEXT PRIMARY KEY, rule_id TEXT, severity TEXT, entity_id
                      zone TEXT, visit_no INTEGER, message TEXT, suggested_action TEXT, explanation TEXT,
                      frame_ids TEXT, first_ts TEXT, last_ts TEXT, last_notified_ts TEXT,
                      occurrences INTEGER, unverified INTEGER, source TEXT, status TEXT,
-                     enrichment_source TEXT, action_guarded INTEGER);
+                     enrichment_source TEXT, enrichment_model TEXT,
+                     action_guarded INTEGER);
 CREATE TABLE rejected (id INTEGER PRIMARY KEY, kind TEXT, raw TEXT, reason TEXT);
 CREATE VIRTUAL TABLE frames_fts USING fts5(frame_id UNINDEXED, description);
 CREATE INDEX idx_frames_ts ON frames(ts);

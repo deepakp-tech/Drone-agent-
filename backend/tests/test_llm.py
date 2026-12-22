@@ -2,13 +2,13 @@
 
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.agent import summarise
+from app.agent import Sentence, summarise
 from app.config import load_config
 from app.db import connect
 from app.fallbacks import perceive_fallback
@@ -70,7 +70,8 @@ def run(llm: LLM | None, scenario: Path = SCENARIO):
     return conn, run_scenario(scenario, CFG, conn, llm)
 
 
-def alert_rows(conn, drop=("enrichment_source", "explanation", "suggested_action", "action_guarded")) -> list[dict]:
+def alert_rows(conn, drop=("enrichment_source", "enrichment_model", "explanation", "suggested_action",
+                           "action_guarded")) -> list[dict]:
     rows = [dict(r) for r in conn.execute("SELECT * FROM alerts ORDER BY id")]
     return [{k: v for k, v in r.items() if k not in drop} for r in rows]
 
@@ -96,10 +97,11 @@ def test_no_model_or_budget_spent_is_unavailable():
 def test_cache_hit_makes_zero_calls(tmp_path):
     path = tmp_path / "cache.json"
     writer = LLM(StubModel({"DetectionList": {"detections": [{"type": "person"}]}}), 10, path, write_cache=True)
-    first = writer.structured("perception", "v", "sys", "a man", DetectionList)
+    first, _ = writer.structured("perception", "v", "sys", "a man", DetectionList)
     reader_stub = StubModel(error=RuntimeError("must not be called"))
-    again = LLM(reader_stub, 10, path).structured("perception", "v", "sys", "a man", DetectionList)
+    again, name = LLM([("other", reader_stub)], 10, path).structured("perception", "v", "sys", "a man", DetectionList)
     assert again == first and reader_stub.prompts == []
+    assert name == "model"  # the cache records which model wrote it; the key ignores the model
     with pytest.raises(LLMUnavailable):  # another prompt version is another key
         LLM(reader_stub, 10, path).structured("perception", "v2", "sys", "a man", DetectionList)
 
@@ -117,7 +119,8 @@ def test_llm_perception_gets_same_evidence_confidence_as_fallback():
     llm = LLM(StubModel({"DetectionList": mirror_fallback}), 10)
     got = perceive(f, CFG.zones, llm)
     want = perceive_fallback(f, CFG.zones)
-    assert [d.model_dump(exclude={"source"}) for d in got] == [d.model_dump(exclude={"source"}) for d in want]
+    assert [d.model_dump(exclude={"source", "llm_model"}) for d in got] == \
+        [d.model_dump(exclude={"source", "llm_model"}) for d in want]
     assert {d.source for d in got} == {"llm"}
 
 
@@ -148,6 +151,7 @@ def test_t14_llm_failure_falls_back_everywhere_with_same_alerts():
     assert {p.enrichment_source for _, (k, p) in events if k == "enriched"} == {"fallback"}
     assert summarise(conn, llm).source == "fallback"
     assert alert_rows(conn, drop=("enrichment_source",)) == alert_rows(base, drop=("enrichment_source",))
+    assert {r[0] for r in conn.execute("SELECT DISTINCT enrichment_model FROM alerts")} == {None}
 
 
 # --- T15: injection is inert and never reaches a prompt after Perception ---
@@ -187,7 +191,7 @@ def test_t17_enrich_changes_only_allowed_fields():
     before = a.model_dump()
     enrich(a, e, 41.0, None, LLM(StubModel({"Triage": TRIAGE}), 10))
     changed = {k for k, v in a.model_dump().items() if before[k] != v}
-    assert changed == {"explanation", "suggested_action", "enrichment_source"}
+    assert changed == {"explanation", "suggested_action", "enrichment_source", "enrichment_model"}
     assert (a.explanation, a.suggested_action, a.enrichment_source, a.source) == \
         (TRIAGE["explanation"], TRIAGE["suggested_action"], "llm", "template")
 
@@ -226,8 +230,8 @@ def test_strict_json_schema_and_per_node_timeouts():
 def test_rate_limit_retries_only_when_building_the_cache(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key-not-used")  # builds the client; no request is made
     monkeypatch.delenv("LLM_PROVIDER", raising=False)
-    assert make_llm(CFG.perception).model.max_retries == 0  # live: never wait on the alert path
-    assert make_llm(CFG.perception, write_cache=True).model.max_retries == 6  # SDK honours 429 retry-after
+    assert make_llm(CFG.perception).models[0][1].max_retries == 0  # live: never wait on the alert path
+    assert make_llm(CFG.perception, write_cache=True).models[0][1].max_retries == 6  # SDK honours retry-after
 
 
 def test_triage_coverage_comes_from_telemetry_and_safety_prompts_have_no_zone():
@@ -305,3 +309,85 @@ def test_guard_action_pure():
     assert guard_action("Dispatch now", a.model_copy(update={"unverified": True})) == (VERIFY, True)
     assert guard_action("Log it", a.model_copy(update={"severity": "LOW"})) == ("Log it", False)
     assert guard_action("Send security", a.model_copy(update={"severity": "LOW"})) == ("Template", True)
+
+
+# --- quota: 429 moves to the next model; which model answered is recorded ---
+
+class RateLimited(Exception):
+    status_code = 429  # as on groq.RateLimitError
+
+
+MINUTE_429 = RateLimited("Rate limit reached for model: requests per minute (RPM): Limit 30")
+DAILY_429 = RateLimited("Rate limit reached for model: tokens per day (TPD): Limit 200000")
+
+
+class WallClock:
+    def __init__(self):
+        self.t = datetime(2026, 12, 22, 18, 30, tzinfo=UTC)
+
+    def __call__(self):
+        return self.t
+
+
+def chain(first_error=MINUTE_429, clock=None):
+    m1 = StubModel(error=first_error)
+    return m1, LLM([("m1", m1), ("m2", good_stub())], budget=100, now=clock or WallClock())
+
+
+def test_429_on_first_model_second_answers_and_first_is_skipped_for_60s():
+    clock = WallClock()
+    m1, llm = chain(clock=clock)
+    out, name = llm.structured("summary", "v", "sys", "a", Sentence)
+    assert (out.text, name) == ("A quiet day.", "m2") and len(m1.prompts) == 1
+    llm.structured("summary", "v", "sys", "b", Sentence)
+    assert len(m1.prompts) == 1  # remembered as exhausted
+    clock.t += timedelta(seconds=60)
+    llm.structured("summary", "v", "sys", "c", Sentence)
+    assert len(m1.prompts) == 2  # minute window over: tried again first
+
+
+def test_daily_429_skips_the_model_until_next_utc_day():
+    clock = WallClock()
+    m1, llm = chain(DAILY_429, clock)
+    llm.structured("summary", "v", "sys", "a", Sentence)
+    clock.t = datetime(2026, 12, 22, 23, 59, tzinfo=UTC)
+    llm.structured("summary", "v", "sys", "b", Sentence)
+    assert len(m1.prompts) == 1
+    clock.t = datetime(2026, 12, 23, 0, 0, tzinfo=UTC)
+    llm.structured("summary", "v", "sys", "c", Sentence)
+    assert len(m1.prompts) == 2
+
+
+def test_all_models_429_falls_back_and_other_errors_still_retry_once():
+    m1, m2 = StubModel(error=MINUTE_429), StubModel(error=MINUTE_429)
+    llm = LLM([("m1", m1), ("m2", m2)], budget=100, now=WallClock())
+    [d] = perceive(fused("a man at the garage"), CFG.zones, llm)
+    assert (d.source, d.llm_model) == ("fallback", None)
+    assert (len(m1.prompts), len(m2.prompts)) == (1, 1)
+    with pytest.raises(LLMUnavailable):  # both still exhausted: no call at all
+        llm.structured("n", "v", "s", "d", Sentence)
+    assert (len(m1.prompts), len(m2.prompts)) == (1, 1)
+    m3 = StubModel(error=RuntimeError("bad json"))
+    with pytest.raises(LLMUnavailable):
+        LLM([("m3", m3), ("m2", good_stub())], budget=100, now=WallClock()).structured("n", "v", "s", "d", Sentence)
+    assert len(m3.prompts) == 2  # not a 429: same model, one retry, no switch
+
+
+def test_answering_model_recorded_on_detections_alerts_and_summary():
+    m1, llm = chain()
+    conn, events = run(llm)
+    assert {r[0] for r in conn.execute("SELECT DISTINCT llm_model FROM detections")} == {"m2"}
+    assert {r[0] for r in conn.execute("SELECT DISTINCT enrichment_model FROM alerts")} == {"m2"}
+    assert {p.enrichment_model for _, (k, p) in events if k == "enriched"} == {"m2"}
+    assert summarise(conn, llm).llm_model == "m2"
+    assert len(m1.prompts) == 1  # one 429, then skipped (stub clock never moves)
+
+
+def test_make_llm_reads_model_list_from_env(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key-not-used")
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("LLM_MODELS", raising=False)
+    assert [n for n, _ in make_llm(CFG.perception).models] == \
+        ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+    monkeypatch.setenv("LLM_MODELS", "a, b")
+    assert [n for n, _ in make_llm(CFG.perception).models] == ["a", "b"]

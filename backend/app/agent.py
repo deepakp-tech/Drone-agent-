@@ -100,10 +100,10 @@ def summarise(conn: sqlite3.Connection, llm: LLM | None = None) -> Summary:
     if llm:
         alerts = [{k: a[k] for k in ("rule_id", "severity", "zone", "status")} for a in get_alerts(conn)]
         try:
-            out = llm.structured("summary", SUMMARY_VERSION, SUMMARY_SYSTEM,
+            out, name = llm.structured("summary", SUMMARY_VERSION, SUMMARY_SYSTEM,
                                  json.dumps({"stats": s, "alerts": alerts}, sort_keys=True), Sentence, SLOW_TIMEOUT_S)
             if _severities_match(out.text, alerts):
-                return Summary(text=out.text, source="llm")
+                return Summary(text=out.text, source="llm", llm_model=name)
         except LLMUnavailable:
             pass
     return Summary(text=_summary_template(s), source="fallback")

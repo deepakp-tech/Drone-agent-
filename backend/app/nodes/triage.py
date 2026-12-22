@@ -1,7 +1,7 @@
 """Triage enrichment (ARCH §6.7): explains an alert after it was persisted and emitted.
 
-Input is structured fields only (never frame text). It may change explanation, suggested_action and
-enrichment_source (never `source`, which describes the rule-written message);
+Input is structured fields only (never frame text). It may change explanation, suggested_action,
+enrichment_source and enrichment_model (never `source`, which describes the rule-written message);
 whether the alert exists, its severity and its message stay with the rules. On failure the template stays.
 """
 
@@ -56,12 +56,13 @@ def enrich(alert: Alert, entity: EntityState | None, minutes_since_zone_observed
                 "minutes_since_zone_observed": minutes_since_zone_observed,
                 "drone_observing_zone": bool(drone and drone.state in AIRBORNE and drone.zone == alert.zone)}
     try:
-        t = llm.structured("triage", VERSION, SYSTEM, json.dumps(data, sort_keys=True), Triage)
+        t, name = llm.structured("triage", VERSION, SYSTEM, json.dumps(data, sort_keys=True), Triage)
     except LLMUnavailable:
         alert.enrichment_source = "fallback"
         return
     action, alert.action_guarded = guard_action(t.suggested_action, alert)
     alert.explanation, alert.suggested_action, alert.enrichment_source = t.explanation, action, "llm"
+    alert.enrichment_model = name
 
 
 def guard_action(action: str, alert: Alert) -> tuple[str, bool]:

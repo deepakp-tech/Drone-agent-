@@ -81,6 +81,7 @@ class Detection(BaseModel):
     confidence: float = Field(ge=0, le=1)
     track_id: str | None = None
     source: Literal["llm", "fallback"]
+    llm_model: str | None = None  # which LLM answered (source == "llm"); not the vehicle `model`
 
 
 class EntityState(BaseModel):
@@ -116,6 +117,7 @@ class Alert(BaseModel):
     unverified: bool = False
     source: Literal["template"] = "template"  # describes `message`, which rules write and nothing changes
     enrichment_source: Literal["llm", "fallback"] | None = None  # Triage provenance; None = not triaged
+    enrichment_model: str | None = None  # which LLM wrote the enrichment
     action_guarded: bool = False  # the LLM's suggested action was replaced by the action guard
     status: Literal["new", "acknowledged", "resolved"] = "new"
 
@@ -124,8 +126,10 @@ class Answer(BaseModel):
     text: str
     cited_frame_ids: list[str]
     source: Literal["llm", "fallback"]
+    llm_model: str | None = None
 
 
 class Summary(BaseModel):
     text: str
     source: Literal["llm", "fallback"]
+    llm_model: str | None = None

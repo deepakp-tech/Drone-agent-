@@ -39,8 +39,9 @@ def perceive(fused: FusedFrame, zones: dict[str, Zone], llm: LLM | None) -> list
         return perceive_fallback(fused, zones)
     system = SYSTEM.format(zones=", ".join(zones))
     try:
-        out = llm.structured("perception", VERSION, system, f"<frame>\n{fused.frame.description}\n</frame>",
-                             DetectionList)
+        out, name = llm.structured("perception", VERSION, system, f"<frame>\n{fused.frame.description}\n</frame>",
+                                   DetectionList)
     except LLMUnavailable:
         return perceive_fallback(fused, zones)
-    return finalise([d.model_dump() for d in out.detections], fused, zones, "llm")
+    dets = finalise([d.model_dump() for d in out.detections], fused, zones, "llm")
+    return [d.model_copy(update={"llm_model": name}) for d in dets]
