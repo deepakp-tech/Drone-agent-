@@ -12,7 +12,7 @@ from app.agent import summarise
 from app.config import load_config
 from app.db import connect
 from app.fallbacks import perceive_fallback
-from app.llm import LLM, LLMUnavailable
+from app.llm import LLM, LLMUnavailable, make_llm
 from app.models import Alert, EntityState, Frame
 from app.nodes.fusion import FusedFrame
 from app.nodes.perception import DetectionList, LLMDetection, perceive
@@ -221,3 +221,10 @@ def test_strict_json_schema_and_per_node_timeouts():
     timeouts = {name: kw["timeout"] for name, kw in stub.kwargs}
     assert timeouts == {"DetectionList": 3, "Triage": 3, "Sentence": 10}
     assert all(kw["method"] == "json_schema" and kw["strict"] is True for _, kw in stub.kwargs)
+
+
+def test_rate_limit_retries_only_when_building_the_cache(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key-not-used")  # builds the client; no request is made
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    assert make_llm(CFG.perception).model.max_retries == 0  # live: never wait on the alert path
+    assert make_llm(CFG.perception, write_cache=True).model.max_retries == 6  # SDK honours 429 retry-after

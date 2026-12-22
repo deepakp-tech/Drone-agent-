@@ -12,6 +12,17 @@
    }
   ]
  },
+ "0520c44478e749ae4c7d702d9572087625aca326c51bcf52e0cfe192119b21bb": {
+  "explanation": "A dark van was detected at the warehouse back after the zone was unwatched for 40 minutes.",
+  "suggested_action": "Re\u2011patrol the warehouse back area immediately to verify the vehicle."
+ },
+ "0f61dcd60f2885b6e099325c46162753eec8272b4f776689845ce50c0af20dbd": {
+  "explanation": "A person was detected loitering at the main gate, having dwelled there for 10 minutes.",
+  "suggested_action": "Continue monitoring the individual and consider dispatching security if loitering persists."
+ },
+ "18f402520f52435af4c255c3984e52a3ce34f0372868c741a73e14bb7e10e75e": {
+  "detections": []
+ },
  "20f27414e5cef9f8b1d1243cf5f01706cb5582635d315e49cba399003201ff41": {
   "detections": [
    {
@@ -41,6 +52,63 @@
  "32587133252dbe0ecebfd7de546e64581ec8ad5ee03056a4fc88ddfa0a7cebc3": {
   "explanation": "The drone detected a medium\u2011severity altitude out\u2011of\u2011band event at the main_gate after the zone had been unwatched for 100 minutes.",
   "suggested_action": "Re\u2011patrol the main_gate area and verify the drone's altitude settings."
+ },
+ "32aefdde5c4b890bce30919c234416e81772596537e53e3a7b1413508180180a": {
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "3d55e92e505dd98806916f83f9e5e27e25721bf9d8531f4e274eaa357109b7b9": {
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
+ "4686af7a506cc905ef1cade98c3bbb1d0e6c21b2c96df10a065ccb689788e41f": {
+  "detections": []
+ },
+ "4a17363ee97a596cb663e8ebf7b440bd11d4cdff8bd5fdcc0753d6648bb55707": {
+  "detections": []
+ },
+ "4db99bdc56a11ce3beffe7b0871c02818ffd52a6f0b492392ef203d57164146a": {
+  "explanation": "A person was detected at the warehouse back area after hours.",
+  "suggested_action": "Immediately verify the presence and alert security personnel."
+ },
+ "4f18997e882659cc6fae8605b06b345c1d6f7671c574d31c15a53e65f98dae14": {
+  "detections": [
+   {
+    "action": "park",
+    "color": "dark",
+    "make": null,
+    "model": null,
+    "subtype": "van",
+    "type": "vehicle",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
+ "5dec0526f122d0b152f7b7fedff8244b5fa4443544a5c0b6cf097bb37da0ef65": {
+  "explanation": "The drone monitoring the warehouse_back zone reported a HIGH severity low battery alert.",
+  "suggested_action": "Land the drone safely and replace or recharge its battery before resuming patrol."
+ },
+ "5f10587308785158bd8909eec38b74b1ae4bbf6f699f89889309454a9b020d12": {
+  "explanation": "A dark van was detected at the back of the warehouse after hours, and the zone had been unwatched for 40 minutes before this frame.",
+  "suggested_action": "Dispatch security to investigate the warehouse back area and consider increasing patrol frequency."
  },
  "61c2cb2627694f9f8901fab84617e168b9a9be660e5c036bd5ffc9ac4d872224": {
   "detections": [
@@ -98,6 +166,30 @@
    }
   ]
  },
+ "824284fbfd8f429de003f07213ae04026487ff543f4fcd752c51f78a0ca8ac15": {
+  "explanation": "The drone lost telemetry while monitoring the garage, which had been unwatched for 21 minutes before this frame.",
+  "suggested_action": "Immediately re\u2011patrol the garage and check the drone's connection."
+ },
+ "9fd5123f15b49e9ee6b5f003feb11c8883b67b0976053c6072b6f02c21334c08": {
+  "detections": []
+ },
+ "b080227843f84d27db20b8d1333728bd2769e2fe3f33b2cd39f6c79c6088a999": {
+  "explanation": "The drone had not observed the main_gate zone for 51 minutes before detecting a high\u2011severity person loitering alert.",
+  "suggested_action": "Re\u2011patrol the main_gate area immediately."
+ },
+ "e603b574c3e7320c27781001bdf8594ac69140a25051063f4a1a2f816275fef3": {
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
  "ed3b6282c2444f18243a692b1ab1227a5cf0d7ace20ed8eeb135899d70f9a5d5": {
   "detections": [
    {
@@ -110,5 +202,8 @@
     "zone": "main_gate"
    }
   ]
+ },
+ "faceadc371f4ea7c2d1ea2a507bad9f65d3c67bf65579497a3241285d16c137d": {
+  "text": "The drone patrol logged 22 frames, spotted 2 people and 2 vehicles, generated 8 alerts and identified the main_gate as the busiest zone."
  }
 }

@@ -62,6 +62,6 @@ def make_llm(p: Perception, write_cache: bool = False) -> LLM:
     model = None
     if os.environ.get("LLM_PROVIDER", "groq") == "groq" and os.environ.get("GROQ_API_KEY"):
         model = ChatGroq(model=os.environ.get("LLM_MODEL", DEFAULT_MODEL), temperature=0, reasoning_effort="low",
-                         max_retries=0)  # timeout is per call
+                         max_retries=6 if write_cache else 0)  # cache build waits out 429s; live never does
     # TODO gemini: elif provider == "gemini": model = ChatGoogleGenerativeAI(model=...)
     return LLM(model, p.llm_call_budget, CACHE, write_cache, p.timeout_s)
