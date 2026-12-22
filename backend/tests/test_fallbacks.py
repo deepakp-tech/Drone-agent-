@@ -39,6 +39,7 @@ EXPECTED = {
     "f015": [],                                                                         # injection: no object
     "f017": [],
     "f020": [],                                                                         # gate clear: no one
+    "f020b": [],
     "f021": [("person", None, None, None, None, "unknown", "warehouse_back", None)],   # low confidence
     "f022": [("vehicle", "van", "dark", None, None, "park", "warehouse_back", None)],
 }

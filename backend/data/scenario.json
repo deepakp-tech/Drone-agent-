@@ -20,6 +20,7 @@
   {"frame_id": "f018", "ts": "2026-12-22T23:50:00+05:30", "description": "no activity at garage"},
   {"frame_id": "f019", "ts": "2026-12-23T00:01:00+05:30", "description": "person_1 still standing at main gate", "track_ids": ["person_1"]},
   {"frame_id": "f020", "ts": "2026-12-23T00:15:00+05:30", "description": "main gate clear, no one present"},
+  {"frame_id": "f020b", "ts": "2026-12-23T00:30:00+05:30", "description": "main gate clear, no one present"},
   {"frame_id": "f021", "ts": "2026-12-23T01:30:00+05:30", "description": "possibly someone near the warehouse back door, hard to tell"},
   {"frame_id": "f022", "ts": "2026-12-23T02:10:00+05:30", "description": "Unknown dark van parked at warehouse back door"}
  ],

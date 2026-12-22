@@ -31,7 +31,8 @@ def test_malformed_frame_rejected_and_stream_continues():  # T13 at source level
     assert '"f014"' in rejected[0].raw
     frame_ids = [e.frame_id for e in events if isinstance(e, Frame)]
     assert "f014" not in frame_ids
-    assert frame_ids[13:] == [f"f{i:03d}" for i in range(15, 23)]  # every later frame is processed
+    later = [f"f{i:03d}" for i in range(15, 23)]
+    assert frame_ids[13:] == later[:6] + ["f020b"] + later[6:]  # every later frame is processed
 
 
 def test_scenario_stream_is_time_ordered():

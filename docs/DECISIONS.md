@@ -30,3 +30,8 @@
 - Frame ids are now assigned in time order (generator sorts before numbering). Rejected: keeping old ids and inserting out of order — ids that don't follow time would confuse citations and the frame explorer.
 - `f150` → subtype truck was already in `MODELS`; added a test that all seven F150/truck/pickup frames parse as vehicle+truck rather than changing code.
 
+## T04 — tracker + coverage model
+- Observed absence starts at the first frame whose `drone_zone` is the entity's zone without detecting it, and closes the visit after `absent_close_min`; frames elsewhere never add to it. Added f020b (00:30, "main gate clear") so person_1's visit closes. Rejected: measuring absence from `last_confirmed_ts`. It needs no scenario change, but it counts time when the zone was unobserved.
+- A closed visit's `end_ts` = `last_confirmed_ts` (what we know). `left_by` = start of the absence, so the exit happened in `(end_ts, left_by]`.
+- Entities created from a track id are never matched by signature, so "possibly someone" at 01:30 is `auto_person_1`, not person_1. Auto-generated ids are `auto_{type}_{n}`, so they can never collide with a frame track id. There is no "recent" filter on wildcard merges.
+- Tracker reads time from the frame's event timestamp (the same value the clock is advanced to) instead of holding a Clock. Rejected: injecting the clock, which adds a parameter and gives the same value.

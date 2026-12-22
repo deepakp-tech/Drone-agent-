@@ -94,6 +94,7 @@ class EntityState(BaseModel):
     last_seen: UtcDatetime
     last_confirmed_ts: UtcDatetime
     zone: str | None
+    zone_since: UtcDatetime  # dwell = now - max(visit_started, zone_since)
     dwell_s: float  # lower bound: within current visit, current zone
 
 
