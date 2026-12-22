@@ -3,8 +3,7 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from app.models import Alert, Detection
-from app.nodes.tracker import signature
+from app.models import Alert, EntityState
 
 
 def describe(sig: str) -> str:
@@ -22,8 +21,9 @@ def hhmm(ts: datetime, tz: str) -> str:
     return ts.astimezone(ZoneInfo(tz)).strftime("%H:%M")
 
 
-def render_log(d: Detection, ts: datetime, tz: str) -> str:
-    return f"{describe(signature(d))} spotted at {zone_name(d.zone)}, {hhmm(ts, tz)}."
+def render_log(e: EntityState, ts: datetime, tz: str) -> str:
+    """Uses the merged entity, so a partial frame ("blue truck") still reads "Blue Ford F150"."""
+    return f"{describe(e.signature)} spotted at {zone_name(e.zone)}, {hhmm(ts, tz)}."
 
 
 def render_alert(a: Alert, ts: datetime, tz: str) -> str:

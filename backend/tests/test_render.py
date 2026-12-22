@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.models import Alert, Detection
+from app.models import Alert, EntityState
 from app.render import describe, render_alert, render_log
 
 TZ = "Asia/Kolkata"
@@ -13,10 +13,11 @@ def test_describe():
     assert describe("person:_:_:_:_") == "Person"
 
 
-def test_log_line_in_property_timezone():
-    d = Detection(type="vehicle", subtype="truck", color="blue", make="ford", model="f150", zone="garage",
-                  confidence=0.9, source="fallback")
-    assert render_log(d, TS, TZ) == "Blue Ford F150 spotted at garage, 12:00."
+def test_log_line_uses_merged_entity_name_in_property_timezone():
+    e = EntityState(entity_id="auto_vehicle_1", type="vehicle", signature="vehicle:truck:blue:ford:f150", visits=1,
+                    visit_open=True, visit_started=TS, first_seen=TS, last_seen=TS, last_confirmed_ts=TS,
+                    zone="garage", zone_since=TS, dwell_s=0)
+    assert render_log(e, TS, TZ) == "Blue Ford F150 spotted at garage, 12:00."
 
 
 def test_alert_line_and_unverified_suffix():

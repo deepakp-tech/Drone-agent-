@@ -26,7 +26,7 @@ def frame(hhmm, description="no activity at garage", fid="f1"):
 
 def run(events):
     p = Pipeline(CFG)
-    return [(kind, a.rule_id, render_alert(a, e.ts, TZ)) for e in events for kind, a in p.process(e)]
+    return [(kind, a.rule_id, render_alert(a, e.ts, TZ)) for e in events for kind, a in p.process(e) if kind != "log"]
 
 
 def test_t8_safety_rules_and_gap_from_frames_only():
@@ -53,7 +53,8 @@ def scenario():
     out = []
     for e in events:
         for kind, a in p.process(e):
-            out.append((kind, render_alert(a, e.ts, TZ)))
+            if kind != "log":
+                out.append((kind, render_alert(a, e.ts, TZ)))
     return out, p
 
 

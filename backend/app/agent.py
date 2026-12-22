@@ -1,0 +1,93 @@
+"""Question answering. Fallback: intent router + slots matched against DB values (FR-18, ARCH §6.9).
+
+Uses the query tools only, so answers are built from structured fields and cite frame ids.
+"""
+
+import re
+import sqlite3
+from datetime import datetime
+
+from app.fallbacks import normalise
+from app.models import Answer
+from app.query import count_visits, get_alerts, get_events, list_objects, summary_stats
+from app.render import describe, hhmm, zone_name
+
+CANT = "I can't answer that from the data."
+ALL = 10_000
+SYNONYMS = {
+    **dict.fromkeys(["truck", "trucks", "pickup", "f150"], ("subtype", "truck")),
+    **dict.fromkeys(["van", "vans"], ("subtype", "van")),
+    **dict.fromkeys(["car", "cars"], ("subtype", "car")),
+    **dict.fromkeys(["person", "persons", "people", "someone"], ("type", "person")),
+    **dict.fromkeys(["vehicle", "vehicles"], ("type", "vehicle")),
+}
+EVENT_WORDS = {"show", "list", "all", "when", "where", "events"}
+
+
+def _answer(text: str, cited: list[str] | None = None) -> Answer:
+    return Answer(text=text, cited_frame_ids=cited or [], source="fallback")
+
+
+def _time(ts: str, tz: str) -> str:
+    return hhmm(datetime.fromisoformat(ts), tz)
+
+
+def _slots(q: str, words: list[str], objs: dict[str, list[str]]) -> dict[str, str]:
+    slots = {}
+    for w in words:
+        if w in SYNONYMS:
+            slots[SYNONYMS[w][0]] = SYNONYMS[w][1]
+        elif w in objs["color"]:
+            slots["color"] = w
+        elif w in objs["make"]:
+            slots["make"] = w
+    for z in objs["zone"]:
+        if zone_name(z) in q:
+            slots["zone"] = z
+    return slots
+
+
+def answer_fallback(conn: sqlite3.Connection, question: str, tz: str) -> Answer:
+    q = normalise(question)
+    words = re.findall(r"[a-z0-9]+", q)
+    slots = _slots(q, words, list_objects(conn))
+    if "alert" in q:
+        sev = next((s for s in ("HIGH", "MEDIUM", "LOW") if s.lower() in words), None)
+        rows = get_alerts(conn, severity=sev)
+        text = "; ".join(f"{a['message']} ({_time(a['first_ts'], tz)})" for a in rows)
+        return _answer(f"{len(rows)} {sev + ' ' if sev else ''}alerts: {text}.",
+                       [a["frame_ids"][0] for a in rows if a["frame_ids"]])
+    if "summar" in q:
+        s = summary_stats(conn)
+        return _answer(f"{s['frames']} frames, {s['people']} people, {s['vehicles']} vehicles, {s['alerts']} alerts, "
+                       f"busiest zone {zone_name(s['busiest_zone'])}.")
+    if "object" in q:
+        return _objects(get_events(conn, limit=ALL))
+    rows = get_events(conn, **slots, limit=ALL) if slots else []
+    if not rows:
+        return _answer(CANT)
+    if re.search(r"how (many|often)", q):
+        counts = [count_visits(conn, eid) for eid in dict.fromkeys(r["entity_id"] for r in rows)]
+        text = " ".join(f"{describe(c['signature'])} came in {c['visits']} times: "
+                        f"{', '.join(_time(t, tz) for t in c['start_ts'])}." for c in counts)
+        return _answer(text, [f for c in counts for f in c["frame_ids"]])
+    if EVENT_WORDS & set(words):
+        label = " ".join(slots[k] for k in ("color", "make", "subtype", "type") if k in slots)
+        text = ", ".join(f"{_time(r['ts'], tz)} {zone_name(r['zone'])}" for r in rows)
+        return _answer(f"{len(rows)} {label + ' ' if label else ''}events: {text}.", [r["frame_id"] for r in rows])
+    return _answer(CANT)
+
+
+def _objects(rows: list[dict]) -> Answer:
+    """Object types with entity counts and vehicle subtypes; cites each entity's first frame."""
+    if not rows:
+        return _answer(CANT)
+    first: dict[str, dict] = {}
+    for r in rows:
+        first.setdefault(r["entity_id"], r)
+    parts = []
+    for t in sorted({r["type"] for r in rows}):
+        subs = sorted({r["subtype"] for r in rows if r["type"] == t and r["subtype"]})
+        n = sum(r["type"] == t for r in first.values())
+        parts.append(f"{t} x{n}" + (f" ({', '.join(subs)})" if subs else ""))
+    return _answer(f"Objects seen: {', '.join(parts)}.", [r["frame_id"] for r in first.values()])

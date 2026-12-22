@@ -41,3 +41,9 @@
 - `unknown_vehicle_restricted` uses an exact signature match against the allow-list, so an unidentifiable vehicle (`vehicle:_:_:_:_`) is unknown. Rejected: wildcard compatibility, which would let any vague vehicle match the F150.
 - `repeat_vehicle_entry` fires only on the frame that opens the visit (`visit_started == ts`). Rejected: firing on every frame of the visit, which, with zone in the key, opened a second row at 17:40 (main_gate → garage) and re-notified at 18:30.
 - `Pipeline` emits `(kind, Alert)` copies and runs the gap check after each event, so a telemetry reading resolves the gap before it can fire. Log lines (`render_log`) exist but the pipeline does not return detections yet; T06 wires them into the CLI and indexer.
+
+## T06 — DB, indexer, query tools, CLI
+- `Pipeline.process()` returns one ordered stream of `(kind, payload)`: `log` (a `LogLine` with text + source) and `alert | alert_update | resolved`, the SSE kinds T08 needs. It writes everything to SQLite and commits before returning (T16). Rejected: returning `(logs, alerts)` separately, which T08 would have to re-merge.
+- After each event, `write_state` upserts every entity, visit and alert. That covers visits closed by absence and repeats that were collapsed without an emit. Rejected: dirty-row tracking, more code for a tiny table. The `entities` table mirrors `EntityState`, and `visits` adds `left_by`.
+- Query tools never select `description`. `get_events(text=)` uses FTS5 only to pick frame ids, with the input quoted as one phrase. `as_of` cuts by event time, but entity and alert rows hold end-of-run state (e.g. final severity).
+- The fallback router lives in `agent.py`, where T09's LLM loop will wrap it. Rejected: putting it in `cli.py` (over the 80-line cap) or in `fallbacks.py`. `ask` re-indexes the scenario into `:memory:` on each call. Rejected: a shared `drone.db` file, which can go stale.
