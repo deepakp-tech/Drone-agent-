@@ -22,3 +22,10 @@ Corrected after review:
 
 Still to do by a human: hand-verify every beat against PRD §10. The beat-check output is reproduced in `docs/OVERNIGHT_REPORT.md`.
 - T02c (human): added the 00:15 frame "main gate clear, no one present" (the observed absence that closes person_1's visit); moved the low-confidence frame from 15:30 at the garage to 01:30 at the warehouse back door so it exercises `after_hours_presence` + `unverified`; frame ids renumbered in time order (22 frames, malformed is now f014).
+
+## T09 + T10 — Q&A agent, eval harness, noisy scenario and labels
+
+Written by Claude Code (Opus 5.5) from the combined T09+T10 ticket prompt, with a plan the human approved first.
+
+- `backend/data/scenario_noisy.json` and `backend/data/labels_noisy.json` (AI-generated component): Claude Code wrote both from a hand-written table of 42 frames in a one-off generator script kept out of the repo. Each row holds the time, the drone zone, the description, the track ids and the labelled detections. The noise is typos, synonyms, vague wording, two people in one frame, unknown makes and one injection line. Telemetry is generated every 2 min. The expected alerts were first derived by running the real pipeline on the labelled detections (oracle perception), then corrected by hand to what a human expects; see DECISIONS.md. Labels verified by Deepak: spot-checked 10 random frames with their labels, no changes.
+- Process deviation: the T09 agent tests (`backend/tests/test_agent.py`) were written after the agent code, not test-first, so they were never seen failing. The T10 tests (`backend/tests/test_eval.py`) were also written after `eval.py`.
