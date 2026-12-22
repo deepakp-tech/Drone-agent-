@@ -18,10 +18,11 @@ export default function App() {
   const [focus, setFocus] = useState<Focus>(null);
   const [railOpen, setRailOpen] = useState(() => matchMedia("(min-width: 768px)").matches);
   const [seen, setSeen] = useState<Set<string>>(new Set()); // alert ids the user has opened
+  const [selected, setSelected] = useState<string | null>(null); // alert open in the rail; map and log highlight it
   const player = usePlayer(mode);
   const unread = player.order.filter((id) => !seen.has(id)).length;
   const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("Explorer"); if (!matchMedia("(min-width: 768px)").matches) setRailOpen(false); };
-  const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); };
+  const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); setSelected(null); };
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-3 p-3 md:h-dvh md:p-4">
@@ -44,13 +45,13 @@ export default function App() {
           </nav>
           {/* Views stay mounted so the replay survives a jump to Explorer; key={mode} resets the others per mode. */}
           <main className="min-h-0 flex-1">
-            <div hidden={tab !== "Live"} className="h-full"><Guard><Live player={player} /></Guard></div>
+            <div hidden={tab !== "Live"} className="h-full"><Guard><Live player={player} selected={selected ? player.alerts[selected] : undefined} /></Guard></div>
             <div hidden={tab !== "Explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
             <div hidden={tab !== "Proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
           </main>
         </div>
         <Guard><Rail p={player} mode={mode} openFrames={openFrames} open={railOpen} close={() => setRailOpen(false)}
-          seen={seen} markSeen={(id) => setSeen((s) => new Set(s).add(id))} /></Guard>
+          seen={seen} markSeen={(id) => setSeen((s) => new Set(s).add(id))} selected={selected} setSelected={setSelected} /></Guard>
       </div>
     </div>
   );

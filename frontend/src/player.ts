@@ -63,9 +63,14 @@ function derive(evs: Ev[], idx: number) {
   const history: Record<string, AlertEv[]> = {}; // every event per alert id, for the detail timeline
   const context: Record<string, AlertContext> = {}; // latest "why it fired" per alert id
   const log: LogEntry[] = [];
+  const zoneSeen: Record<string, string> = {}; // last airborne telemetry per zone (telemetry is throttled: approximate)
   let telemetry: Telemetry | null = null;
   evs.slice(0, idx).forEach((ev, i) => {
-    if (ev.kind === "telemetry") { telemetry = ev.payload; return; }
+    if (ev.kind === "telemetry") {
+      telemetry = ev.payload;
+      if (ev.payload.state === "patrolling" || ev.payload.state === "returning") zoneSeen[ev.payload.zone] = ev.ts;
+      return;
+    }
     if (ev.kind === "log") { log.push({ i, ev, escalated: false }); return; }
     const a = ev.payload, prev = alerts[a.id];
     const escalated = !!prev && RANK[a.severity] > RANK[prev.severity];
@@ -76,5 +81,5 @@ function derive(evs: Ev[], idx: number) {
     if (ev.context) context[a.id] = ev.context;
     if (ev.kind !== "enriched") log.push({ i, ev, escalated });
   });
-  return { alerts, order, escalatedAt, history, context, log, telemetry: telemetry as Telemetry | null, now: idx ? evs[idx - 1].ts : null };
+  return { alerts, order, escalatedAt, history, context, log, zoneSeen, telemetry: telemetry as Telemetry | null, now: idx ? evs[idx - 1].ts : null };
 }

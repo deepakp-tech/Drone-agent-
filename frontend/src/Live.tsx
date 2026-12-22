@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
   BatteryWarning, BellRing, Car, CheckCircle2, ChevronsRight, Gauge, Mountain, Pause, Play, RefreshCw,
-  RotateCcw, Scale, SkipForward, Truck, TrendingUp, User, WifiOff, type LucideIcon,
+  RotateCcw, Scale, SkipForward, Truck, TrendingUp, User, WifiOff, X, type LucideIcon,
 } from "lucide-react";
 import type { Alert } from "./types";
 import type { OpenFrames } from "./App";
 import { KEY_MOMENTS, type LogEntry, type Player } from "./player";
+import SiteMap from "./SiteMap";
 import {
   Badge, Card, Chip, Empty, ErrorNote, GuardedBadge, ICON, ICON_BTN, ResolvedBadge, RuleBadge, SEV, Skeleton,
   SourceBadge, UnverifiedBadge, Zone, hhmm, pretty,
@@ -17,13 +18,17 @@ const FILTERS = ["All", "Alerts", "People", "Vehicles", "Drone"] as const;
 type Filter = (typeof FILTERS)[number];
 const ms = (iso: string) => new Date(iso).getTime();
 
-export default function Live({ player: p }: { player: Player }) {
+export default function Live({ player: p, selected }: { player: Player; selected?: Alert }) {
+  const [zone, setZone] = useState<string | null>(null); // site-map click filters the log
   if (p.loading) return <Card title="Replay"><Skeleton rows={6} /></Card>;
   if (p.error) return <Card title="Replay"><ErrorNote error={p.error} /></Card>;
   return (
     <div className="flex flex-col gap-3 md:h-full">
       <Controls p={p} />
-      <Log p={p} />
+      <Card title="Site map" right={<span className="text-[11px] text-muted">Click a zone to filter the log</span>} className="shrink-0">
+        <div className="p-2"><SiteMap p={p} selected={selected} zone={zone} setZone={setZone} /></div>
+      </Card>
+      <Log p={p} zone={zone} clearZone={() => setZone(null)} selected={selected} />
     </div>
   );
 }
@@ -67,20 +72,21 @@ function Controls({ p }: { p: Player }) {
   );
 }
 
-function Log({ p }: { p: Player }) {
+function Log({ p, zone, clearZone, selected }: { p: Player; zone: string | null; clearZone: () => void; selected?: Alert }) {
   const [filter, setFilter] = useState<Filter>("All");
   const box = useRef<HTMLDivElement>(null);
-  const rows = p.log.filter((e) => matches(e, filter));
+  const rows = p.log.filter((e) => matches(e, filter) && (!zone || e.ev.payload.zone === zone));
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [rows.length]);
   return (
     <Card className="md:min-h-0 md:flex-1" title={`Log (${rows.length})`}>
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2">
           {FILTERS.map((f) => <Chip key={f} active={filter === f} onClick={() => setFilter(f)}>{f}</Chip>)}
+          {zone && <Chip active onClick={clearZone}>Zone: {pretty(zone)}<X {...ICON} aria-label="Clear zone filter" /></Chip>}
         </div>
         <div ref={box} className="max-h-[60vh] min-h-0 flex-1 overflow-y-auto px-3 py-1 text-sm leading-normal md:max-h-none">
           {!rows.length && <Empty icon={Play} title={p.idx ? "No events match this filter" : "Nothing replayed yet"} hint={p.idx ? "Pick another filter." : "Press Play or jump to a key moment."} />}
-          {rows.map((e) => <LogRow key={e.i} e={e} />)}
+          {rows.map((e) => <LogRow key={e.i} e={e} hl={!!selected && related(e, selected)} />)}
         </div>
       </div>
     </Card>
@@ -96,7 +102,13 @@ function matches({ ev }: LogEntry, f: Filter): boolean {
   return true;
 }
 
-function LogRow({ e: { ev, escalated } }: { e: LogEntry }) {
+/** Log lines of the selected alert: its own events, and sightings of its entity in its zone. */
+function related({ ev }: LogEntry, a: Alert): boolean {
+  if (ev.kind !== "log") return ev.payload.id === a.id;
+  return !!a.entity_id && ev.payload.entity_id === a.entity_id && ev.payload.zone === a.zone;
+}
+
+function LogRow({ e: { ev, escalated }, hl }: { e: LogEntry; hl: boolean }) {
   let Icon: LucideIcon | null, text: string, tone = "text-muted";
   if (ev.kind === "log") {
     const [type, subtype] = (ev.payload.signature ?? "").split(":");
@@ -111,7 +123,7 @@ function LogRow({ e: { ev, escalated } }: { e: LogEntry }) {
     text = `${label}: ${a.message}${a.unverified ? " (unverified)" : ""}`;
   }
   return (
-    <div className="flex items-start gap-2 border-b border-line/70 py-1.5">
+    <div className={`flex items-start gap-2 border-b border-line/70 py-1.5 ${hl ? "-mx-3 border-l-2 border-l-fg bg-raised px-3" : ""}`}>
       <span className="shrink-0 font-mono text-xs leading-5 text-muted">{hhmm(ev.ts)}</span>
       <span className={`mt-0.5 w-3.5 shrink-0 ${tone}`}>{Icon && <Icon {...ICON} aria-hidden />}</span>
       <span className="flex-1 text-fg">{text}</span>

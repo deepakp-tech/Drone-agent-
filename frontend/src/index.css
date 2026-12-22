@@ -39,3 +39,8 @@ body { background: var(--bg); color: var(--fg); }
   100% { box-shadow: 0 0 0 2px transparent; }
 }
 .escalate { animation: escalate 1.2s ease-out 1; }
+
+/* Site map: zones with an open HIGH/MEDIUM alert pulse in the severity color (set as currentColor). */
+@keyframes zone-glow { 50% { filter: drop-shadow(0 0 6px currentColor); } }
+.zone-glow { filter: drop-shadow(0 0 3px currentColor); animation: zone-glow 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .zone-glow { animation: none; } .escalate { animation: none; } }

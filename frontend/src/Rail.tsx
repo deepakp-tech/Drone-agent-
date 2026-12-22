@@ -11,12 +11,11 @@ import { Empty, ICON, ICON_BTN, RANK } from "./ui";
 
 type Props = {
   p: Player; mode: Mode; openFrames: OpenFrames; open: boolean; close: () => void;
-  seen: Set<string>; markSeen: (id: string) => void;
+  seen: Set<string>; markSeen: (id: string) => void; selected: string | null; setSelected: (id: string | null) => void;
 };
 
-export default function Rail({ p, mode, openFrames, open, close, seen, markSeen }: Props) {
+export default function Rail({ p, mode, openFrames, open, close, seen, markSeen, selected, setSelected }: Props) {
   const [tab, setTab] = useState<"alerts" | "ask">("alerts");
-  const [selected, setSelected] = useState<string | null>(null);
   const select = (id: string) => { setSelected(id); setTab("alerts"); markSeen(id); };
   const count = useRef(p.order.length);
   useEffect(() => { // auto-open the newest alert when a HIGH one fires (not on rewinds)
