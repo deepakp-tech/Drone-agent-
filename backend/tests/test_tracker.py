@@ -139,3 +139,16 @@ def test_wildcard_merge_fills_fields_and_ambiguous_creates_new(caplog):
     [b] = step(t, "2026-12-22T12:03", "garage", truck())  # matches blue and red
     assert b.entity_id == "auto_vehicle_3"
     assert "ambiguous" in caplog.text
+
+
+def test_last_patrol_before_is_strictly_earlier_and_only_airborne():
+    t = Tracker(10)
+    for hhmm, zone, state in [("23:13", "main_gate", "patrolling"), ("23:14", "main_gate", "patrolling"),
+                              ("23:52", "main_gate", "docked"), ("00:01", "main_gate", "patrolling")]:
+        day = "23" if hhmm < "12:00" else "22"
+        t.patrolled(TelemetryReading(ts=f"2026-12-{day}T{hhmm}:00+05:30", zone=zone, altitude=40, battery=90,
+                                     state=state))
+    at = datetime.fromisoformat("2026-12-23T00:01:00+05:30")
+    assert t.last_patrol_before("main_gate", at) == datetime.fromisoformat("2026-12-22T23:14:00+05:30")
+    assert t.zone_last_patrolled["main_gate"] == at
+    assert t.last_patrol_before("garage", at) is None

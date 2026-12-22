@@ -7,32 +7,36 @@ whether the alert exists, its severity and its message stay with the rules. On f
 
 import json
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.llm import LLM, LLMUnavailable
 from app.models import Alert, EntityState
 
-VERSION = "triage-2"
+VERSION = "triage-4"
 SYSTEM = """You are a security analyst for a property patrolled by a drone. You get one alert as JSON.
-Write a one-sentence explanation for the owner and one short suggested action.
-Use only the given fields. minutes_unobserved_before_this_frame is how long the drone had not looked at the zone
-before this frame. If it is over 10, say the zone was unwatched for that long and you may suggest re-patrolling it.
-Do not dispute the alert or change its severity."""
+Write a one-sentence explanation for the owner and one short suggested action (under 15 words).
+Use only the given fields. minutes_since_zone_observed is the time since the drone's previous patrol of the zone.
+Routine patrol gaps are about 10 minutes; only if it is over 15, say the zone was unwatched for that long and you
+may suggest re-patrolling it. Do not dispute the alert or change its severity."""
+SAFETY = {"low_battery", "altitude_out_of_band", "telemetry_gap"}  # about the drone: no zone, no coverage
 ALERT_FIELDS = {"rule_id", "severity", "zone", "visit_no", "occurrences", "unverified", "message", "first_ts"}
 ENTITY_FIELDS = {"entity_id", "type", "signature", "visits", "dwell_s", "last_confirmed_ts"}
 
 
-class Triage(BaseModel):
-    explanation: str = Field(max_length=300)
-    suggested_action: str = Field(max_length=120)
+class Triage(BaseModel):  # no maxLength: Groq strict decoding doesn't enforce it, it rejects the reply after
+    explanation: str
+    suggested_action: str
 
 
-def enrich(alert: Alert, entity: EntityState | None, minutes_unobserved_before_this_frame: float | None,
-           llm: LLM) -> None:
+def enrich(alert: Alert, entity: EntityState | None, minutes_since_zone_observed: float | None, llm: LLM) -> None:
     """Updates the alert in place; when the LLM is unavailable the template action stays (`fallback`)."""
-    data = {"alert": alert.model_dump(mode="json", include=ALERT_FIELDS),
-            "entity": entity.model_dump(mode="json", include=ENTITY_FIELDS) if entity else None,
-            "minutes_unobserved_before_this_frame": minutes_unobserved_before_this_frame}
+    if alert.rule_id in SAFETY:
+        data = {"alert": alert.model_dump(mode="json", include=ALERT_FIELDS - {"zone"}),
+                "note": "This alert concerns the drone itself."}
+    else:
+        data = {"alert": alert.model_dump(mode="json", include=ALERT_FIELDS),
+                "entity": entity.model_dump(mode="json", include=ENTITY_FIELDS) if entity else None,
+                "minutes_since_zone_observed": minutes_since_zone_observed}
     try:
         t = llm.structured("triage", VERSION, SYSTEM, json.dumps(data, sort_keys=True), Triage)
     except LLMUnavailable:

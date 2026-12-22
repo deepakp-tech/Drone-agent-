@@ -210,7 +210,7 @@ def test_triage_runs_on_renotify_not_escalation_with_minutes_unobserved():
             for ts, (k, p) in events if k == "enriched" and p.rule_id == "person_loitering"]
     assert hhmm == ["22:55", "00:01"]  # new alert and the 00:01 re-notify; not the 23:00 escalation
     loiter = [p for name, p in stub.prompts if name == "Triage" and "person_loitering" in p]
-    assert '"minutes_unobserved_before_this_frame": 51.0' in loiter[-1]  # main gate last observed 23:10
+    assert '"minutes_since_zone_observed": 47.0' in loiter[-1]  # last main-gate patrol reading before 00:01: 23:14
 
 
 def test_strict_json_schema_and_per_node_timeouts():
@@ -228,3 +228,19 @@ def test_rate_limit_retries_only_when_building_the_cache(monkeypatch):
     monkeypatch.delenv("LLM_PROVIDER", raising=False)
     assert make_llm(CFG.perception).model.max_retries == 0  # live: never wait on the alert path
     assert make_llm(CFG.perception, write_cache=True).model.max_retries == 6  # SDK honours 429 retry-after
+
+
+def test_triage_coverage_comes_from_telemetry_and_safety_prompts_have_no_zone():
+    stub = good_stub()
+    run(LLM(stub, budget=10_000))
+    triage = [json.loads(p.split("\n")[-1]) for name, p in stub.prompts if name == "Triage"]
+    by_rule = {}
+    for t in triage:
+        by_rule.setdefault(t["alert"]["rule_id"], []).append(t)
+    [repeat] = by_rule["repeat_vehicle_entry"]
+    assert repeat["minutes_since_zone_observed"] == 11.0  # routine patrol gap (17:19 -> 17:30), not 310
+    safety = [t for r in ("low_battery", "altitude_out_of_band", "telemetry_gap") for t in by_rule[r]]
+    assert safety and all("zone" not in t["alert"] and "minutes_since_zone_observed" not in t for t in safety)
+    assert all(t["note"] == "This alert concerns the drone itself." for t in safety)
+    safety_prompts = [p for name, p in stub.prompts if name == "Triage" and '"note"' in p]
+    assert not [z for z in CFG.zones for p in safety_prompts if z in p or z.replace("_", " ") in p]

@@ -5,7 +5,14 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.models import Action, Detection, EntityState, UtcDatetime
+from app.models import (
+    AIRBORNE,
+    Action,
+    Detection,
+    EntityState,
+    TelemetryReading,
+    UtcDatetime,
+)
 from app.nodes.fusion import FusedFrame
 
 log = logging.getLogger(__name__)
@@ -39,16 +46,28 @@ class Tracker:
         self.entities: dict[str, EntityState] = {}
         self.visits: dict[tuple[str, int], VisitRecord] = {}
         self.absent_since: dict[str, datetime] = {}  # start of observed absence, per entity
-        self.observed: dict[str, datetime] = {}  # zone -> last frame time the drone was there
+        # Zone coverage from telemetry, for Triage only; visits and absence stay frame-based.
+        self.zone_last_patrolled: dict[str, datetime] = {}
+        self.zone_prev_patrolled: dict[str, datetime] = {}
 
     def update(self, fused: FusedFrame, detections: list[Detection]) -> list[EntityState]:
         """One entity per detection, in order. Time is the frame's event timestamp."""
         now = fused.frame.ts
         out = [self._resolve(d, now) for d in detections]
         if fused.drone_zone:  # the frame observes the drone's zone, even with no detections
-            self.observed[fused.drone_zone] = now
             self._absence(fused.drone_zone, {e.entity_id for e in out}, now)
         return out
+
+    def patrolled(self, t: TelemetryReading) -> None:
+        if t.state in AIRBORNE:
+            if t.zone in self.zone_last_patrolled:
+                self.zone_prev_patrolled[t.zone] = self.zone_last_patrolled[t.zone]
+            self.zone_last_patrolled[t.zone] = t.ts
+
+    def last_patrol_before(self, zone: str, ts: datetime) -> datetime | None:
+        """Strictly before ts: telemetry at the frame's own time is processed first and must not count."""
+        last = self.zone_last_patrolled.get(zone)
+        return last if last and last < ts else self.zone_prev_patrolled.get(zone)
 
     def _resolve(self, d: Detection, now: datetime) -> EntityState:
         e = self._match(d) or self._create(d, now)

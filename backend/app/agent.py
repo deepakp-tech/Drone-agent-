@@ -9,7 +9,7 @@ import re
 import sqlite3
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.fallbacks import normalise
 from app.llm import LLM, LLMUnavailable
@@ -34,7 +34,7 @@ Use only the JSON counts and alerts given. No lists, no speculation."""
 
 
 class Sentence(BaseModel):
-    text: str = Field(max_length=300)
+    text: str
 
 
 def _answer(text: str, cited: list[str] | None = None) -> Answer:

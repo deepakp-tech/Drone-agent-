@@ -41,11 +41,11 @@ class Pipeline:
         """Everything is persisted before the events are returned (emitted)."""
         self.clock.advance(event.ts)
         now = self.clock.now()
-        self.observed_before = dict(self.tracker.observed)  # zone coverage before this event, for Triage
         self.severity_before = {a.id: a.severity for a in self.alerts.alerts}  # tells re-notify from escalation
         out: list[Event]
         if isinstance(event, TelemetryReading):
             self.latest = event
+            self.tracker.patrolled(event)
             if self.conn:
                 db.write_telemetry(self.conn, event)
             out = [ev for rule_id, c in safety_rules(event, self.cfg).items()
@@ -80,8 +80,9 @@ class Pipeline:
         ids = [p.id for kind, p in events
                if kind == "alert" or (kind == "alert_update" and self.severity_before.get(p.id) == p.severity)]
         for a in (live[i] for i in ids):
-            seen = self.observed_before.get(a.zone) if a.zone else None
-            minutes = round((self.clock.now() - seen).total_seconds() / 60, 1) if seen else None
+            now = self.clock.now()
+            seen = self.tracker.last_patrol_before(a.zone, now) if a.zone else None
+            minutes = round((now - seen).total_seconds() / 60, 1) if seen else None
             enrich(a, self.tracker.entities.get(a.entity_id or ""), minutes, self.llm)
             out.append(("enriched", a.model_copy(deep=True)))
         if out and self.conn:
