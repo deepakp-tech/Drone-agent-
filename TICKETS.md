@@ -58,6 +58,7 @@ Every ticket: plan mode → review plan → tests first → implement → `make 
 ## T07 — LLM layer + Perception/Triage/Summary (1h30)
 - `llm.py`: one provider via env (Groq or Gemini), `with_structured_output`, timeout 3s, 1 retry, budget, **file cache committed to repo** (`data/llm_cache.json`) so demo/boot is deterministic and free.
 - Perception LLM path (delimited data block, no tools). Triage inline, edits only message/suggested_action/source. Summary from structured log.
+- Triage input includes minutes_since_zone_observed; the LLM may recommend a re-patrol.
 - Tests (StubLLM): T14 fallback on failure, T15 injection: alerts identical, and prompts AFTER perception never contain raw text. T17 enrich only allowed fields.
 
 ---

@@ -35,3 +35,9 @@
 - A closed visit's `end_ts` = `last_confirmed_ts` (what we know). `left_by` = start of the absence, so the exit happened in `(end_ts, left_by]`.
 - Entities created from a track id are never matched by signature, so "possibly someone" at 01:30 is `auto_person_1`, not person_1. Auto-generated ids are `auto_{type}_{n}`, so they can never collide with a frame track id. There is no "recent" filter on wildcard merges.
 - Tracker reads time from the frame's event timestamp (the same value the clock is advanced to) instead of holding a Clock. Rejected: injecting the clock, which adds a parameter and gives the same value.
+
+## T05 — rules, alert manager, renderer
+- Message templates live in `rules.py` (the candidate carries its message), fixed suggested actions in `alerts.py` (`ACTIONS`). Rejected: ARCH §6.6's `fallbacks.py`, which T05 does not name. The "Re-patrol main_gate" variant is dropped: the frame that creates a loitering alert has just observed the zone, so it could never fire at creation. Moved to T07 Triage.
+- `unknown_vehicle_restricted` uses an exact signature match against the allow-list, so an unidentifiable vehicle (`vehicle:_:_:_:_`) is unknown. Rejected: wildcard compatibility, which would let any vague vehicle match the F150.
+- `repeat_vehicle_entry` fires only on the frame that opens the visit (`visit_started == ts`). Rejected: firing on every frame of the visit, which, with zone in the key, opened a second row at 17:40 (main_gate → garage) and re-notified at 18:30.
+- `Pipeline` emits `(kind, Alert)` copies and runs the gap check after each event, so a telemetry reading resolves the gap before it can fire. Log lines (`render_log`) exist but the pipeline does not return detections yet; T06 wires them into the CLI and indexer.
