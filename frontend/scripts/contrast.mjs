@@ -27,7 +27,7 @@ for (const theme of ["dark", "light"]) {
     const tint = mix(t[c], t.surface, 0.12);
     pairs.push(["fg", `${c}/12`, t.fg, tint, 4.5], ["muted", `${c}/12`, t.muted, tint, 4.5], [`${c} icon`, `${c}/12`, t[c], tint, 3]);
   }
-  pairs.push(["on-primary", "primary", t["on-primary"], t.primary, 4.5]);
+  pairs.push(["on-primary", "primary", t["on-primary"], t.primary, 4.5], ["bg", "high (unread badge)", t.bg, t.high, 4.5]);
   const rows = pairs.map(([f, b, x, y, need]) => [f, b, ratio(x, y), need]);
   const text = rows.filter(([, , , need]) => need === 4.5);
   const bad = rows.filter(([, , r, need]) => r < need);

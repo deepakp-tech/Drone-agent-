@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  BatteryWarning, BellRing, Car, CheckCircle2, ChevronDown, ChevronsRight, Gauge, Mountain, Pause, Play, RefreshCw,
-  RotateCcw, Scale, ShieldCheck, SkipForward, Truck, TrendingUp, User, WifiOff, type LucideIcon,
+  BatteryWarning, BellRing, Car, CheckCircle2, ChevronsRight, Gauge, Mountain, Pause, Play, RefreshCw,
+  RotateCcw, Scale, SkipForward, Truck, TrendingUp, User, WifiOff, type LucideIcon,
 } from "lucide-react";
 import type { Alert } from "./types";
 import type { OpenFrames } from "./App";
 import { KEY_MOMENTS, type LogEntry, type Player } from "./player";
 import {
-  Badge, Card, Chip, Empty, ErrorNote, GuardedBadge, ICON, ICON_BTN, RANK, ResolvedBadge, RuleBadge, SEV, Skeleton,
+  Badge, Card, Chip, Empty, ErrorNote, GuardedBadge, ICON, ICON_BTN, ResolvedBadge, RuleBadge, SEV, Skeleton,
   SourceBadge, UnverifiedBadge, Zone, hhmm, pretty,
 } from "./ui";
 
@@ -17,34 +17,13 @@ const FILTERS = ["All", "Alerts", "People", "Vehicles", "Drone"] as const;
 type Filter = (typeof FILTERS)[number];
 const ms = (iso: string) => new Date(iso).getTime();
 
-export default function Live({ player: p, openFrames }: { player: Player; openFrames: OpenFrames }) {
+export default function Live({ player: p }: { player: Player }) {
   if (p.loading) return <Card title="Replay"><Skeleton rows={6} /></Card>;
   if (p.error) return <Card title="Replay"><ErrorNote error={p.error} /></Card>;
-  const all = p.order.map((id) => p.alerts[id]);
-  const open = all.filter((a) => a.status !== "resolved")
-    .sort((a, b) => RANK[b.severity] - RANK[a.severity] || b.first_ts.localeCompare(a.first_ts));
-  const resolved = all.filter((a) => a.status === "resolved");
-  const card = (a: Alert) => <AlertCard key={`${a.id}-${p.escalatedAt[a.id] ?? 0}`} a={a} escalated={a.id in p.escalatedAt} openFrames={openFrames} />;
   return (
     <div className="flex flex-col gap-3 md:h-full">
       <Controls p={p} />
-      <div className="grid gap-3 md:min-h-0 md:flex-1 md:grid-cols-5">
-        <Log p={p} />
-        <Card title={`Alerts (${open.length} open)`} className="order-1 md:order-2 md:col-span-3">
-          <div className="flex max-h-[70vh] flex-col gap-2 overflow-y-auto p-3 md:max-h-none md:flex-1">
-            {!all.length && <Empty icon={ShieldCheck} title="No alerts yet" hint="Alerts appear here as rules fire during the replay." />}
-            {open.map(card)}
-            {!!resolved.length && (
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-xs font-semibold text-muted">
-                  <ChevronDown {...ICON} className="transition group-open:rotate-180" aria-hidden />Resolved ({resolved.length})
-                </summary>
-                <div className="mt-2 flex flex-col gap-2">{resolved.map(card)}</div>
-              </details>
-            )}
-          </div>
-        </Card>
-      </div>
+      <Log p={p} />
     </div>
   );
 }
@@ -90,14 +69,12 @@ function Controls({ p }: { p: Player }) {
 
 function Log({ p }: { p: Player }) {
   const [filter, setFilter] = useState<Filter>("All");
-  const [openMobile, setOpenMobile] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const rows = p.log.filter((e) => matches(e, filter));
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [rows.length]);
   return (
-    <Card className="order-2 md:order-1 md:col-span-2" title={`Log (${rows.length})`}
-      right={<button onClick={() => setOpenMobile((o) => !o)} className="text-xs text-primary md:hidden" aria-expanded={openMobile}>{openMobile ? "Hide" : "Show"}</button>}>
-      <div className={`${openMobile ? "flex" : "hidden"} min-h-0 flex-1 flex-col md:flex`}>
+    <Card className="md:min-h-0 md:flex-1" title={`Log (${rows.length})`}>
+      <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2">
           {FILTERS.map((f) => <Chip key={f} active={filter === f} onClick={() => setFilter(f)}>{f}</Chip>)}
         </div>

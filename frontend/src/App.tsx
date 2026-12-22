@@ -1,14 +1,14 @@
 import { Component, useState, type ReactNode } from "react";
-import { BatteryWarning, ChevronDown, MessageSquare, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
+import { BatteryWarning, Bell, ChevronDown, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import type { Health, Mode, Severity, Summary } from "./types";
 import { ICON, ICON_BTN, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { usePlayer, type Player } from "./player";
 import Live from "./Live";
 import Explorer from "./Explorer";
-import Ask from "./Ask";
+import Rail from "./Rail";
 import Proof from "./Proof";
 
-const TABS: [string, LucideIcon][] = [["Live", Radio], ["Explorer", Search], ["Ask", MessageSquare], ["Proof", ShieldCheck]];
+const TABS: [string, LucideIcon][] = [["Live", Radio], ["Explorer", Search], ["Proof", ShieldCheck]];
 export type OpenFrames = (ids: string[], label: string) => void;
 export type Focus = { ids: string[]; label: string } | null;
 
@@ -16,33 +16,46 @@ export default function App() {
   const [tab, setTab] = useState("Live");
   const [mode, setMode] = useState<Mode>("llm");
   const [focus, setFocus] = useState<Focus>(null);
+  const [railOpen, setRailOpen] = useState(() => matchMedia("(min-width: 768px)").matches);
+  const [seen, setSeen] = useState<Set<string>>(new Set()); // alert ids the user has opened
   const player = usePlayer(mode);
-  const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("Explorer"); };
+  const unread = player.order.filter((id) => !seen.has(id)).length;
+  const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("Explorer"); if (!matchMedia("(min-width: 768px)").matches) setRailOpen(false); };
+  const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); };
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-3 p-3 md:h-dvh md:p-4">
-      <StatusStrip player={player} mode={mode} setMode={setMode} />
+      <StatusStrip player={player} mode={mode} setMode={switchMode} bell={
+        <button onClick={() => setRailOpen((o) => !o)} aria-label={`Alerts panel, ${unread} unread`} aria-expanded={railOpen}
+          className="relative rounded-md border border-line p-1.5 text-muted hover:text-fg">
+          <Bell {...ICON_BTN} aria-hidden />
+          {!!unread && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-high px-1 text-center text-[10px] leading-4 font-semibold text-bg">{unread}</span>}
+        </button>} />
       <DaySummary mode={mode} />
-      <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-line" role="tablist">
-        {TABS.map(([t, Icon]) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2 text-sm ${tab === t ? "border-primary text-primary" : "border-transparent text-muted hover:text-fg"}`}>
-            <Icon {...ICON_BTN} aria-hidden />{t}
-          </button>
-        ))}
-      </nav>
-      {/* Tabs stay mounted so the replay survives a jump to Explorer; key={mode} resets the others per mode. */}
-      <main className="min-h-0 flex-1">
-        <div hidden={tab !== "Live"} className="h-full"><Guard><Live player={player} openFrames={openFrames} /></Guard></div>
-        <div hidden={tab !== "Explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
-        <div hidden={tab !== "Ask"} className="h-full overflow-y-auto"><Guard><Ask key={mode} mode={mode} openFrames={openFrames} /></Guard></div>
-        <div hidden={tab !== "Proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
-      </main>
+      <div className="flex min-h-0 flex-1 gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-line" role="tablist">
+            {TABS.map(([t, Icon]) => (
+              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+                className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2 text-sm ${tab === t ? "border-primary text-primary" : "border-transparent text-muted hover:text-fg"}`}>
+                <Icon {...ICON_BTN} aria-hidden />{t}
+              </button>
+            ))}
+          </nav>
+          {/* Views stay mounted so the replay survives a jump to Explorer; key={mode} resets the others per mode. */}
+          <main className="min-h-0 flex-1">
+            <div hidden={tab !== "Live"} className="h-full"><Guard><Live player={player} /></Guard></div>
+            <div hidden={tab !== "Explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
+            <div hidden={tab !== "Proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
+          </main>
+        </div>
+        <Guard><Rail p={player} mode={mode} openFrames={openFrames} open={railOpen} close={() => setRailOpen(false)} /></Guard>
+      </div>
     </div>
   );
 }
 
-function StatusStrip({ player, mode, setMode }: { player: Player; mode: Mode; setMode: (m: Mode) => void }) {
+function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mode; setMode: (m: Mode) => void; bell: ReactNode }) {
   const health = useLoad<Health>("/health");
   const open = Object.values(player.alerts).filter((a) => a.status !== "resolved");
   const count = (s: Severity) => open.filter((a) => a.severity === s).length;
@@ -83,6 +96,7 @@ function StatusStrip({ player, mode, setMode }: { player: Player; mode: Mode; se
         ))}
       </div>
       <ThemeToggle />
+      {bell}
     </header>
   );
 }

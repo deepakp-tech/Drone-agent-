@@ -115,3 +115,13 @@ def test_events_timeline_ordered_with_throttled_telemetry():
                for r in rows)
     log = next(r for r in rows if r["kind"] == "log")["payload"]
     assert log["entity_id"] and log["signature"].startswith("vehicle:truck") and log["zone"] == "garage"
+
+
+def test_concurrent_reads_share_one_db_safely():
+    """FastAPI runs sync handlers on a thread pool over one in-memory connection; parallel reads must not corrupt
+    each other (seen as 500s on /diff in the browser). Handlers are called directly: TestClient serialises them."""
+    from concurrent.futures import ThreadPoolExecutor
+    calls = [api.diff, lambda: api.alerts("llm"), lambda: api.alerts("fallback"),
+             lambda: api.frames("llm", None, None, None, None, None, None)] * 150
+    with ThreadPoolExecutor(16) as pool:
+        list(pool.map(lambda f: f(), calls))  # raises if any read failed

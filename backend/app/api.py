@@ -4,6 +4,7 @@ Wall time (time.monotonic, LIVE.now) is used only for rate limits and the daily 
 import asyncio
 import json
 import sqlite3
+import threading
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
@@ -45,6 +46,7 @@ TZ = CFG.property.timezone
 LIVE = make_llm(CFG.perception)  # the only object that may call the provider: /inject (and /ask from T09)
 LIVE.budget, DAY = DAILY_LLM_CAP, LIVE.now().date()
 HITS: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+DB_LOCK = threading.Lock()  # handlers run on a thread pool; one shared sqlite connection must not be read in parallel
 
 
 def build(llm: LLM | None) -> dict:
@@ -140,18 +142,21 @@ def frames(mode: Mode = "llm", object: str | None = None, color: str | None = No
            start: Annotated[datetime | None, Query(alias="from")] = None, to: datetime | None = None,
            q: str | None = None) -> list[dict]:
     kind = {"type": object} if object in {t.value for t in ObjType} else {"subtype": object}
-    return query.get_events(STATE[mode]["db"], **kind, color=color, zone=zone, start=start, end=to, text=q,
-                            limit=1000)
+    with DB_LOCK:
+        return query.get_events(STATE[mode]["db"], **kind, color=color, zone=zone, start=start, end=to, text=q,
+                                limit=1000)
 
 
 @app.get("/alerts")
 def alerts(mode: Mode = "llm", severity: str | None = None) -> list[dict]:
-    return query.get_alerts(STATE[mode]["db"], severity=severity)
+    with DB_LOCK:
+        return query.get_alerts(STATE[mode]["db"], severity=severity)
 
 
 @app.get("/entities/{entity_id}")
 def entity(entity_id: str, mode: Mode = "llm") -> dict:
-    out = query.get_entity_history(STATE[mode]["db"], entity_id)
+    with DB_LOCK:
+        out = query.get_entity_history(STATE[mode]["db"], entity_id)
     if out["entity"] is None:
         raise HTTPException(404, "unknown entity")
     return out
@@ -164,7 +169,8 @@ def summary(mode: Mode = "llm") -> Summary:
 
 @app.get("/diff")
 def diff() -> dict:
-    side = {m: [{k: a[k] for k in DIFF_KEY} for a in query.get_alerts(s["db"])] for m, s in STATE.items()}
+    with DB_LOCK:
+        side = {m: [{k: a[k] for k in DIFF_KEY} for a in query.get_alerts(s["db"])] for m, s in STATE.items()}
     return {**side, "identical": side["llm"] == side["fallback"]}
 
 
@@ -186,7 +192,8 @@ class AskIn(BaseModel):
 @app.post("/ask")
 def ask(body: AskIn, request: Request) -> Answer:
     _limit(request)
-    return answer_fallback(STATE[body.mode]["db"], body.question, TZ)  # T09 puts the agent in front of this
+    with DB_LOCK:
+        return answer_fallback(STATE[body.mode]["db"], body.question, TZ)  # T09 puts the agent in front of this
 
 
 class InjectIn(BaseModel):

@@ -37,14 +37,20 @@ try {
     await shot(`replay-${mode}-${after}`);
   }
 
-  await page.locator("[data-alert-card]", { hasText: "loitering" }).first().click();
+  const card = page.locator("[data-alert-card]", { hasText: "loitering" }).first();
+  if (!(await card.isVisible())) await page.getByRole("button", { name: /^Alerts panel/ }).click(); // mobile: rail is a sheet
+  await card.click();
   if (!args.includes("--no-detail")) await page.locator("[data-alert-detail]").waitFor({ timeout: 5000 }); // from step C
   await rootFilled("after opening alert");
   await shot(`detail-${after}`);
+  const sheet = width < 768; // mobile: the rail sheet covers the header
+  if (sheet) await page.getByRole("button", { name: "Close panel" }).click();
   await page.getByRole("button", { name: "Toggle theme" }).click();
+  if (sheet) await page.getByRole("button", { name: /^Alerts panel/ }).click();
   await shot(`detail-${before}`);
 } catch (e) {
-  errors.push(`step failed: ${e.message.split("\n")[0]}`);
+  errors.push(`step failed: ${e.message.split("\n").slice(0, 8).join("\n  ")}`);
+  await shot("fail");
 }
 await browser.close();
 if (errors.length) { console.error(`SMOKE FAIL (${width}px)\n` + errors.join("\n")); process.exit(1); }
