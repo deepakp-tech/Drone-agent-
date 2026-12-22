@@ -9,7 +9,7 @@ import { KEY_MOMENTS, type LogEntry, type Player } from "./player";
 import SiteMap from "./SiteMap";
 import {
   Badge, Card, Chip, Empty, ErrorNote, GuardedBadge, ICON, ICON_BTN, ResolvedBadge, RuleBadge, SEV, Skeleton,
-  SourceBadge, UnverifiedBadge, Zone, hhmm, pretty,
+  SourceBadge, UnverifiedBadge, Zone, hhmm, pretty, prettyText,
 } from "./ui";
 
 const DRONE_RULES = new Set(["telemetry_gap", "low_battery", "altitude_out_of_band"]);
@@ -151,10 +151,10 @@ export function AlertCard({ a, escalated, openFrames, onOpen, unread }: CardProp
       </div>
       {a.suggested_action && (
         <div className={`mt-2 flex gap-2 rounded px-3 py-2 text-sm ${resolved ? "bg-raised" : "bg-surface"}`}>
-          <span className="shrink-0 font-semibold text-fg">{resolved ? "Was:" : "Do now:"}</span><span className={resolved ? "text-muted" : "text-fg"}>{a.suggested_action}</span>
+          <span className="shrink-0 font-semibold text-fg">{resolved ? "Was:" : "Do now:"}</span><span className={resolved ? "text-muted" : "text-fg"}>{prettyText(a.suggested_action)}</span>
         </div>
       )}
-      {a.explanation && <p className="mt-2 text-sm text-muted">{a.explanation}</p>}
+      {a.explanation && <p className="mt-2 text-sm text-muted">{prettyText(a.explanation)}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
         {escalated && <Badge tone="high" icon={TrendingUp}>Escalated</Badge>}
         {resolved && <ResolvedBadge />}

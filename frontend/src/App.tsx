@@ -6,6 +6,7 @@ import { usePlayer, type Player } from "./player";
 import Live from "./Live";
 import Explorer from "./Explorer";
 import Rail from "./Rail";
+import Logo from "./Logo";
 import Proof from "./Proof";
 
 const TABS: [string, LucideIcon][] = [["Live", Radio], ["Explorer", Search], ["Proof", ShieldCheck]];
@@ -66,8 +67,9 @@ function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mo
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm">
       <div className="flex items-center gap-2">
-        <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
+        <Logo />
         <h1 className="font-semibold text-fg">Drone Security Analyst</h1>
+        <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
         <span className="text-xs text-muted">{health.loading ? "checking..." : health.error ? "API unreachable" : health.data?.llm_available ? "AI online" : "AI offline, rules only"}</span>
       </div>
       <div className="flex items-center gap-2" title="Simulated time (property timezone)">

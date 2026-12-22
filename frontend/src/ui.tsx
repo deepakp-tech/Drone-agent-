@@ -23,8 +23,20 @@ export function pretty(id: string | null | undefined): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/** Prettify snake_case ids inside free text (summary sentence). */
-export const prettyText = (t: string) => t.replace(/\b[a-z]+(?:_[a-z0-9]+)+\b/g, (m) => pretty(m));
+const KNOWN_IDS = /\b(?:main_gate|warehouse_back|person_loitering|after_hours_presence|repeat_vehicle_entry|unknown_vehicle_restricted|low_battery|altitude_out_of_band|telemetry_gap)\b/g;
+/** vehicle:truck:blue:ford:f150 -> blue Ford F150 truck ("_" parts are unknown and dropped). */
+const sigText = (sig: string) => {
+  const [type, subtype, color, make, model] = sig.split(":").map((p) => (p === "_" ? "" : p));
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  return [color, cap(make), model.toUpperCase(), subtype || type].filter(Boolean).join(" ");
+};
+/** Known ids inside LLM text, as words mid-sentence: main_gate -> main gate, person_1 -> person 1, auto_vehicle_2 -> vehicle #2. */
+export const prettyText = (t: string) => t
+  .replace(/\b(?:person|vehicle|package|animal|other)(?::[a-z0-9_]+){4}\b/g, sigText)
+  .replace(/\bauto_([a-z]+)_(\d+)\b/g, "$1 #$2")
+  .replace(/\b(person|vehicle)_(\d+)\b/g, "$1 $2")
+  .replace(KNOWN_IDS, (m) => m.replace(/_/g, " "))
+  .replace(/^[a-z]/, (c) => c.toUpperCase());
 
 /** Per severity: tone, stripe, text (accent text only on bg/surface), card tint (12%) + border. */
 export const SEV: Record<Severity, { icon: LucideIcon; tone: Tone; stripe: string; text: string; card: string; label: string }> = {
