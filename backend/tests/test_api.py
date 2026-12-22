@@ -1,17 +1,96 @@
+import json
+import os
+
+os.environ["GROQ_API_KEY"] = ""  # before import: no live LLM, and load_dotenv never overrides a set var
+
 from fastapi.testclient import TestClient
 
-from app.api import app
+from app import api
 
-client = TestClient(app)
+client = TestClient(api.app)
 
 
 def test_health_ok():
     r = client.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"ok": True}
+    assert r.json() == {"ok": True, "llm_available": False}
 
 
 def test_index_served():
     r = client.get("/")
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
+
+
+def test_frames_truck_filter_and_q():
+    rows = client.get("/frames", params={"object": "truck"}).json()
+    assert rows and all(r["subtype"] == "truck" for r in rows)
+    assert [r["ts"] for r in rows] == sorted(r["ts"] for r in rows)
+    assert all(r["type"] == "person" for r in client.get("/frames", params={"object": "person"}).json())
+    hits = client.get("/frames", params={"q": "van"}).json()
+    assert hits and all("description" not in r for r in hits)
+
+
+def test_alerts_and_entity():
+    high = client.get("/alerts", params={"severity": "HIGH", "mode": "fallback"}).json()
+    assert any(a["rule_id"] == "person_loitering" and a["entity_id"] == "person_1" for a in high)
+    assert client.get("/entities/person_1").json()["entity"]["entity_id"] == "person_1"
+    assert client.get("/entities/nobody").status_code == 404
+
+
+def test_ask_answers_with_citations():
+    a = client.post("/ask", json={"question": "Show all truck events"}).json()
+    assert a["source"] == "fallback" and a["cited_frame_ids"]
+    assert client.post("/ask", json={"question": "Did a helicopter land?"}).json()["text"] == \
+        "I can't answer that from the data."
+
+
+def test_summary_diff_suggested_eval():
+    assert client.get("/summary", params={"mode": "fallback"}).json()["source"] == "fallback"
+    d = client.get("/diff").json()
+    assert d["identical"] is True and d["llm"] and len(d["llm"]) == len(d["fallback"])
+    assert len(client.get("/suggested").json()) == 6
+    assert client.get("/eval").status_code in (200, 404)
+
+
+def test_stream_yields_0001_alert_update(monkeypatch):
+    monkeypatch.setattr(api, "MAX_SLEEP_S", 0)
+    with client.stream("GET", "/stream", params={"mode": "fallback", "speed": 60}) as r:
+        assert r.headers["x-accel-buffering"] == "no"
+        body = "".join(r.iter_text())
+    events = [json.loads(line[6:]) for line in body.splitlines() if line.startswith("data: ")]
+    assert any(e["kind"] == "alert_update" and e["line"] == "[rule] [HIGH] Person loitering at main gate, 00:01. (alert_update)"
+               for e in events)
+    assert "event: done" in body and "id: 0" in body
+
+
+def test_inject_persists_nothing():
+    state = api.STATE["llm"]
+    counts = [state["pipeline"].conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")]
+    alerts_before = [a.model_dump() for a in state["pipeline"].alerts.alerts]
+    r = client.post("/inject", json={"description": "Unknown red van parked at warehouse back door"})
+    assert r.status_code == 200
+    out = r.json()
+    assert out["detections"][0]["subtype"] == "van"
+    assert any(line.startswith("[rule] [HIGH]") for line in out["lines"])
+    assert [state["pipeline"].conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")] == counts
+    assert [a.model_dump() for a in state["pipeline"].alerts.alerts] == alerts_before
+
+
+def test_inject_and_ask_reject_bad_input():
+    assert client.post("/inject", json={"description": "   "}).status_code == 422
+    assert client.post("/inject", json={"description": "x" * 501}).status_code == 422
+    assert client.post("/ask", json={"question": "x" * 501}).status_code == 422
+
+
+def test_rate_limit_429():
+    api.HITS.clear()
+    codes = [client.post("/ask", json={"question": "What objects were in the video?"}).status_code
+             for _ in range(11)]
+    assert codes[:10] == [200] * 10 and codes[10] == 429
+    api.HITS.clear()
+
+
+def test_no_live_llm_calls():
+    client.post("/inject", json={"description": "person standing at garage"})
+    assert api.LIVE.calls == 0

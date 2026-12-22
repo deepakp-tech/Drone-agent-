@@ -62,6 +62,7 @@ class Pipeline:
         fused = fuse(frame, self.latest, self.cfg.tracking.max_telemetry_age_s)
         detections = perceive(fused, self.cfg.zones, self.llm)
         entities = self.tracker.update(fused, detections)
+        self.last = (detections, entities)  # read by POST /inject
         if self.conn:
             db.write_frame(self.conn, fused, detections, entities)
         logs: list[Event] = [("log", LogLine(text=render_log(e, frame.ts, self.cfg.property.timezone),

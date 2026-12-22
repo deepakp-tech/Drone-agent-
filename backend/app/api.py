@@ -1,18 +1,202 @@
-from pathlib import Path
+"""HTTP API (FR-22, ARCH §9). At import the scenario is indexed twice: "llm" (cache only) and "fallback".
+Wall time (time.monotonic, LIVE.now) is used only for rate limits and the daily LLM cap, never in pipeline logic."""
 
-from fastapi import FastAPI
-from fastapi.responses import FileResponse
+import asyncio
+import copy
+import json
+import sqlite3
+import time
+from collections import defaultdict, deque
+from datetime import datetime, timedelta
+from typing import Annotated, Any, Literal
 
-STATIC = Path(__file__).resolve().parent.parent / "static"
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, StringConstraints
+from sse_starlette.sse import EventSourceResponse
+
+from app import query
+from app.agent import answer_fallback, summarise
+from app.cli import BACKEND, RULES, SCENARIO
+from app.config import load_config
+from app.db import connect, write_rejected
+from app.llm import CACHE, LLM, make_llm
+from app.models import Answer, FlightState, Frame, ObjType, Summary
+from app.pipeline import Event, Pipeline
+from app.render import render_alert
+from app.sources import read_scenario
+
+STATIC = BACKEND / "static"
+EVAL = BACKEND / "data" / "eval_results.json"
+MAX_SLEEP_S = 2.0  # cap on one replay gap, so quiet stretches don't stall the stream
+DAILY_LLM_CAP = 250
+RATE_PER_MIN = 10
+DIFF_KEY = ("rule_id", "entity_id", "zone", "visit_no", "severity", "status", "unverified")
+SUGGESTED = ["What objects were in the video?", "How many times did the truck come in?", "Show all truck events",
+             "Show HIGH alerts", "Summarise the day", "Did a helicopter land?"]
+Mode = Literal["llm", "fallback"]
+
+load_dotenv()
+CFG = load_config(RULES)
+TZ = CFG.property.timezone
+LIVE = make_llm(CFG.perception)  # the only object that may call the provider: /inject (and /ask from T09)
+LIVE.budget, DAY = DAILY_LLM_CAP, LIVE.now().date()
+HITS: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+
+
+def build(llm: LLM | None) -> dict:
+    """Index the scenario; keep the end-of-day pipeline, every emitted event, a thread-safe reader and summary."""
+    conn = connect()
+    events, rejected = read_scenario(SCENARIO)
+    write_rejected(conn, rejected)
+    p = Pipeline(CFG, conn, llm)
+    out: list[tuple[datetime, Event]] = []
+    for e in events:
+        emitted = p.process(e)
+        out += [(e.ts, ev) for ev in emitted + p.enrich(emitted)]
+    reader = sqlite3.connect(":memory:", check_same_thread=False)  # read-only after startup
+    conn.backup(reader)
+    reader.row_factory = sqlite3.Row
+    return {"db": reader, "pipeline": p, "events": out, "summary": summarise(conn, llm)}
+
+
+STATE = {"llm": build(LLM([], CFG.perception.llm_call_budget, CACHE)), "fallback": build(None)}
 
 app = FastAPI(title="Drone Security Analyst Agent")
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"],
+                   allow_headers=["*"])
+
+
+def _line(ts: datetime, kind: str, p: Any) -> str:
+    """Same tags as the CLI: [llm]/[fallback] for logs and enrichment, [rule] for alerts."""
+    if kind == "log":
+        return f"[{p.source}] {p.text}"
+    if kind == "enriched":
+        return f"[{p.enrichment_source}] {p.id} {p.explanation or ''} Suggested: {p.suggested_action}"
+    return f"[rule] {render_alert(p, ts, TZ)}" + ("" if kind == "alert" else f" ({kind})")
+
+
+def _limit(request: Request) -> None:
+    """Per-IP, per-endpoint sliding window of one minute."""
+    now = time.monotonic()
+    hits = HITS[(request.url.path, request.client.host if request.client else "?")]
+    while hits and now - hits[0] > 60:
+        hits.popleft()
+    if len(hits) >= RATE_PER_MIN:
+        raise HTTPException(429, f"rate limit: {RATE_PER_MIN} requests per minute")
+    hits.append(now)
+
+
+def _live() -> LLM:
+    """App-wide daily cap: the call count restarts when the UTC date changes; past the cap nodes fall back."""
+    global DAY
+    if LIVE.now().date() != DAY:
+        DAY, LIVE.calls = LIVE.now().date(), 0
+    return LIVE
 
 
 @app.get("/health")
 def health() -> dict:
-    return {"ok": True}
+    return {"ok": True, "llm_available": bool(LIVE.models) and _live().calls < LIVE.budget}
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(STATIC / "index.html")
+@app.get("/stream")
+async def stream(mode: Mode = "llm", speed: Annotated[int, Query(ge=1, le=60)] = 10) -> EventSourceResponse:
+    async def events():  # type: ignore[no-untyped-def]
+        prev = None
+        for i, (ts, (kind, p)) in enumerate(STATE[mode]["events"]):
+            if prev:
+                await asyncio.sleep(min((ts - prev).total_seconds() / speed, MAX_SLEEP_S))
+            prev = ts
+            data = {"kind": kind, "ts": ts.isoformat(), "line": _line(ts, kind, p), "payload": p.model_dump(mode="json")}
+            yield {"id": str(i), "event": kind, "data": json.dumps(data)}
+        yield {"event": "done", "data": json.dumps({"kind": "done"})}
+    return EventSourceResponse(events(), ping=15, headers={"X-Accel-Buffering": "no"})  # no proxy buffering
+
+
+@app.get("/frames")
+def frames(mode: Mode = "llm", object: str | None = None, color: str | None = None, zone: str | None = None,
+           start: Annotated[datetime | None, Query(alias="from")] = None, to: datetime | None = None,
+           q: str | None = None) -> list[dict]:
+    kind = {"type": object} if object in {t.value for t in ObjType} else {"subtype": object}
+    return query.get_events(STATE[mode]["db"], **kind, color=color, zone=zone, start=start, end=to, text=q,
+                            limit=1000)
+
+
+@app.get("/alerts")
+def alerts(mode: Mode = "llm", severity: str | None = None) -> list[dict]:
+    return query.get_alerts(STATE[mode]["db"], severity=severity)
+
+
+@app.get("/entities/{entity_id}")
+def entity(entity_id: str, mode: Mode = "llm") -> dict:
+    out = query.get_entity_history(STATE[mode]["db"], entity_id)
+    if out["entity"] is None:
+        raise HTTPException(404, "unknown entity")
+    return out
+
+
+@app.get("/summary")
+def summary(mode: Mode = "llm") -> Summary:
+    return STATE[mode]["summary"]
+
+
+@app.get("/diff")
+def diff() -> dict:
+    side = {m: [{k: a[k] for k in DIFF_KEY} for a in query.get_alerts(s["db"])] for m, s in STATE.items()}
+    return {**side, "identical": side["llm"] == side["fallback"]}
+
+
+@app.get("/eval")
+def eval_results() -> dict:
+    if not EVAL.exists():
+        raise HTTPException(404, "no eval results yet (make eval)")
+    return json.loads(EVAL.read_text())
+
+
+@app.get("/suggested")
+def suggested() -> list[str]:
+    return SUGGESTED
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    mode: Mode = "llm"
+
+
+@app.post("/ask")
+def ask(body: AskIn, request: Request) -> Answer:
+    _limit(request)
+    return answer_fallback(STATE[body.mode]["db"], body.question, TZ)  # T09 puts the agent in front of this
+
+
+class InjectIn(BaseModel):
+    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    zone: str | None = None
+    drone_state: FlightState | None = None
+
+
+@app.post("/inject")
+def inject(body: InjectIn, request: Request) -> dict:
+    _limit(request)
+    if body.zone and body.zone not in CFG.zones:  # rules look zones up in config
+        raise HTTPException(422, f"unknown zone: {body.zone}")
+    src = STATE["llm"]["pipeline"]
+    p = copy.deepcopy(src, {id(src.conn): None, id(src.llm): _live()})  # no DB on the copy: nothing persists
+    ts = p.clock.now() + timedelta(minutes=1)
+    out: list[Event] = []
+    if body.zone or body.drone_state:  # the drone is where the caller says, at the frame's time
+        update = {k: v for k, v in (("zone", body.zone), ("state", body.drone_state)) if v}
+        out += p.process(p.latest.model_copy(update={"ts": ts, **update}))  # type: ignore[union-attr]
+    emitted = p.process(Frame(frame_id="inject", ts=ts, description=body.description))
+    out += emitted + p.enrich(emitted)
+    detections, entities = p.last
+    return {"detections": [d.model_dump(mode="json") for d in detections],
+            "entities": [e.model_dump(mode="json") for e in entities],
+            "alerts": [x.model_dump(mode="json") for kind, x in out if kind != "log"],
+            "lines": [_line(ts, kind, x) for kind, x in out]}
+
+
+app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")  # after the routes: built frontend
