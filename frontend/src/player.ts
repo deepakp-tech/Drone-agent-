@@ -8,7 +8,11 @@ export const KEY_MOMENTS = ["11:55", "14:00", "22:55", "23:00", "00:01", "01:30"
 
 /** Minutes since 05:00 local (ops day start), so 00:01 sorts after 23:00. */
 export function opsMin(iso: string): number {
-  const [h, m] = hhmm(iso).split(":").map(Number);
+  return opsOf(hhmm(iso));
+}
+/** Same, from local "HH:MM". */
+export function opsOf(moment: string): number {
+  const [h, m] = moment.split(":").map(Number);
   return (h * 60 + m - 300 + 1440) % 1440;
 }
 
@@ -41,7 +45,7 @@ export function usePlayer(mode: Mode) {
     restart: () => { setIdx(0); setPlaying(true); },
     step: () => { setPlaying(false); const j = evs.findIndex((e, i) => i >= idx && e.kind !== "telemetry"); setIdx(j < 0 ? evs.length : j + 1); },
     seekMs,
-    jump: (moment: string) => { const [h, m] = moment.split(":").map(Number); const t = (h * 60 + m - 300 + 1440) % 1440; setIdx(evs.filter((e) => opsMin(e.ts) <= t).length); },
+    jump: (moment: string) => { const t = opsOf(moment); setIdx(evs.filter((e) => opsMin(e.ts) <= t).length); },
   };
 }
 export type Player = ReturnType<typeof usePlayer>;

@@ -16,9 +16,9 @@ const LADDER = { HIGH: ["Verify on camera", "Notify guard", "Call police"], MEDI
 type Local = "open" | "ack" | "closed";
 const local = new Map<string, Local>(); // operator clicks, this page load only; the API is read-only
 
-type Props = { a: Alert; history: AlertEv[]; ctx?: AlertContext; mode: Mode; back: () => void; openFrames: OpenFrames };
+type Props = { a: Alert; history: AlertEv[]; ctx?: AlertContext; mode: Mode; back: () => void; openFrames: OpenFrames; link: string };
 
-export default function AlertDetail({ a, history, ctx, mode, back, openFrames }: Props) {
+export default function AlertDetail({ a, history, ctx, mode, back, openFrames, link }: Props) {
   const resolved = a.status === "resolved";
   return (
     <article data-alert-detail className="flex flex-col gap-4">
@@ -31,6 +31,7 @@ export default function AlertDetail({ a, history, ctx, mode, back, openFrames }:
             {resolved ? <ResolvedBadge /> : <Badge>{pretty(a.status)}</Badge>}
             {!!a.unverified && <UnverifiedBadge />}
             <Zone zone={a.zone} />{a.entity_id && <span>· {pretty(a.entity_id)}</span>}
+            <span className="ml-auto"><CopyButton text={link} label="Copy link" /></span>
           </div>
         </div>
       </div>

@@ -1,8 +1,8 @@
-import { Component, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { BatteryWarning, Bell, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import type { Alert, Health, Mode, Severity, Summary } from "./types";
 import { ICON, ICON_BTN, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
-import { usePlayer, type Player } from "./player";
+import { opsMin, opsOf, usePlayer, type Player } from "./player";
 import Live from "./Live";
 import Explorer from "./Explorer";
 import Rail from "./Rail";
@@ -11,11 +11,13 @@ import Proof from "./Proof";
 import Simulator from "./Simulator";
 
 const TABS: [string, string, LucideIcon][] = [["live", "Live", Radio], ["explorer", "Explorer", Search], ["simulator", "Simulator", FlaskConical], ["proof", "Proof & Scorecard", ShieldCheck]];
+const LINK = new URLSearchParams(location.search); // deep link ?alert=<id>&t=<HH:MM>&tab=<tab>; unknown values are ignored
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 export type OpenFrames = (ids: string[], label: string) => void;
 export type Focus = { ids: string[]; label: string } | null;
 
 export default function App() {
-  const [tab, setTab] = useState("live");
+  const [tab, setTab] = useState(() => TABS.find(([t]) => t === LINK.get("tab"))?.[0] ?? "live");
   const [mode, setMode] = useState<Mode>("llm");
   const [focus, setFocus] = useState<Focus>(null);
   const [railOpen, setRailOpen] = useState(() => matchMedia("(min-width: 768px)").matches);
@@ -26,6 +28,16 @@ export default function App() {
   const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("explorer"); if (!matchMedia("(min-width: 768px)").matches) setRailOpen(false); };
   const openAlert = (a: Alert) => { player.seekMs(new Date(a.first_ts).getTime()); setSelected(a.id); setRailOpen(true); setSeen((s) => new Set(s).add(a.id)); };
   const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); setSelected(null); };
+  const share = (id: string) => `${location.origin}${location.pathname}?alert=${id}${player.now ? `&t=${hhmm(player.now)}` : ""}&tab=${tab}`;
+  const restored = useRef(false);
+  useEffect(() => { // apply the deep link once, when the replay events first arrive
+    if (restored.current || !player.evs.length) return;
+    restored.current = true;
+    const t = LINK.get("t") ?? "", ev = player.evs.find((e) => e.kind === "alert" && e.payload.id === LINK.get("alert"));
+    const a = ev?.payload as Alert | undefined;
+    if (a) openAlert(a);
+    if (HHMM.test(t) && (!a || opsOf(t) > opsMin(a.first_ts))) player.jump(t);
+  }, [player.evs]);
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-3 p-3 md:h-dvh md:p-4">
@@ -54,7 +66,7 @@ export default function App() {
             <div hidden={tab !== "proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
           </main>
         </div>
-        <Guard><Rail p={player} mode={mode} openFrames={openFrames} open={railOpen} close={() => setRailOpen(false)}
+        <Guard><Rail p={player} mode={mode} openFrames={openFrames} share={share} open={railOpen} close={() => setRailOpen(false)}
           seen={seen} markSeen={(id) => setSeen((s) => new Set(s).add(id))} selected={selected} setSelected={setSelected} /></Guard>
       </div>
     </div>
