@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+@keyframes escalate { 0% { box-shadow: 0 0 0 0 rgb(239 68 68 / .9); transform: scale(1.03); } 100% { box-shadow: 0 0 0 12px rgb(239 68 68 / 0); transform: scale(1); } }
+.escalate { animation: escalate .9s ease-out 2; }
