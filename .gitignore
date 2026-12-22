@@ -7,4 +7,5 @@ __pycache__/
 *.db-shm
 node_modules/
 frontend/dist/
-.claude/settings.local.jsonbackend/static/
+.claude/settings.local.json
+backend/static/

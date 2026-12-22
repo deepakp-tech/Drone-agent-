@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import { get } from "./api";
 import type { Health, Mode, Severity, Summary } from "./types";
 import Live from "./Live";
@@ -23,9 +23,11 @@ export default function App() {
     <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-4 p-3 sm:p-5">
       <header className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4 lg:flex-row lg:items-center">
         <div className="flex items-center gap-2">
-          <span title={health.data?.llm_available ? "LLM available" : "LLM unavailable: rules and fallbacks only"}
-            className={`h-2.5 w-2.5 rounded-full ${health.error ? "bg-red-500" : health.data?.llm_available ? "bg-emerald-400" : "bg-amber-400"}`} />
+          <span title={health.loading ? "checking..." : health.error ? `API unreachable: ${health.error}`
+              : health.data?.llm_available ? "LLM available" : "LLM unavailable: rules and fallbacks only"}
+            className={`h-2.5 w-2.5 rounded-full ${health.loading ? "animate-pulse bg-slate-500" : health.error ? "bg-red-500" : health.data?.llm_available ? "bg-emerald-400" : "bg-amber-400"}`} />
           <h1 className="font-mono text-sm font-bold tracking-widest text-cyan-300 uppercase">Drone Security Analyst</h1>
+          {health.loading && <span className="text-xs text-slate-500">checking...</span>}
         </div>
         <p className="flex-1 text-sm text-slate-300">
           {summary.loading ? <span className="text-slate-500">Loading summary…</span>
@@ -53,13 +55,28 @@ export default function App() {
 
       {/* Tabs stay mounted so a running replay survives a jump to Explorer; key={mode} restarts them per mode. */}
       <main className="flex-1">
-        <div hidden={tab !== "Live"}><Live key={mode} mode={mode} openFrames={openFrames} /></div>
-        <div hidden={tab !== "Explorer"}><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></div>
-        <div hidden={tab !== "Ask"}><Ask key={mode} mode={mode} openFrames={openFrames} /></div>
-        <div hidden={tab !== "Proof"}><Proof /></div>
+        <div hidden={tab !== "Live"}><Guard><Live key={mode} mode={mode} openFrames={openFrames} /></Guard></div>
+        <div hidden={tab !== "Explorer"}><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
+        <div hidden={tab !== "Ask"}><Guard><Ask key={mode} mode={mode} openFrames={openFrames} /></Guard></div>
+        <div hidden={tab !== "Proof"}><Guard><Proof /></Guard></div>
       </main>
     </div>
   );
+}
+
+/** Error boundaries must be classes in React. One per tab, so a render error shows a message instead of a blank app. */
+class Guard extends Component<{ children: ReactNode }, { error?: Error }> {
+  state: { error?: Error } = {};
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="rounded-xl border border-red-700 bg-red-950/40 p-4 text-sm text-red-300">
+        Something broke, reload. <span className="text-red-400/70">({this.state.error.message})</span>
+        <button onClick={() => location.reload()} className="ml-3 rounded border border-red-600 px-2 py-0.5 text-xs">Reload</button>
+      </div>
+    );
+  }
 }
 
 /** GET a path whenever it changes; reload() refetches. */
@@ -81,7 +98,7 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
     slate: "border-slate-600 text-slate-300", cyan: "border-cyan-700 text-cyan-300", amber: "border-amber-600 text-amber-300",
     red: "border-red-600 text-red-300", green: "border-emerald-600 text-emerald-300", violet: "border-violet-600 text-violet-300",
   };
-  return <span className={`inline-block rounded border px-1.5 py-px font-mono text-[10px] uppercase ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-block shrink-0 rounded border px-1.5 py-px font-mono text-[10px] uppercase ${tones[tone]}`}>{children}</span>;
 }
 
 /** Loading / error / empty placeholder; renders nothing when there is content to show. */

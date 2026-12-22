@@ -19,7 +19,8 @@ export default function Live({ mode, openFrames }: { mode: Mode; openFrames: Ope
 
   const stop = () => { es.current?.close(); es.current = null; };
   useEffect(() => stop, []);
-  useEffect(() => logEnd.current?.scrollIntoView({ block: "nearest" }), [lines]);
+  // Braces matter: scrollIntoView now returns a Promise in Chrome, and React would call a returned value as cleanup.
+  useEffect(() => { logEnd.current?.scrollIntoView({ block: "nearest" }); }, [lines]);
 
   function start() {
     stop();
@@ -67,11 +68,12 @@ export default function Live({ mode, openFrames }: { mode: Mode; openFrames: Ope
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-2">
         <Card title={`Log (${lines.length})`}>
           <div className="h-[28rem] overflow-y-auto p-2 font-mono text-xs lg:h-[34rem]">
             <Status empty={!lines.length} emptyText={run === "idle" ? "Press Start replay to stream the day." : "Waiting for events…"} />
             {lines.map((l) => (
-              <div key={l.id} className="flex gap-2 border-b border-slate-800/60 py-1">
+              <div key={l.id} className="flex items-start gap-2 border-b border-slate-800/60 py-1">
                 <span className="text-slate-500">{hhmm(l.ts)}</span>
                 <Badge tone={l.tag === "rule" ? "red" : l.tag === "llm" ? "violet" : "slate"}>{l.tag}</Badge>
                 <span className="text-slate-300">{l.text}</span>
@@ -80,6 +82,7 @@ export default function Live({ mode, openFrames }: { mode: Mode; openFrames: Ope
             <div ref={logEnd} />
           </div>
         </Card>
+        </div>
         <div className="lg:col-span-3">
           <Card title={`Alerts (${shown.length})`}>
             <div className="flex h-[28rem] flex-col gap-2 overflow-y-auto p-2 lg:h-[34rem]">
