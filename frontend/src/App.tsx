@@ -1,6 +1,6 @@
 import { Component, useState, type ReactNode } from "react";
 import { BatteryWarning, Bell, ChevronDown, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
-import type { Health, Mode, Severity, Summary } from "./types";
+import type { Alert, Health, Mode, Severity, Summary } from "./types";
 import { ICON, ICON_BTN, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { usePlayer, type Player } from "./player";
 import Live from "./Live";
@@ -23,6 +23,7 @@ export default function App() {
   const player = usePlayer(mode);
   const unread = player.order.filter((id) => !seen.has(id)).length;
   const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("Explorer"); if (!matchMedia("(min-width: 768px)").matches) setRailOpen(false); };
+  const openAlert = (a: Alert) => { player.seekMs(new Date(a.first_ts).getTime()); setSelected(a.id); setRailOpen(true); setSeen((s) => new Set(s).add(a.id)); };
   const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); setSelected(null); };
 
   return (
@@ -46,7 +47,7 @@ export default function App() {
           </nav>
           {/* Views stay mounted so the replay survives a jump to Explorer; key={mode} resets the others per mode. */}
           <main className="min-h-0 flex-1">
-            <div hidden={tab !== "Live"} className="h-full"><Guard><Live player={player} selected={selected ? player.alerts[selected] : undefined} /></Guard></div>
+            <div hidden={tab !== "Live"} className="h-full"><Guard><Live player={player} mode={mode} selected={selected ? player.alerts[selected] : undefined} openAlert={openAlert} /></Guard></div>
             <div hidden={tab !== "Explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
             <div hidden={tab !== "Proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
           </main>

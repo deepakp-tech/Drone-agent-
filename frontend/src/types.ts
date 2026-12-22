@@ -81,3 +81,12 @@ export interface Detection {
 export interface InjectResult { detections: Detection[]; entities: { entity_id: string; signature: string }[]; alerts: Alert[]; lines: string[] }
 
 export type EvalResults = Record<string, unknown>; // shape set by T10; rendered generically
+
+/** GET /telemetry: every reading (unthrottled), zone positions in metres, safety thresholds from rules.yaml. */
+export type Reading = Pick<Telemetry, "ts" | "zone" | "state" | "battery" | "altitude">;
+export interface TelemetryData {
+  readings: Reading[];
+  dock: [number, number];
+  zones: Record<string, { pos: [number, number]; restricted: boolean }>;
+  thresholds: { altitude_min_m: number; altitude_max_m: number; battery_below: number; gap_s: number };
+}

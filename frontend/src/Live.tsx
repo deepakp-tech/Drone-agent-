@@ -3,13 +3,14 @@ import {
   BatteryWarning, BellRing, Car, CheckCircle2, ChevronsRight, Gauge, Mountain, Pause, Play, RefreshCw,
   RotateCcw, Scale, SkipForward, Truck, TrendingUp, User, WifiOff, X, type LucideIcon,
 } from "lucide-react";
-import type { Alert } from "./types";
+import type { Alert, Mode, TelemetryData } from "./types";
 import type { OpenFrames } from "./App";
 import { KEY_MOMENTS, type LogEntry, type Player } from "./player";
 import SiteMap from "./SiteMap";
+import TelemetryStrip from "./TelemetryStrip";
 import {
   Badge, Card, Chip, Empty, ErrorNote, GuardedBadge, ICON, ICON_BTN, ResolvedBadge, RuleBadge, SEV, Skeleton,
-  SourceBadge, UnverifiedBadge, Zone, hhmm, pretty, prettyText,
+  SourceBadge, UnverifiedBadge, Zone, hhmm, pretty, prettyText, useLoad,
 } from "./ui";
 
 const DRONE_RULES = new Set(["telemetry_gap", "low_battery", "altitude_out_of_band"]);
@@ -18,18 +19,39 @@ const FILTERS = ["All", "Alerts", "People", "Vehicles", "Drone"] as const;
 type Filter = (typeof FILTERS)[number];
 const ms = (iso: string) => new Date(iso).getTime();
 
-export default function Live({ player: p, selected }: { player: Player; selected?: Alert }) {
+type LiveProps = { player: Player; mode: Mode; selected?: Alert; openAlert: (a: Alert) => void };
+
+export default function Live({ player: p, mode, selected, openAlert }: LiveProps) {
   const [zone, setZone] = useState<string | null>(null); // site-map click filters the log
   if (p.loading) return <Card title="Replay"><Skeleton rows={6} /></Card>;
   if (p.error) return <Card title="Replay"><ErrorNote error={p.error} /></Card>;
   return (
     <div className="flex flex-col gap-3 md:h-full">
       <Controls p={p} />
-      <Card title="Site map" right={<span className="text-[11px] text-muted">Click a zone to filter the log</span>} className="shrink-0">
-        <div className="p-2"><SiteMap p={p} selected={selected} zone={zone} setZone={setZone} /></div>
-      </Card>
+      <MapPanel p={p} mode={mode} selected={selected} zone={zone} setZone={setZone} openAlert={openAlert} />
       <Log p={p} zone={zone} clearZone={() => setZone(null)} selected={selected} />
     </div>
+  );
+}
+
+type MapProps = Omit<LiveProps, "player"> & { p: Player; zone: string | null; setZone: (z: string | null) => void };
+
+/** Site plan and telemetry strip side by side on wide screens; stacked on mobile, with the charts collapsible. */
+function MapPanel({ p, mode, selected, zone, setZone, openAlert }: MapProps) {
+  const tel = useLoad<TelemetryData>(`/telemetry?mode=${mode}`);
+  const [charts] = useState(() => matchMedia("(min-width: 768px)").matches); // initial only; <details> toggles itself
+  return (
+    <Card title="Map" right={<span className="hidden text-[11px] text-muted sm:inline">Click a zone to filter the log, a pin to open its alert, a chart to seek</span>} className="shrink-0">
+      {tel.loading ? <div className="p-3"><Skeleton rows={4} /></div> : tel.error || !tel.data ? <div className="p-3"><ErrorNote error={tel.error ?? "no data"} /></div> : (
+        <div className="flex flex-col gap-2 p-2 lg:flex-row lg:items-center">
+          <div className="lg:w-[340px] lg:shrink-0"><SiteMap p={p} tel={tel.data} selected={selected} zone={zone} setZone={setZone} openAlert={openAlert} /></div>
+          <details open={charts} className="min-w-0 flex-1">
+            <summary className="cursor-pointer px-1 py-1 text-xs font-semibold text-muted md:hidden">Telemetry charts</summary>
+            <TelemetryStrip p={p} tel={tel.data} />
+          </details>
+        </div>
+      )}
+    </Card>
   );
 }
 

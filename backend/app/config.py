@@ -21,6 +21,7 @@ class Property(Strict):
     timezone: str
     night_hours: NightHours
     ops_day_start: time
+    dock: tuple[float, float]  # site-map position in metres; not a zone, so nothing is ever detected "at the dock"
 
     @field_validator("timezone")
     @classmethod
@@ -33,6 +34,7 @@ class Property(Strict):
 class Zone(Strict):
     restricted: bool = False
     aliases: list[str] = []
+    pos: tuple[float, float]  # site-map position in metres (x east, y north of the dock); display only
 
 
 class Tracking(Strict):

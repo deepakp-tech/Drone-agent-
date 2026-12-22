@@ -18,6 +18,7 @@ def test_default_rules_load():
     assert cfg.alerts.re_notify_min == 60
     assert 0 < cfg.perception.unverified_below < 1
     assert cfg.zones["warehouse_back"].restricted
+    assert cfg.zones["main_gate"].pos == (120, 10) and cfg.property.dock == (0, 0)
 
 
 def _mutated(path, mutate):
@@ -37,6 +38,9 @@ def _mutated(path, mutate):
     lambda d: d.update(zones={}),                                       # no zones
     lambda d: d["rules"]["low_battery"].update(severity="URGENT"),      # bad severity
     lambda d: d["tracking"].pop("absent_close_min"),                    # missing key
+    lambda d: d["zones"]["garage"].pop("pos"),                          # zone without a position
+    lambda d: d["zones"]["garage"].update(pos=[60]),                    # position is not [x, y]
+    lambda d: d["property"].pop("dock"),                                # no dock position
 ])
 def test_bad_config_fails(tmp_path, mutate):
     with pytest.raises(ValidationError):

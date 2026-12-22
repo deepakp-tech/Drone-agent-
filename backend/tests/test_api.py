@@ -64,6 +64,18 @@ def test_stream_yields_0001_alert_update(monkeypatch):
     assert "event: done" in body and "id: 0" in body
 
 
+def test_telemetry_all_readings_positions_thresholds():
+    for mode in ("llm", "fallback"):
+        t = client.get("/telemetry", params={"mode": mode}).json()
+        n = api.STATE[mode]["db"].execute("SELECT COUNT(*) FROM telemetry").fetchone()[0]
+        assert len(t["readings"]) == n > len([e for e in client.get("/events").json() if e["kind"] == "telemetry"])
+        assert [r["ts"] for r in t["readings"]] == sorted(r["ts"] for r in t["readings"])
+        assert set(t["readings"][0]) == {"ts", "zone", "state", "battery", "altitude"}
+    assert t["zones"]["warehouse_back"] == {"pos": [150, 110], "restricted": True}
+    assert set(t["zones"]) == set(api.CFG.zones) and t["dock"] == [0, 0]
+    assert t["thresholds"] == {"altitude_min_m": 10, "altitude_max_m": 120, "battery_below": 20, "gap_s": 300}
+
+
 def test_inject_persists_nothing():
     db = api.STATE["llm"]["db"]
     counts = [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")]

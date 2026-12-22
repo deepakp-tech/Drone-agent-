@@ -16,12 +16,13 @@ type Props = {
 
 export default function Rail({ p, mode, openFrames, open, close, seen, markSeen, selected, setSelected }: Props) {
   const [tab, setTab] = useState<"alerts" | "ask">("alerts");
-  const select = (id: string) => { setSelected(id); setTab("alerts"); markSeen(id); };
+  const select = (id: string) => { setSelected(id); markSeen(id); };
+  useEffect(() => { if (selected) setTab("alerts"); }, [selected]); // a map pin can select too
   const count = useRef(p.order.length);
   useEffect(() => { // auto-open the newest alert when a HIGH one fires (not on rewinds)
     const newest = p.order[p.order.length - 1];
     if (p.order.length > count.current && p.alerts[newest]?.severity === "HIGH") select(newest);
-    if (p.order.length < count.current) setSelected(null);
+    if (p.order.length < count.current && selected && !p.alerts[selected]) setSelected(null); // rewound past it
     count.current = p.order.length;
   }, [p.order.length]); // only when the count changes
   const all = p.order.map((id) => p.alerts[id]);

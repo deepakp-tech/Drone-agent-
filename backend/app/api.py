@@ -141,6 +141,18 @@ def all_events(mode: Mode = "llm") -> list[dict]:
             for ts, (k, p), c in STATE[mode]["timeline"]]
 
 
+@app.get("/telemetry")
+def telemetry(mode: Mode = "llm") -> dict:
+    """Every reading (unthrottled, unlike /events) plus zone positions and the safety thresholds, for the map and charts."""
+    r = CFG.rules
+    with DB_LOCK:
+        rows = STATE[mode]["db"].execute("SELECT ts, zone, state, battery, altitude FROM telemetry ORDER BY ts").fetchall()
+    return {"readings": [dict(x) for x in rows], "dock": CFG.property.dock,
+            "zones": {k: {"pos": z.pos, "restricted": z.restricted} for k, z in CFG.zones.items()},
+            "thresholds": {"altitude_min_m": r.altitude_out_of_band.min_m, "altitude_max_m": r.altitude_out_of_band.max_m,
+                           "battery_below": r.low_battery.below, "gap_s": r.telemetry_gap.gap_s}}
+
+
 @app.get("/frames")
 def frames(mode: Mode = "llm", object: str | None = None, color: str | None = None, zone: str | None = None,
            start: Annotated[datetime | None, Query(alias="from")] = None, to: datetime | None = None,
