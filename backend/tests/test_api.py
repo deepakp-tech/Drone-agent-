@@ -39,7 +39,7 @@ def test_alerts_and_entity():
 
 
 def test_ask_answers_with_citations():
-    a = client.post("/ask", json={"question": "Show all truck events"}).json()
+    a = client.post("/ask", json={"question": "Show all truck events", "mode": "fallback"}).json()
     assert a["source"] == "fallback" and a["cited_frame_ids"]
     assert client.post("/ask", json={"question": "Did a helicopter land?"}).json()["text"] == \
         "I can't answer that from the data."

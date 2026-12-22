@@ -1,6 +1,7 @@
-"""Question answering. Fallback: intent router + slots matched against DB values (FR-18, ARCH §6.9).
+"""Question answering (FR-18, FR-19, ARCH §6.9): an LLM tool-calling loop (max 3 steps) over the typed query
+tools, post-checked; fallback is an intent router + slots matched against DB values.
 
-Uses the query tools only, so answers are built from structured fields and cite frame ids.
+Both paths use the query tools only, so answers are built from structured fields and cite frame ids.
 Summary (FR-20): one sentence by the LLM from structured stats, template fallback.
 """
 
@@ -8,6 +9,7 @@ import json
 import re
 import sqlite3
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -37,10 +39,100 @@ RULE_WORDS = {"person_loitering": "loiter", "after_hours_presence": r"after\W?ho
               "unknown_vehicle_restricted": "unknown", "low_battery": "battery", "altitude_out_of_band": "altitude",
               "telemetry_gap": "telemetry"}
 NEAR = 40  # chars either side of a severity word
+SUGGESTED = ["What objects were in the video?", "How many times did the truck come in?", "Show all truck events",
+             "Show HIGH alerts", "Summarise the day", "Did a helicopter land?"]
+QA_VERSION = "qa-1"
+MAX_STEPS = 3
+MAX_ROWS = 40  # rows per tool result shown to the LLM; "count" is always the full count
+ALERT_KEYS = ("rule_id", "severity", "entity_id", "zone", "status", "message", "occurrences", "frame_ids")
+NUM = re.compile(r"(?<![\w.:-])\d+(?:\.\d+)?|(?<=:)\d+")  # not inside ids like f001 or person_1
+QA_SYSTEM = f"""You answer a property owner's question about one day of drone security patrol, using tools.
+Each turn reply with one step: call one tool, or set tool to "answer".
+Tools (leave unused arguments null; use only values listed in "vocabulary"):
+- get_events(type, subtype, color, make, zone, text): detections in time order; text is a keyword search.
+- count_visits(entity_id): visits of one entity; take entity_id from get_events rows.
+- get_alerts(severity, rule_id): alerts raised by the rules.
+- summary_stats(): counts for the day.
+To answer: one or two plain sentences using only facts in the tool results, times as HH:MM exactly as given.
+Put the frame ids from the tool results that support the answer in cited_frame_ids.
+If the tool results cannot answer the question, answer exactly: {CANT}
+When steps_left is 1 you must answer."""
 
 
 class Sentence(BaseModel):
     text: str
+
+
+class Step(BaseModel):
+    """One agent step: a tool call with its arguments, or the final answer (tool == "answer")."""
+    tool: Literal["get_events", "count_visits", "get_alerts", "summary_stats", "answer"]
+    type: str | None = None
+    subtype: str | None = None
+    color: str | None = None
+    make: str | None = None
+    zone: str | None = None
+    text: str | None = None
+    entity_id: str | None = None
+    severity: str | None = None
+    rule_id: str | None = None
+    answer: str | None = None
+    cited_frame_ids: list[str] = []
+
+
+def answer(conn: sqlite3.Connection, question: str, tz: str, llm: LLM | None = None) -> Answer:
+    """Agent first (each step is cached by the LLM layer), then the deterministic router."""
+    if llm:
+        try:
+            if a := _agent(conn, question, tz, llm):
+                return a
+        except LLMUnavailable:
+            pass
+    return answer_fallback(conn, question, tz)
+
+
+def _agent(conn: sqlite3.Connection, question: str, tz: str, llm: LLM) -> Answer | None:
+    """Plain loop: the LLM sees the question, the DB vocabulary and earlier tool results (structured rows only)."""
+    steps: list[dict] = []
+    ids: set[str] = set()
+    for left in range(MAX_STEPS, 0, -1):
+        data = json.dumps({"question": question, "vocabulary": list_objects(conn), "steps_left": left,
+                           "steps": steps}, sort_keys=True)
+        s, name = llm.structured("qa", QA_VERSION, QA_SYSTEM, data, Step, SLOW_TIMEOUT_S)
+        if s.tool == "answer":
+            return _checked(s, question, steps, ids, name)
+        result, found = _tool(conn, s, tz)
+        steps.append({"call": s.model_dump(exclude_none=True, exclude={"answer", "cited_frame_ids"}), "result": result})
+        ids |= found
+    return None  # out of steps
+
+
+def _checked(s: Step, question: str, steps: list[dict], ids: set[str], name: str | None) -> Answer | None:
+    """Post-checks: an answer needs a tool result; cited ids and numbers must come from the tool results."""
+    text = (s.answer or "").strip()
+    if text == CANT:
+        return Answer(text=CANT, cited_frame_ids=[], source="llm", llm_model=name)
+    allowed = {float(n) for n in NUM.findall(json.dumps(steps) + " " + question)}
+    if (not steps or not text or not set(s.cited_frame_ids) <= ids or (ids and not s.cited_frame_ids)
+            or any(float(n) not in allowed for n in NUM.findall(text))):
+        return None
+    return Answer(text=text, cited_frame_ids=list(dict.fromkeys(s.cited_frame_ids)), source="llm", llm_model=name)
+
+
+def _tool(conn: sqlite3.Connection, s: Step, tz: str) -> tuple[dict, set[str]]:
+    """Runs one read-only query tool; times become local HH:MM. Returns (result, frame ids it shows)."""
+    if s.tool == "summary_stats":
+        return summary_stats(conn), set()
+    if s.tool == "count_visits":
+        c = count_visits(conn, s.entity_id or "")
+        return {**c, "start_ts": [_time(t, tz) for t in c["start_ts"]]}, set(c["frame_ids"]) - {None}
+    if s.tool == "get_alerts":
+        rows = [{**{k: a[k] for k in ALERT_KEYS}, "time": _time(a["first_ts"], tz)}
+                for a in get_alerts(conn, s.severity and s.severity.upper(), s.rule_id)]
+    else:
+        rows = [{**r, "ts": _time(r["ts"], tz)} for r in get_events(
+            conn, type=s.type, subtype=s.subtype, color=s.color, make=s.make, zone=s.zone, text=s.text, limit=ALL)]
+    shown = rows[:MAX_ROWS]
+    return {"count": len(rows), "rows": shown}, {f for r in shown for f in r.get("frame_ids", [r.get("frame_id")])}
 
 
 def _answer(text: str, cited: list[str] | None = None) -> Answer:

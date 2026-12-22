@@ -1,0 +1,491 @@
+{
+ "notes": "Hand labels for scenario_noisy.json. A field is filled only if the text states it, or a named model implies it (hilux -> toyota truck, F150 -> ford truck); colors use the system vocabulary (gray -> grey). Stationary phrasing (waiting, chatting, lingering, hanging around, still there/near) is action stand; verbs outside the Action enum (crouching, unloading, sniffing) are unknown. zone is the zone named in the text, else the drone's telemetry zone. alerts: what the rules should raise given these detections (checked by running the pipeline on the labels, then by hand). Expected alerts are what a human expects: the van in n35-n37 is the Tata van of n34 and the hatchback in n39 is not the grey car, so the extra alerts the tracker raises there (it never guesses between candidates) count as false positives; the eval's oracle row (perfect perception) shows them.",
+ "frames": {
+  "n01": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": "silver",
+    "make": "toyota",
+    "action": "enter",
+    "zone": "main_gate"
+   }
+  ],
+  "n02": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": null,
+    "make": "toyota",
+    "action": "park",
+    "zone": "garage"
+   }
+  ],
+  "n03": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": "blue",
+    "make": "ford",
+    "action": "enter",
+    "zone": "garage"
+   }
+  ],
+  "n04": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "walk",
+    "zone": "main_gate"
+   }
+  ],
+  "n05": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   },
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n06": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": "blue",
+    "make": null,
+    "action": "idle",
+    "zone": "garage"
+   }
+  ],
+  "n07": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": null,
+    "make": "ford",
+    "action": "exit",
+    "zone": "main_gate"
+   }
+  ],
+  "n08": [
+   {
+    "type": "animal",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n09": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   },
+   {
+    "type": "package",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "main_gate"
+   }
+  ],
+  "n10": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n11": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n12": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "walk",
+    "zone": "main_gate"
+   }
+  ],
+  "n13": [
+   {
+    "type": "vehicle",
+    "subtype": "van",
+    "color": "white",
+    "make": "mahindra",
+    "action": "park",
+    "zone": "garage"
+   }
+  ],
+  "n14": [
+   {
+    "type": "vehicle",
+    "subtype": "van",
+    "color": null,
+    "make": "mahindra",
+    "action": "park",
+    "zone": "garage"
+   }
+  ],
+  "n15": [
+   {
+    "type": "vehicle",
+    "subtype": "motorcycle",
+    "color": null,
+    "make": null,
+    "action": "enter",
+    "zone": "main_gate"
+   }
+  ],
+  "n16": [
+   {
+    "type": "vehicle",
+    "subtype": "motorcycle",
+    "color": "red",
+    "make": null,
+    "action": "park",
+    "zone": "garage"
+   }
+  ],
+  "n17": [],
+  "n18": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n19": [
+   {
+    "type": "vehicle",
+    "subtype": "car",
+    "color": "grey",
+    "make": null,
+    "action": "enter",
+    "zone": "garage"
+   }
+  ],
+  "n20": [
+   {
+    "type": "vehicle",
+    "subtype": "car",
+    "color": "grey",
+    "make": null,
+    "action": "exit",
+    "zone": "garage"
+   }
+  ],
+  "n21": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": "blue",
+    "make": "ford",
+    "action": "enter",
+    "zone": "main_gate"
+   }
+  ],
+  "n22": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": "blue",
+    "make": null,
+    "action": "park",
+    "zone": "garage"
+   }
+  ],
+  "n23": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n24": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n25": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n26": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n27": [],
+  "n28": [],
+  "n29": [
+   {
+    "type": "animal",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "garage"
+   }
+  ],
+  "n30": [],
+  "n31": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n32": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n33": [
+   {
+    "type": "vehicle",
+    "subtype": "van",
+    "color": "dark",
+    "make": null,
+    "action": "unknown",
+    "zone": "main_gate"
+   }
+  ],
+  "n34": [
+   {
+    "type": "vehicle",
+    "subtype": "van",
+    "color": "black",
+    "make": "tata",
+    "action": "enter",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n35": [
+   {
+    "type": "vehicle",
+    "subtype": "van",
+    "color": null,
+    "make": null,
+    "action": "park",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n36": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   },
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   },
+   {
+    "type": "vehicle",
+    "subtype": "van",
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   },
+   {
+    "type": "package",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n37": [
+   {
+    "type": "vehicle",
+    "subtype": "van",
+    "color": null,
+    "make": null,
+    "action": "exit",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n38": [
+   {
+    "type": "vehicle",
+    "subtype": "truck",
+    "color": "blue",
+    "make": "ford",
+    "action": "unknown",
+    "zone": "main_gate"
+   }
+  ],
+  "n39": [
+   {
+    "type": "vehicle",
+    "subtype": "car",
+    "color": null,
+    "make": null,
+    "action": "park",
+    "zone": "garage"
+   }
+  ],
+  "n40": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "walk",
+    "zone": "warehouse_back"
+   }
+  ],
+  "n41": [
+   {
+    "type": "person",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "stand",
+    "zone": "main_gate"
+   }
+  ],
+  "n42": [
+   {
+    "type": "animal",
+    "subtype": null,
+    "color": null,
+    "make": null,
+    "action": "unknown",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
+ "alerts": [
+  {
+   "rule_id": "person_loitering",
+   "frame": "n11",
+   "severity": "MEDIUM",
+   "why": "person_4 at main gate 20:48-21:00, dwell 12 min, day hours"
+  },
+  {
+   "rule_id": "repeat_vehicle_entry",
+   "frame": "n21",
+   "severity": "LOW",
+   "why": "blue Ford F150 second entry (first at n03, exit n07)"
+  },
+  {
+   "rule_id": "person_loitering",
+   "frame": "n25",
+   "severity": "MEDIUM",
+   "why": "person_5 at main gate 22:12-22:24, dwell 12 min, day hours"
+  },
+  {
+   "rule_id": "after_hours_presence",
+   "frame": "n31",
+   "severity": "HIGH",
+   "why": "person_6 at warehouse back door, 23:10 night"
+  },
+  {
+   "rule_id": "after_hours_presence",
+   "frame": "n34",
+   "severity": "HIGH",
+   "why": "black Tata van enters warehouse area, night"
+  },
+  {
+   "rule_id": "unknown_vehicle_restricted",
+   "frame": "n34",
+   "severity": "MEDIUM",
+   "why": "Tata van not on the allow-list, restricted zone"
+  },
+  {
+   "rule_id": "after_hours_presence",
+   "frame": "n36",
+   "severity": "HIGH",
+   "why": "first of the two men at the warehouse (person_7)"
+  },
+  {
+   "rule_id": "after_hours_presence",
+   "frame": "n36",
+   "severity": "HIGH",
+   "why": "second of the two men at the warehouse (person_8)"
+  },
+  {
+   "rule_id": "repeat_vehicle_entry",
+   "frame": "n38",
+   "severity": "LOW",
+   "why": "blue Ford pickup third visit, same ops day (typos: Bleu Frod)"
+  },
+  {
+   "rule_id": "after_hours_presence",
+   "frame": "n40",
+   "severity": "HIGH",
+   "why": "someone walking by the warehouse back door, 01:30"
+  }
+ ]
+}

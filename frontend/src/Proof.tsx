@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CheckCircle2, FlaskConical, ShieldCheck, XCircle } from "lucide-react";
 import type { Diff, DiffAlert, EvalResults } from "./types";
-import { Card, Empty, ErrorNote, ResolvedBadge, SevBadge, Skeleton, UnverifiedBadge, pretty, useLoad } from "./ui";
+import { Card, Empty, ErrorNote, ResolvedBadge, SevBadge, Skeleton, SourceBadge, UnverifiedBadge, pretty, tok, useLoad, useTheme } from "./ui";
 
 export default function Proof() {
   return (
@@ -56,26 +58,93 @@ function DiffList({ title, rows }: { title: string; rows: DiffAlert[] }) {
   );
 }
 
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+
 function EvalPanel() {
-  const ev = useLoad<EvalResults>("/eval");
+  const ev = useLoad<EvalResults | Record<string, never>>("/eval");
+  const r = ev.data && "perception" in ev.data ? (ev.data as EvalResults) : null;
   return (
     <Card title="Scorecard: eval results">
       {ev.loading && <Skeleton rows={3} />}
       {ev.error && <ErrorNote error={ev.error} />}
-      {ev.data && !Object.keys(ev.data).length && <Empty icon={FlaskConical} title="Eval not run yet" hint={<>Run <code className="font-mono">make eval</code>, then reload this tab.</>} />}
-      {ev.data && !!Object.keys(ev.data).length && (
-        <table className="w-full text-left text-sm">
-          <tbody>
-            {Object.entries(ev.data).map(([k, v]) => (
-              <tr key={k} className="border-t border-line align-top">
-                <td className="px-4 py-2 text-muted">{pretty(k)}</td>
-                <td className="px-4 py-2 text-fg">{typeof v === "object" && v !== null
-                  ? <pre className="overflow-x-auto font-mono text-xs">{JSON.stringify(v, null, 2)}</pre> : String(v)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {ev.data && !r && <Empty icon={FlaskConical} title="Eval not run yet" hint={<>Run <code className="font-mono">make eval</code>, then reload this tab.</>} />}
+      {r && <Scorecard r={r} />}
     </Card>
   );
 }
+
+function Scorecard({ r }: { r: EvalResults }) {
+  useTheme(); // re-render on theme change so tok() re-reads the chart colors
+  const { perception: p, alerts: a, qa, llm, latency_ms: lat } = r;
+  const fields = p.fields.map((f) => ({ name: pretty(f), llm: p.llm[f], regex: p.fallback[f] }));
+  const outcomes = [
+    { name: "Alert precision", llm: a.llm.precision, regex: a.fallback.precision },
+    { name: "Alert recall", llm: a.llm.recall, regex: a.fallback.recall },
+    { name: "Q&A accuracy", llm: qa.llm, regex: qa.fallback },
+  ];
+  return (
+    <div className="flex flex-col gap-5 p-4">
+      <p className="text-sm text-muted">
+        {r.frames} noisy frames ({r.labelled_detections} hand-labelled detections: typos, synonyms, vague wording, two people in one frame, unknown makes) and {qa.questions} questions on the demo day.
+        {" "}{pct(llm.llm_detection_share)} of LLM-run detections came from the LLM; the rest fell back to regex.
+      </p>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section>
+          <h3 className="mb-2 text-xs font-semibold text-muted">Perception accuracy per field</h3>
+          <Bars data={fields} />
+          <MiniTable head={["Field", "LLM", "Regex"]} rows={fields.map((f) => [f.name, pct(f.llm), pct(f.regex)])} />
+        </section>
+        <section>
+          <h3 className="mb-2 text-xs font-semibold text-muted">Alerts vs labels ({a.expected} expected) and Q&A</h3>
+          <Bars data={outcomes} />
+          <MiniTable head={["Run", "Precision", "Recall", "TP", "FP", "FN"]} rows={([["LLM", a.llm], ["Regex", a.fallback], ["Oracle (perfect perception)", a.oracle]] as const)
+            .map(([n, s]) => [n, pct(s.precision), pct(s.recall), s.tp, s.fp, s.fn])} />
+        </section>
+      </div>
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-muted">Questions (agent {pct(qa.llm)}, router {pct(qa.fallback)})</h3>
+        <MiniTable head={["Question", "Agent", "Router"]} rows={qa.items.map((i) => [
+          i.question + (i.suggested ? "" : " *"),
+          <span key="a" className="inline-flex items-center gap-1.5"><Ok ok={i.llm_ok} /><SourceBadge source={i.llm_source} model={i.llm_model} /></span>,
+          <Ok key="f" ok={i.fallback_ok} />,
+        ])} />
+        <p className="mt-1 text-xs text-muted">* not one of the suggested questions</p>
+      </section>
+      <p className="text-sm text-muted">
+        p50 perception {lat.perception_llm_p50} ms LLM · {lat.perception_fallback_p50} ms regex; Q&A {lat.qa_llm_p50} ms agent · {lat.qa_fallback_p50} ms router.
+        {" "}Live LLM calls {llm.live_calls} of {llm.budget} ({llm.calls_per_frame}/frame); models: {Object.entries(llm.models).map(([m, n]) => `${m} ×${n}`).join(", ") || "cache / none"}.
+      </p>
+    </div>
+  );
+}
+
+function Bars({ data }: { data: { name: string; llm: number; regex: number }[] }) {
+  return (
+    <div className="h-56">
+      <ResponsiveContainer>
+        <BarChart data={data} barGap={2} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+          <CartesianGrid stroke={tok("line")} vertical={false} />
+          <XAxis dataKey="name" stroke={tok("muted")} fontSize={11} interval={0} />
+          <YAxis domain={[0, 1]} tickFormatter={pct} stroke={tok("muted")} fontSize={11} width={40} />
+          <Tooltip formatter={(v) => pct(Number(v))} contentStyle={{ background: tok("surface"), border: `1px solid ${tok("line")}`, color: tok("fg") }} cursor={{ fill: tok("raised") }} />
+          <Legend formatter={(v) => <span style={{ color: tok("fg") }}>{v}</span>} wrapperStyle={{ fontSize: 12 }} />
+          <Bar dataKey="llm" name="LLM" fill={tok("series-1")} radius={[4, 4, 0, 0]} maxBarSize={22} />
+          <Bar dataKey="regex" name="Regex / router" fill={tok("series-2")} radius={[4, 4, 0, 0]} maxBarSize={22} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function MiniTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  return (
+    <table className="mt-2 w-full text-left text-sm">
+      <thead className="text-xs text-muted"><tr>{head.map((h) => <th key={h} className="px-2 py-1 font-medium">{h}</th>)}</tr></thead>
+      <tbody>{rows.map((row, i) => <tr key={i} className="border-t border-line">{row.map((c, j) => <td key={j} className="px-2 py-1 text-fg">{c}</td>)}</tr>)}</tbody>
+    </table>
+  );
+}
+
+const Ok = ({ ok }: { ok: boolean }) => ok
+  ? <CheckCircle2 size={14} strokeWidth={1.75} className="text-ok" aria-label="correct" />
+  : <XCircle size={14} strokeWidth={1.75} className="text-high" aria-label="wrong" />;

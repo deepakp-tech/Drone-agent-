@@ -1,8 +1,11 @@
+import json
+from datetime import UTC, datetime
 from pathlib import Path
 
-from app.agent import CANT, answer_fallback
+from app.agent import CANT, MAX_STEPS, Step, answer, answer_fallback
 from app.config import load_config
 from app.db import connect
+from app.llm import LLM
 from app.pipeline import run_scenario
 
 BACKEND = Path(__file__).resolve().parent.parent
@@ -49,3 +52,102 @@ def test_alerts_and_summary():
 def test_unknown_questions_cant_answer():
     for q in ["Did a helicopter land?", "What is the weather?", "show events"]:
         assert answer_fallback(CONN, q, TZ).text == CANT
+
+
+# --- T09 agent: scripted stub models, no network ---
+
+class Script:
+    """Fake chat model for Step: replies in order (dict, or callable(data) -> dict); records every prompt."""
+
+    def __init__(self, *replies, error: Exception | None = None):
+        self.replies, self.error, self.prompts, self.data = list(replies), error, [], []
+
+    def with_structured_output(self, schema, **kwargs):
+        return self
+
+    def invoke(self, messages):
+        self.prompts.append("\n".join(t for _, t in messages))
+        self.data.append(json.loads(messages[-1][1]))
+        if self.error:
+            raise self.error
+        r = self.replies.pop(0)
+        return Step.model_validate(r(self.data[-1]) if callable(r) else r)
+
+
+class RateLimited(Exception):
+    status_code = 429
+
+
+def llm(*models: Script) -> LLM:
+    return LLM([(f"m{i + 1}", m) for i, m in enumerate(models)], budget=20,
+               now=lambda: datetime(2026, 12, 22, tzinfo=UTC))
+
+
+TRUCKS = {"tool": "get_events", "subtype": "truck"}
+TRUCK_IDS = ["f001", "f002", "f003", "f004", "f005", "f006", "f007"]
+
+
+def test_t18_agent_answer_cites_real_frames():
+    m = Script(TRUCKS, {"tool": "answer", "answer": "7 truck events, first at 11:55 garage, last 18:30 main gate.",
+                        "cited_frame_ids": TRUCK_IDS})
+    a = answer(CONN, "Show all truck events", TZ, llm(m))
+    assert (a.source, a.llm_model, a.cited_frame_ids) == ("llm", "m1", TRUCK_IDS)
+    assert set(a.cited_frame_ids) <= FRAMES
+    tool_result = m.data[1]["steps"][0]["result"]
+    assert tool_result["count"] == 7 and tool_result["rows"][0]["ts"] == "11:55"  # local time, structured rows
+
+
+def test_t19_unknown_citation_or_invented_number_falls_back():
+    fallback = answer_fallback(CONN, "Show all truck events", TZ)
+    for bad in [{"answer": "7 truck events.", "cited_frame_ids": ["f001", "f999"]},  # id not in tool results
+                {"answer": "9 truck events.", "cited_frame_ids": ["f001"]},  # 9 is in no tool result
+                {"answer": "Trucks came at 13:05.", "cited_frame_ids": ["f001"]},
+                {"answer": "Several truck events.", "cited_frame_ids": []}]:  # rows shown but nothing cited
+        a = answer(CONN, "Show all truck events", TZ, llm(Script(TRUCKS, {"tool": "answer", **bad})))
+        assert a == fallback, bad
+
+
+def test_helicopter_cant_answer():
+    m = Script({"tool": "get_events", "text": "helicopter"}, {"tool": "answer", "answer": CANT})
+    a = answer(CONN, "Did a helicopter land?", TZ, llm(m))
+    assert (a.text, a.cited_frame_ids, a.source) == (CANT, [], "llm")
+    hallucinated = Script({"tool": "answer", "answer": "Yes, a helicopter landed on the garage."})  # no tool call
+    assert answer(CONN, "Did a helicopter land?", TZ, llm(hallucinated)).text == CANT
+    assert answer(CONN, "Did a helicopter land?", TZ, llm(hallucinated)).source == "fallback"
+
+
+def test_429_moves_to_next_model():
+    m1 = Script(error=RateLimited("Rate limit reached: requests per minute (RPM)"))
+    m2 = Script(TRUCKS, {"tool": "answer", "answer": "7 truck events.", "cited_frame_ids": TRUCK_IDS})
+    a = answer(CONN, "Show all truck events", TZ, llm(m1, m2))
+    assert (a.source, a.llm_model, len(m1.prompts), len(m2.prompts)) == ("llm", "m2", 1, 2)
+
+
+def test_max_three_steps_then_fallback_and_cache():
+    m = Script(*[TRUCKS] * 5)
+    model = llm(m)
+    assert answer(CONN, "Show all truck events", TZ, model).source == "fallback"
+    assert len(m.prompts) == MAX_STEPS
+    m2 = Script(TRUCKS, {"tool": "answer", "answer": "7 truck events.", "cited_frame_ids": TRUCK_IDS})
+    model = llm(m2)
+    first = answer(CONN, "Show all truck events", TZ, model)
+    model.models = []  # provider gone: every step comes from the cache
+    assert answer(CONN, "Show all truck events", TZ, model) == first and first.source == "llm"
+
+
+def test_visits_and_alert_tools_and_no_raw_text_in_prompts():
+    def visits(data):  # take the entity id from the first tool result, as the model would
+        return {"tool": "count_visits", "entity_id": data["steps"][0]["result"]["rows"][0]["entity_id"]}
+    m = Script(TRUCKS, visits, {"tool": "answer", "answer": "The blue Ford F150 came in 2 times: 11:55 and 17:30.",
+                                "cited_frame_ids": ["f001", "f005"]})
+    assert answer(CONN, "How many times did the truck come in?", TZ, llm(m)).source == "llm"
+    m2 = Script({"tool": "get_alerts", "severity": "high"},
+                {"tool": "answer", "answer": "5 HIGH alerts, starting with loitering at main gate at 22:55.",
+                 "cited_frame_ids": ["f010"]})
+    assert answer(CONN, "Show HIGH alerts", TZ, llm(m2)).source == "llm"
+    raw = [r[0] for r in CONN.execute("SELECT description FROM frames")]
+    assert not any(d in p for d in raw for p in m.prompts + m2.prompts)  # T15: no frame text after Perception
+
+
+def test_no_llm_is_the_fallback():
+    assert answer(CONN, "Show all truck events", TZ) == answer_fallback(CONN, "Show all truck events", TZ)

@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sse_starlette.sse import EventSourceResponse
 
 from app import query
-from app.agent import answer_fallback, summarise
+from app.agent import SUGGESTED, answer, summarise
 from app.cli import BACKEND, RULES, SCENARIO
 from app.config import load_config
 from app.db import connect, write_rejected
@@ -37,14 +37,12 @@ DAILY_LLM_CAP = 250
 RATE_PER_MIN = 10
 INJECT_TS = datetime.fromisoformat("2026-12-23T02:30:00+05:30")  # night, so after-hours rules apply
 DIFF_KEY = ("rule_id", "entity_id", "zone", "visit_no", "severity", "status", "unverified")
-SUGGESTED = ["What objects were in the video?", "How many times did the truck come in?", "Show all truck events",
-             "Show HIGH alerts", "Summarise the day", "Did a helicopter land?"]
 Mode = Literal["llm", "fallback"]
 
 load_dotenv()
 CFG = load_config(RULES)
 TZ = CFG.property.timezone
-LIVE = make_llm(CFG.perception)  # the only object that may call the provider: /inject (and /ask from T09)
+LIVE = make_llm(CFG.perception)  # the only object that may call the provider: /inject and /ask
 LIVE.budget, DAY = DAILY_LLM_CAP, LIVE.now().date()
 HITS: dict[tuple[str, str], deque[float]] = defaultdict(deque)
 DB_LOCK = threading.Lock()  # handlers run on a thread pool; one shared sqlite connection must not be read in parallel
@@ -224,7 +222,7 @@ class AskIn(BaseModel):
 def ask(body: AskIn, request: Request) -> Answer:
     _limit(request)
     with DB_LOCK:
-        return answer_fallback(STATE[body.mode]["db"], body.question, TZ)  # T09 puts the agent in front of this
+        return answer(STATE[body.mode]["db"], body.question, TZ, _live() if body.mode == "llm" else None)
 
 
 class InjectIn(BaseModel):

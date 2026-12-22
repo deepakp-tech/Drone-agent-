@@ -80,7 +80,18 @@ export interface Detection {
 }
 export interface InjectResult { detections: Detection[]; entities: { entity_id: string; signature: string }[]; alerts: Alert[]; lines: string[] }
 
-export type EvalResults = Record<string, unknown>; // shape set by T10; rendered generically
+/** GET /eval: written by `make eval` (backend/app/eval.py); {} until it has run. */
+export interface PR { precision: number; recall: number; tp: number; fp: number; fn: number }
+export interface QAItem { question: string; suggested: boolean; llm_ok: boolean; llm_source: "llm" | "fallback"; llm_model: string | null; fallback_ok: boolean; llm_answer: string; fallback_answer: string }
+export interface EvalResults {
+  frames: number;
+  labelled_detections: number;
+  perception: { fields: string[]; llm: Record<string, number>; fallback: Record<string, number> };
+  alerts: { expected: number; llm: PR; fallback: PR; oracle: PR };
+  qa: { questions: number; llm: number; fallback: number; items: QAItem[] };
+  latency_ms: { perception_llm_p50: number; perception_fallback_p50: number; qa_llm_p50: number; qa_fallback_p50: number };
+  llm: { budget: number; live_calls: number; perception_calls: number; qa_calls: number; calls_per_frame: number; llm_detection_share: number; models: Record<string, number> };
+}
 
 /** GET /telemetry: every reading (unthrottled), zone positions in metres, safety thresholds from rules.yaml. */
 export type Reading = Pick<Telemetry, "ts" | "zone" | "state" | "battery" | "altitude">;

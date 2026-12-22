@@ -9,7 +9,7 @@ from typing import Annotated
 import typer
 from dotenv import load_dotenv
 
-from app.agent import answer_fallback, summarise
+from app.agent import SUGGESTED, answer, answer_fallback, summarise
 from app.config import Config, load_config
 from app.db import connect
 from app.llm import LLM, make_llm
@@ -50,6 +50,12 @@ def run(scenario: Annotated[Path, typer.Argument()] = SCENARIO,
         typer.echo(f"[rejected] {kind} {json.loads(raw).get('frame_id', '?')}: {reason}")
     s = summarise(conn, model)
     typer.echo(f"[{s.source}] Summary: {s.text}")
+    if write_cache:  # the UI's suggested questions answer from the cache too
+        for q in SUGGESTED:
+            a = answer(conn, q, cfg.property.timezone, model)
+            typer.echo(f"[{a.source}] Q: {q} A: {a.text}")
+    if model:
+        typer.echo(f"live LLM calls: {model.calls}")
 
 
 @app.command()
