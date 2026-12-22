@@ -28,6 +28,7 @@ SYNONYMS = {
 }
 EVENT_WORDS = {"show", "list", "all", "when", "where", "events"}
 SUMMARY_VERSION = "summary-1"
+SLOW_TIMEOUT_S = 10  # summary and Q&A are user-facing, not on the alert path
 SUMMARY_SYSTEM = """Write one plain sentence summarising a day of drone security patrol for the property owner.
 Use only the JSON counts and alerts given. No lists, no speculation."""
 
@@ -94,7 +95,7 @@ def summarise(conn: sqlite3.Connection, llm: LLM | None = None) -> Summary:
         alerts = [{k: a[k] for k in ("rule_id", "severity", "zone", "status")} for a in get_alerts(conn)]
         try:
             out = llm.structured("summary", SUMMARY_VERSION, SUMMARY_SYSTEM,
-                                 json.dumps({"stats": s, "alerts": alerts}, sort_keys=True), Sentence)
+                                 json.dumps({"stats": s, "alerts": alerts}, sort_keys=True), Sentence, SLOW_TIMEOUT_S)
             return Summary(text=out.text, source="llm")
         except LLMUnavailable:
             pass

@@ -1,0 +1,50 @@
+1,5c1,4
+< cd backend && /Users/saisk1411/drone-agent/.venv/bin/python -m app.cli run data/scenario.json
+< [fallback] Blue Ford F150 spotted at garage, 11:55.
+< [fallback] Blue Ford F150 spotted at garage, 12:00.
+< [fallback] Blue Ford F150 spotted at garage, 12:10.
+< [fallback] Blue Ford F150 spotted at main gate, 12:20.
+---
+> [llm] Blue Ford F150 spotted at garage, 11:55.
+> [llm] Blue Ford F150 spotted at garage, 12:00.
+> [llm] Blue Ford F150 spotted at garage, 12:10.
+> [llm] Blue Ford F150 spotted at main gate, 12:20.
+7,8c6,8
+< [template] [MEDIUM] Drone altitude out of band, 14:01. (resolved)
+< [fallback] Blue Ford F150 spotted at main gate, 17:30.
+---
+> [llm]   a001 The drone detected a medium‑severity altitude out‑of‑band event at the main_gate after the zone had been unwatched for 100 minutes. Suggested: Re‑patrol the main_gate area and verify the drone's altitude settings.
+> [llm] [MEDIUM] Drone altitude out of band, 14:01. (resolved)
+> [llm] Blue Ford F150 spotted at main gate, 17:30.
+10,14c10,15
+< [fallback] Blue Ford F150 spotted at garage, 17:40.
+< [fallback] Blue Ford F150 spotted at main gate, 18:30.
+< [fallback] Person spotted at main gate, 22:45.
+< [fallback] Person spotted at main gate, 22:50.
+< [fallback] Person spotted at main gate, 22:55.
+---
+> [llm]   a002 A blue Ford F150 entered the main_gate twice today, and the zone had been unwatched for 310 minutes before this frame. Suggested: Re‑patrol the main_gate area to verify the vehicle's presence.
+> [llm] Blue Ford F150 spotted at garage, 17:40.
+> [llm] Blue Ford F150 spotted at main gate, 18:30.
+> [llm] Person spotted at main gate, 22:45.
+> [llm] Person spotted at main gate, 22:50.
+> [llm] Person spotted at main gate, 22:55.
+18,19c19,20
+< [fallback] Person spotted at main gate, 23:05.
+< [fallback] Person spotted at main gate, 23:10.
+---
+> [llm] Person spotted at main gate, 23:05.
+> [llm] Person spotted at main gate, 23:10.
+24c25
+< [fallback] Person spotted at main gate, 00:01.
+---
+> [llm] Person spotted at main gate, 00:01.
+33,40d33
+< cd backend && /Users/saisk1411/drone-agent/.venv/bin/python -m app.cli ask "What objects were in the video?"
+< [fallback] Objects seen: person x2, vehicle x2 (truck, van). [frames: f001, f008, f021, f022]
+< cd backend && /Users/saisk1411/drone-agent/.venv/bin/python -m app.cli ask "How many times did the truck come in?"
+< [fallback] Blue Ford F150 came in 2 times: 11:55, 17:30. [frames: f001, f005]
+< cd backend && /Users/saisk1411/drone-agent/.venv/bin/python -m app.cli ask "Show all truck events"
+< [fallback] 7 truck events: 11:55 garage, 12:00 garage, 12:10 garage, 12:20 main gate, 17:30 main gate, 17:40 garage, 18:30 main gate. [frames: f001, f002, f003, f004, f005, f006, f007]
+< cd backend && /Users/saisk1411/drone-agent/.venv/bin/python -m app.cli ask "Did a helicopter land?"
+< [fallback] I can't answer that from the data.

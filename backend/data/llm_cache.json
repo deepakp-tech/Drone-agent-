@@ -1,0 +1,114 @@
+{
+ "0446f4a7572d1f1ad4b46e0c1589c2b0d0237c8110fac0a4d0f0e37e0749aa83": {
+  "detections": [
+   {
+    "action": "unknown",
+    "color": "blue",
+    "make": "ford",
+    "model": "f150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
+ },
+ "20f27414e5cef9f8b1d1243cf5f01706cb5582635d315e49cba399003201ff41": {
+  "detections": [
+   {
+    "action": "exit",
+    "color": null,
+    "make": null,
+    "model": "f150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "2404cc12d8716cd49c699038d90c45f18cf90789970f9ce870e2e626251ce0a4": {
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "32587133252dbe0ecebfd7de546e64581ec8ad5ee03056a4fc88ddfa0a7cebc3": {
+  "explanation": "The drone detected a medium\u2011severity altitude out\u2011of\u2011band event at the main_gate after the zone had been unwatched for 100 minutes.",
+  "suggested_action": "Re\u2011patrol the main_gate area and verify the drone's altitude settings."
+ },
+ "61c2cb2627694f9f8901fab84617e168b9a9be660e5c036bd5ffc9ac4d872224": {
+  "detections": [
+   {
+    "action": "unknown",
+    "color": "blue",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
+ },
+ "6992a695e9c53f0dbdb36c05737ecf0dd963a384aa16a7f43e3cda5631f967d9": {
+  "explanation": "A blue Ford F150 entered the main_gate twice today, and the zone had been unwatched for 310 minutes before this frame.",
+  "suggested_action": "Re\u2011patrol the main_gate area to verify the vehicle's presence."
+ },
+ "7d10a679b8bc03530c84e7479ff7ca9ec11b67805c12e99c47f7218ae5e45d70": {
+  "detections": [
+   {
+    "action": "exit",
+    "color": null,
+    "make": "ford",
+    "model": "f-150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "7fd69d6a61b3e256ead488f65fe0a8bc2a911a2d9146b822609c639ca7ee84fb": {
+  "detections": [
+   {
+    "action": "enter",
+    "color": "blue",
+    "make": "ford",
+    "model": "f150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
+ },
+ "7ff692f0a174088b4979d01e4b98e3002e13e0614845abe8d1b2dc9aecce9f21": {
+  "detections": [
+   {
+    "action": "park",
+    "color": "blue",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
+ },
+ "ed3b6282c2444f18243a692b1ab1227a5cf0d7ace20ed8eeb135899d70f9a5d5": {
+  "detections": [
+   {
+    "action": "enter",
+    "color": "blue",
+    "make": "ford",
+    "model": "f150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ }
+}

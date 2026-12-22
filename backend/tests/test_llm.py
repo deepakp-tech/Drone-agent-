@@ -31,9 +31,10 @@ class StubModel:
     """Fake chat model. replies: schema name -> dict, or callable(messages) -> model. Records every prompt."""
 
     def __init__(self, replies=None, error: Exception | None = None):
-        self.replies, self.error, self.prompts = replies or {}, error, []
+        self.replies, self.error, self.prompts, self.kwargs = replies or {}, error, [], []
 
-    def with_structured_output(self, schema):
+    def with_structured_output(self, schema, **kwargs):
+        self.kwargs.append((schema.__name__, kwargs))
         return self._Bound(self, schema)
 
     class _Bound:
@@ -207,3 +208,13 @@ def test_triage_runs_on_renotify_not_escalation_with_minutes_unobserved():
     assert hhmm == ["22:55", "00:01"]  # new alert and the 00:01 re-notify; not the 23:00 escalation
     loiter = [p for name, p in stub.prompts if name == "Triage" and "person_loitering" in p]
     assert '"minutes_unobserved_before_this_frame": 51.0' in loiter[-1]  # main gate last observed 23:10
+
+
+def test_strict_json_schema_and_per_node_timeouts():
+    stub = good_stub()
+    llm = LLM(stub, budget=10_000, timeout_s=3)
+    conn, _ = run(llm)
+    summarise(conn, llm)
+    timeouts = {name: kw["timeout"] for name, kw in stub.kwargs}
+    assert timeouts == {"DetectionList": 3, "Triage": 3, "Sentence": 10}
+    assert all(kw["method"] == "json_schema" and kw["strict"] is True for _, kw in stub.kwargs)
