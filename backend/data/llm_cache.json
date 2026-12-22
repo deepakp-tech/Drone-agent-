@@ -1,5 +1,6 @@
 {
  "0446f4a7572d1f1ad4b46e0c1589c2b0d0237c8110fac0a4d0f0e37e0749aa83": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "unknown",
@@ -13,13 +14,16 @@
   ]
  },
  "1409e03680c294120da73264f6108a3cd580d0cb5cdfbe3f675d76c02f89c5d3": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "A high\u2011severity, low\u2011confidence person detection was reported at the warehouse back while the drone is present.",
   "suggested_action": "Send security personnel to check the warehouse back area immediately."
  },
  "18f402520f52435af4c255c3984e52a3ce34f0372868c741a73e14bb7e10e75e": {
+  "_model": "openai/gpt-oss-120b",
   "detections": []
  },
  "20f27414e5cef9f8b1d1243cf5f01706cb5582635d315e49cba399003201ff41": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "exit",
@@ -33,6 +37,7 @@
   ]
  },
  "2404cc12d8716cd49c699038d90c45f18cf90789970f9ce870e2e626251ce0a4": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "stand",
@@ -46,14 +51,17 @@
   ]
  },
  "250dd72047a573ca913bd107144d6e49644713146a9e681bc21fcd64242898fa": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "The drone reported an out\u2011of\u2011band altitude while patrolling with sufficient battery.",
   "suggested_action": "Review and correct altitude settings via ground control."
  },
  "27bf335356f63992ae9fc97ea69c8a3b8564bf5ccbcbaed401beb0577bd811b8": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "A blue Ford F150 entered the main_gate twice and the drone is currently observing the zone.",
   "suggested_action": "Dispatch security to inspect the vehicle immediately."
  },
  "32aefdde5c4b890bce30919c234416e81772596537e53e3a7b1413508180180a": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "stand",
@@ -67,6 +75,7 @@
   ]
  },
  "3d55e92e505dd98806916f83f9e5e27e25721bf9d8531f4e274eaa357109b7b9": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "unknown",
@@ -80,12 +89,15 @@
   ]
  },
  "4686af7a506cc905ef1cade98c3bbb1d0e6c21b2c96df10a065ccb689788e41f": {
+  "_model": "openai/gpt-oss-120b",
   "detections": []
  },
  "4a17363ee97a596cb663e8ebf7b440bd11d4cdff8bd5fdcc0753d6648bb55707": {
+  "_model": "openai/gpt-oss-120b",
   "detections": []
  },
  "4f18997e882659cc6fae8605b06b345c1d6f7671c574d31c15a53e65f98dae14": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "park",
@@ -99,14 +111,17 @@
   ]
  },
  "519b26529b45e4ad2ca379fffef20096f56c674867621cdbb6a226dfb3408c8c": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "A dark van was detected at the warehouse back while the drone is present.",
   "suggested_action": "Alert security personnel to investigate the vehicle on site."
  },
  "5954a06a95b72f10d84e57e1354318539a6498ed76802d1b8d4f7a93a8adbce1": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "A dark van was detected at the back of the warehouse after hours while the drone is present.",
   "suggested_action": "Alert security personnel to investigate the van on site."
  },
  "61c2cb2627694f9f8901fab84617e168b9a9be660e5c036bd5ffc9ac4d872224": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "unknown",
@@ -120,10 +135,12 @@
   ]
  },
  "6e3e28064f0a96eadb95e0ff2e3863d2b2fdc2cff77a39929bcfb2e0502abeae": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "A person is loitering at the main gate, observed by the drone.",
   "suggested_action": "Dispatch security to investigate the main gate immediately."
  },
  "7d10a679b8bc03530c84e7479ff7ca9ec11b67805c12e99c47f7218ae5e45d70": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "exit",
@@ -137,6 +154,7 @@
   ]
  },
  "7fd69d6a61b3e256ead488f65fe0a8bc2a911a2d9146b822609c639ca7ee84fb": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "park",
@@ -150,6 +168,7 @@
   ]
  },
  "7ff692f0a174088b4979d01e4b98e3002e13e0614845abe8d1b2dc9aecce9f21": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "park",
@@ -163,24 +182,30 @@
   ]
  },
  "9fd5123f15b49e9ee6b5f003feb11c8883b67b0976053c6072b6f02c21334c08": {
+  "_model": "openai/gpt-oss-120b",
   "detections": []
  },
  "be8263b44428b4cdf1251e80b24b41cde41876b6b19a0113d16dad11f9882dc3": {
+  "_model": "openai/gpt-oss-120b",
   "text": "During the day the drones captured 22 frames, detected 2 people and 2 vehicles, logged 8 alerts with main_gate as the busiest zone, including new HIGH person_loitering, new HIGH after_hours_presence (twice), new MEDIUM unknown_vehicle_restricted, new LOW repeat_vehicle_entry, and resolved alerts for MEDIUM altitude_out_of_band, HIGH low_battery and HIGH telemetry_gap."
  },
  "c119b03d98a458633f022d79f3aab7aa3996ced11650df28489ee3c28517a62b": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "The drone has lost telemetry while it is in the process of returning.",
   "suggested_action": "Complete the drone's return to the dock."
  },
  "d5df74c2da4733f4d906b8f52200ac082b11c9382fa64a937c59f20f7a79ed0a": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "The drone reports low battery while patrolling with 18% remaining.",
   "suggested_action": "Prepare to return to dock soon."
  },
  "e1bbb38b7d32ea9516320f5b36093c76a0c8ff2f0d8eb5a98d1d9513230afced": {
+  "_model": "openai/gpt-oss-120b",
   "explanation": "High\u2011severity alert: person loitering at main gate, zone unwatched for 47 minutes.",
   "suggested_action": "Send security personnel to investigate immediately."
  },
  "e603b574c3e7320c27781001bdf8594ac69140a25051063f4a1a2f816275fef3": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "stand",
@@ -194,6 +219,7 @@
   ]
  },
  "ed3b6282c2444f18243a692b1ab1227a5cf0d7ace20ed8eeb135899d70f9a5d5": {
+  "_model": "openai/gpt-oss-120b",
   "detections": [
    {
     "action": "enter",
