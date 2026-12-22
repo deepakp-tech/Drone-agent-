@@ -44,6 +44,7 @@ export function usePlayer(mode: Mode) {
     toggle: () => { if (done) setIdx(0); setPlaying((p) => done || !p); },
     restart: () => { setIdx(0); setPlaying(true); },
     step: () => { setPlaying(false); const j = evs.findIndex((e, i) => i >= idx && e.kind !== "telemetry"); setIdx(j < 0 ? evs.length : j + 1); },
+    back: () => { setPlaying(false); let j = idx - 2; while (j >= 0 && evs[j].kind === "telemetry") j--; setIdx(j + 1); },
     seekMs,
     jump: (moment: string) => { const t = opsOf(moment); setIdx(evs.filter((e) => opsMin(e.ts) <= t).length); },
   };

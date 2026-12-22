@@ -61,7 +61,7 @@ export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: Open
           {suggested.data?.map((s) => <Chip key={s} onClick={() => ask(s)}>{s}</Chip>)}
         </div>
         <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="flex gap-2">
-          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Ask about the day…" aria-label="Question"
+          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Ask about the day…" aria-label="Question" data-ask
             className="min-w-0 flex-1 rounded-md border border-line bg-bg px-3 py-2 text-sm text-fg" />
           <button disabled={busy || !text.trim()} aria-label="Ask"
             className="inline-flex items-center rounded-md bg-primary px-3 py-2 text-on-primary disabled:opacity-50"><SendHorizontal {...ICON_BTN} aria-hidden /></button>

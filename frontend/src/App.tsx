@@ -1,4 +1,4 @@
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import type { Alert, Health, Mode, Severity, Summary } from "./types";
 import { ICON, ICON_BTN, Modal, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
@@ -12,6 +12,8 @@ import Simulator from "./Simulator";
 
 const TABS: [string, string, LucideIcon][] = [["live", "Live", Radio], ["explorer", "Explorer", Search], ["simulator", "Simulator", FlaskConical], ["proof", "Proof & Scorecard", ShieldCheck]];
 const LINK = new URLSearchParams(location.search); // deep link ?alert=<id>&t=<HH:MM>&tab=<tab>; unknown values are ignored
+const SHORTCUTS = [["Space", "Play / pause the replay"], ["← / →", "Step back / forward one event"], ["N / P", "Next / previous alert"],
+  ["/", "Ask the analyst"], ["?", "This help"], ["Esc", "Close a dialog"]];
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 export type OpenFrames = (ids: string[], label: string) => void;
 export type Focus = { ids: string[]; label: string } | null;
@@ -29,6 +31,24 @@ export default function App() {
   const openAlert = (a: Alert) => { player.seekMs(new Date(a.first_ts).getTime()); setSelected(a.id); setRailOpen(true); setSeen((s) => new Set(s).add(a.id)); };
   const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); setSelected(null); };
   const share = (id: string) => `${location.origin}${location.pathname}?alert=${id}${player.now ? `&t=${hhmm(player.now)}` : ""}&tab=${tab}`;
+  const [ask, setAsk] = useState(0); // bumped by "/" to focus the question box
+  const [help, setHelp] = useState(false);
+  useEffect(() => { // rebound every render, so it always sees the latest state
+    const on = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || el.closest("input, textarea, select, [contenteditable=true], dialog")) return;
+      if (e.key === " " && el.closest("button, a, summary, [role=button]")) return;
+      const firsts = player.evs.flatMap((ev) => (ev.kind === "alert" ? [ev.payload] : []));
+      const at = firsts.findIndex((a) => a.id === selected), go = (i: number) => firsts[i] && openAlert(firsts[i]);
+      const fn = {
+        " ": player.toggle, ArrowRight: player.step, ArrowLeft: player.back, n: () => go(at + 1), p: () => go((at < 0 ? firsts.length : at) - 1),
+        "/": () => { setRailOpen(true); setAsk((n) => n + 1); }, "?": () => setHelp(true),
+      }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (fn) { e.preventDefault(); fn(); }
+    };
+    addEventListener("keydown", on);
+    return () => removeEventListener("keydown", on);
+  });
   const restored = useRef(false);
   useEffect(() => { // apply the deep link once, when the replay events first arrive
     if (restored.current || !player.evs.length) return;
@@ -65,8 +85,14 @@ export default function App() {
             <div hidden={tab !== "simulator"} className="h-full overflow-y-auto"><Guard><Simulator /></Guard></div>
             <div hidden={tab !== "proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
           </main>
+          <Modal open={help} close={() => setHelp(false)} title="Keyboard shortcuts">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+              {SHORTCUTS.map(([k, d]) => <Fragment key={k}><dt><kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-mono text-xs">{k}</kbd></dt><dd>{d}</dd></Fragment>)}
+            </dl>
+            <p className="text-xs text-muted">Keys are ignored while typing in a field or with Ctrl, Cmd or Alt held. Space on a focused button presses that button.</p>
+          </Modal>
         </div>
-        <Guard><Rail p={player} mode={mode} openFrames={openFrames} share={share} open={railOpen} close={() => setRailOpen(false)}
+        <Guard><Rail p={player} mode={mode} openFrames={openFrames} share={share} ask={ask} open={railOpen} close={() => setRailOpen(false)}
           seen={seen} markSeen={(id) => setSeen((s) => new Set(s).add(id))} selected={selected} setSelected={setSelected} /></Guard>
       </div>
     </div>

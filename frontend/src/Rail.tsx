@@ -10,14 +10,16 @@ import AlertDetail from "./AlertDetail";
 import { Empty, ICON, ICON_BTN, RANK } from "./ui";
 
 type Props = {
-  p: Player; mode: Mode; openFrames: OpenFrames; share: (id: string) => string; open: boolean; close: () => void;
+  p: Player; mode: Mode; openFrames: OpenFrames; share: (id: string) => string; ask: number; open: boolean; close: () => void;
   seen: Set<string>; markSeen: (id: string) => void; selected: string | null; setSelected: (id: string | null) => void;
 };
 
-export default function Rail({ p, mode, openFrames, share, open, close, seen, markSeen, selected, setSelected }: Props) {
+export default function Rail({ p, mode, openFrames, share, ask, open, close, seen, markSeen, selected, setSelected }: Props) {
   const [tab, setTab] = useState<"alerts" | "ask">("alerts");
   const select = (id: string) => { setSelected(id); markSeen(id); };
   useEffect(() => { if (selected) setTab("alerts"); }, [selected]); // a map pin can select too
+  useEffect(() => { if (ask) setTab("ask"); }, [ask]); // "/" shortcut
+  useEffect(() => { if (ask && tab === "ask") document.querySelector<HTMLInputElement>("[data-ask]")?.focus(); }, [ask, tab]);
   const count = useRef(p.order.length);
   useEffect(() => { // auto-open the newest alert when a HIGH one fires during playback (not on seeks or deep links)
     const newest = p.order[p.order.length - 1];
