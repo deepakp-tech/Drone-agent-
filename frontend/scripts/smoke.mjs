@@ -1,4 +1,4 @@
-// Smoke: load app, toggle theme, full replay at max speed in both modes, open the loitering alert.
+// Smoke: load app, toggle theme, full replay at max speed in both modes, open the loitering alert, ask a question.
 // Fails on any console error, page error, or empty #root. Uses the installed Chrome (no browser download).
 // Usage: node scripts/smoke.mjs [baseUrl] [--width=1440] [--shots=dir] [--no-detail]
 import { chromium } from "playwright-core";
@@ -49,6 +49,11 @@ try {
   await page.getByRole("button", { name: "Toggle theme" }).click();
   if (sheet) await page.getByRole("button", { name: /^Alerts panel/ }).click();
   await shot(`detail-${before}`);
+
+  await page.getByRole("tab", { name: "Ask the analyst" }).click(); // ask a suggestion, expect an answer with a source
+  await page.locator("aside form").locator("..").getByRole("button").first().click();
+  await page.locator("aside").getByText(/^(AI|Fallback)$/).first().waitFor({ timeout: 15000 });
+  await shot(`ask-${before}`);
 } catch (e) {
   errors.push(`step failed: ${e.message.split("\n").slice(0, 8).join("\n  ")}`);
   await shot("fail");

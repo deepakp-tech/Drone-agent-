@@ -44,7 +44,7 @@ export default function Rail({ p, mode, openFrames, open, close, seen, markSeen 
           : <AlertList p={p} openFrames={openFrames} select={select} seen={seen} />}
         {!all.length && <Empty icon={ShieldCheck} title="No alerts yet" hint="Alerts appear here as rules fire during the replay." />}
       </div>
-      <div hidden={tab !== "ask"} className="min-h-0 flex-1 overflow-y-auto p-3"><Ask key={mode} mode={mode} openFrames={openFrames} /></div>
+      <div hidden={tab !== "ask"} className="flex min-h-0 flex-1 flex-col"><Ask key={mode} mode={mode} openFrames={openFrames} /></div>
     </aside>
   );
 }
