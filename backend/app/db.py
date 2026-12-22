@@ -29,7 +29,7 @@ CREATE TABLE alerts (id TEXT PRIMARY KEY, rule_id TEXT, severity TEXT, entity_id
                      zone TEXT, visit_no INTEGER, message TEXT, suggested_action TEXT, explanation TEXT,
                      frame_ids TEXT, first_ts TEXT, last_ts TEXT, last_notified_ts TEXT,
                      occurrences INTEGER, unverified INTEGER, source TEXT, status TEXT,
-                     enrichment_source TEXT);
+                     enrichment_source TEXT, action_guarded INTEGER);
 CREATE TABLE rejected (id INTEGER PRIMARY KEY, kind TEXT, raw TEXT, reason TEXT);
 CREATE VIRTUAL TABLE frames_fts USING fts5(frame_id UNINDEXED, description);
 CREATE INDEX idx_frames_ts ON frames(ts);

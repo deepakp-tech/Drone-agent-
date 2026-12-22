@@ -16,7 +16,7 @@ from app.llm import LLM, LLMUnavailable, make_llm
 from app.models import Alert, EntityState, Frame
 from app.nodes.fusion import FusedFrame
 from app.nodes.perception import DetectionList, LLMDetection, perceive
-from app.nodes.triage import enrich
+from app.nodes.triage import VERIFY, Triage, enrich, guard_action
 from app.pipeline import run_scenario
 
 BACKEND = Path(__file__).resolve().parent.parent
@@ -70,7 +70,7 @@ def run(llm: LLM | None, scenario: Path = SCENARIO):
     return conn, run_scenario(scenario, CFG, conn, llm)
 
 
-def alert_rows(conn, drop=("enrichment_source", "explanation", "suggested_action")) -> list[dict]:
+def alert_rows(conn, drop=("enrichment_source", "explanation", "suggested_action", "action_guarded")) -> list[dict]:
     rows = [dict(r) for r in conn.execute("SELECT * FROM alerts ORDER BY id")]
     return [{k: v for k, v in r.items() if k not in drop} for r in rows]
 
@@ -269,3 +269,39 @@ def test_summary_severity_words_must_match_the_alert_list(text, source):
     s = summarise(conn, LLM(StubModel({"Sentence": {"text": text}}), 10))
     assert s.source == source
     assert (s.text == text) == (source == "llm")
+
+
+def test_action_guard_on_the_cached_scenario_triage():
+    """a006 unverified -> verify first; a002 LOW -> template action; a003 HIGH and verified -> LLM action kept."""
+    _, base = run(None)
+    template = {p.id: p.suggested_action for _, (k, p) in base if k == "alert"}
+    replies = {"a006": "Send security personnel to check the warehouse back area immediately.",
+               "a002": "Dispatch security to inspect the vehicle immediately.",
+               "a003": "Send security personnel to investigate immediately."}
+
+    def triage(messages):
+        alert_id = next(i for i in replies if f'"rule_id": "{RULES[i]}"' in messages[-1][1])
+        return Triage(explanation="x", suggested_action=replies[alert_id])
+
+    _, events = run(LLM(StubModel({"DetectionList": mirror_fallback, "Triage": triage, "Sentence": {"text": "."}}),
+                        budget=10_000))
+    last = {p.id: p for _, (k, p) in events if k == "enriched" and p.id in replies}
+    assert (last["a006"].suggested_action, last["a006"].action_guarded) == (VERIFY, True)
+    assert (last["a002"].suggested_action, last["a002"].action_guarded) == (template["a002"], True)
+    assert (last["a003"].suggested_action, last["a003"].action_guarded) == (replies["a003"], False)
+    assert {p.enrichment_source for p in last.values()} == {"llm"}
+    assert last["a006"].explanation == "x"
+
+
+RULES = {"a006": "after_hours_presence", "a002": "repeat_vehicle_entry", "a003": "person_loitering"}
+
+
+def test_guard_action_pure():
+    a = Alert(id="a1", rule_id="person_loitering", severity="HIGH", entity_id="p", zone="main_gate", visit_no=1,
+              message="m", suggested_action="Template", frame_ids=[], first_ts=TS, last_ts=TS, last_notified_ts=TS)
+    assert guard_action("Send security now", a) == ("Send security now", False)
+    assert guard_action("Hover to confirm, then dispatch", a.model_copy(update={"unverified": True})) == \
+        ("Hover to confirm, then dispatch", False)
+    assert guard_action("Dispatch now", a.model_copy(update={"unverified": True})) == (VERIFY, True)
+    assert guard_action("Log it", a.model_copy(update={"severity": "LOW"})) == ("Log it", False)
+    assert guard_action("Send security", a.model_copy(update={"severity": "LOW"})) == ("Template", True)

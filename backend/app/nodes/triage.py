@@ -6,11 +6,12 @@ whether the alert exists, its severity and its message stay with the rules. On f
 """
 
 import json
+import re
 
 from pydantic import BaseModel
 
 from app.llm import LLM, LLMUnavailable
-from app.models import AIRBORNE, Alert, EntityState, TelemetryReading
+from app.models import AIRBORNE, Alert, EntityState, Severity, TelemetryReading
 
 VERSION = "triage-5"
 SYSTEM = """You are a security analyst for a property patrolled by a drone. You get one alert as JSON.
@@ -29,6 +30,11 @@ Drone alerts (note says the alert concerns the drone):
 SAFETY = {"low_battery", "altitude_out_of_band", "telemetry_gap"}  # about the drone: no zone, no coverage
 ALERT_FIELDS = {"rule_id", "severity", "zone", "visit_no", "occurrences", "unverified", "message", "first_ts"}
 ENTITY_FIELDS = {"entity_id", "type", "signature", "visits", "dwell_s", "last_confirmed_ts"}
+
+
+VERIFY = "Verify with a camera recheck or drone hover before dispatching anyone."
+VERIFY_WORDS = re.compile(r"verif|recheck|confirm|hover", re.IGNORECASE)
+URGENT_WORDS = re.compile(r"dispatch|immediately|send security", re.IGNORECASE)
 
 
 class Triage(BaseModel):  # no maxLength: Groq strict decoding doesn't enforce it, it rejects the reply after
@@ -54,4 +60,15 @@ def enrich(alert: Alert, entity: EntityState | None, minutes_since_zone_observed
     except LLMUnavailable:
         alert.enrichment_source = "fallback"
         return
-    alert.explanation, alert.suggested_action, alert.enrichment_source = t.explanation, t.suggested_action, "llm"
+    action, alert.action_guarded = guard_action(t.suggested_action, alert)
+    alert.explanation, alert.suggested_action, alert.enrichment_source = t.explanation, action, "llm"
+
+
+def guard_action(action: str, alert: Alert) -> tuple[str, bool]:
+    """Deterministic check on the LLM's action; alert.suggested_action is still the rule's template here.
+    Unverified -> must say verify first; LOW -> no urgent dispatch. Returns (action, replaced)."""
+    if alert.unverified and not VERIFY_WORDS.search(action):
+        return VERIFY, True
+    if alert.severity == Severity.low and URGENT_WORDS.search(action):
+        return alert.suggested_action or action, True
+    return action, False

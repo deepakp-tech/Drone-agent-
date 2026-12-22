@@ -116,6 +116,7 @@ class Alert(BaseModel):
     unverified: bool = False
     source: Literal["template"] = "template"  # describes `message`, which rules write and nothing changes
     enrichment_source: Literal["llm", "fallback"] | None = None  # Triage provenance; None = not triaged
+    action_guarded: bool = False  # the LLM's suggested action was replaced by the action guard
     status: Literal["new", "acknowledged", "resolved"] = "new"
 
 

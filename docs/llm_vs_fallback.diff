@@ -22,7 +22,7 @@
 < [fallback] Person spotted at main gate, 22:50.
 < [fallback] Person spotted at main gate, 22:55.
 ---
-> [llm]   a002 A blue Ford F150 entered the main_gate twice and the drone is currently observing the zone. Suggested: Dispatch security to inspect the vehicle immediately.
+> [llm]   a002 A blue Ford F150 entered the main_gate twice and the drone is currently observing the zone. Suggested: Review the vehicle's visits
 > [llm] Blue Ford F150 spotted at garage, 17:40.
 > [llm] Blue Ford F150 spotted at main gate, 18:30.
 > [llm] Person spotted at main gate, 22:45.
@@ -55,7 +55,7 @@
 28c33,34
 < [fallback] Dark van spotted at warehouse back, 02:10.
 ---
-> [llm]   a006 A high‑severity, low‑confidence person detection was reported at the warehouse back while the drone is present. Suggested: Send security personnel to check the warehouse back area immediately.
+> [llm]   a006 A high‑severity, low‑confidence person detection was reported at the warehouse back while the drone is present. Suggested: Verify with a camera recheck or drone hover before dispatching anyone.
 > [llm] Dark van spotted at warehouse back, 02:10.
 30a37,38
 > [llm]   a007 A dark van was detected at the back of the warehouse after hours while the drone is present. Suggested: Alert security personnel to investigate the van on site.

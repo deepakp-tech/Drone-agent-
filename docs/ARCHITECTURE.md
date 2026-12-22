@@ -162,6 +162,7 @@ class Alert(BaseModel):
     unverified: bool = False
     source: Literal["template"] = "template"   # describes message; rules write it, nothing changes it
     enrichment_source: Literal["llm", "fallback"] | None = None   # Triage provenance (None = not triaged)
+    action_guarded: bool = False       # Triage's action replaced by the deterministic guard (triage.guard_action)
     status: Literal["new", "acknowledged", "resolved"] = "new"
 
 class Answer(BaseModel):  text: str; cited_frame_ids: list[str]; source: Literal["llm", "fallback"]
