@@ -166,6 +166,8 @@ Drone state comes from telemetry. The main gate is not observed from 23:20 until
 | 23:52 | docked, battery swap | Telemetry resumes | `telemetry_gap` and `low_battery` `resolved` (link back, drone no longer airborne) |
 | 00:00 | patrolling | Telemetry battery 100% after the swap, drone back on patrol | No safety alerts |
 | 00:01 | patrolling, at main gate | person_1 still at main gate | Same visit, same alert row. Re-notified: `Person loitering at main gate, 00:01.` with dwell shown as a lower bound (at least 76 min) |
+| 00:15 | patrolling, at main gate | "main gate clear, no one present" | Observed absence: person_1's visit closes |
+| 01:30 | patrolling, at warehouse back door | "possibly someone near the warehouse back door, hard to tell" | `after_hours_presence` HIGH, `unverified` (low confidence) |
 | 02:10 | patrolling | Unknown dark van at warehouse back door | `after_hours_presence` HIGH and `unknown_vehicle_restricted` MEDIUM |
 
 ## 11. Acceptance criteria

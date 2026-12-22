@@ -21,3 +21,4 @@ Corrected after review:
 - The draft put the drone at `main_gate` at 00:00, which violates "unobserved 23:20 → 00:01". Changed 00:00 to `garage` and added a `main_gate` reading at 00:01 (same timestamp as the person_1 frame, which also exercises the telemetry-before-frame tie-break).
 
 Still to do by a human: hand-verify every beat against PRD §10. The beat-check output is reproduced in `docs/OVERNIGHT_REPORT.md`.
+- T02c (human): added the 00:15 frame "main gate clear, no one present" (the observed absence that closes person_1's visit); moved the low-confidence frame from 15:30 at the garage to 01:30 at the warehouse back door so it exercises `after_hours_presence` + `unverified`; frame ids renumbered in time order (22 frames, malformed is now f014).

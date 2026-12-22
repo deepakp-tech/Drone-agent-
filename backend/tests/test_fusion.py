@@ -46,4 +46,4 @@ def test_scenario_only_link_loss_frames_stale():
             latest = e
         elif fuse(e, latest, max_age_s=120).telemetry_stale:
             stale.append(e.frame_id)
-    assert stale == ["f017", "f018", "f019"]
+    assert stale == ["f016", "f017", "f018"]

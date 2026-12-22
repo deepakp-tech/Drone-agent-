@@ -28,10 +28,10 @@ def test_malformed_frame_rejected_and_stream_continues():  # T13 at source level
     assert len(rejected) == 1
     assert rejected[0].kind == "frame"
     assert "description" in rejected[0].reason
-    assert '"f015"' in rejected[0].raw
+    assert '"f014"' in rejected[0].raw
     frame_ids = [e.frame_id for e in events if isinstance(e, Frame)]
-    assert "f015" not in frame_ids
-    assert frame_ids[-6:] == ["f016", "f017", "f018", "f019", "f020", "f021"]
+    assert "f014" not in frame_ids
+    assert frame_ids[13:] == [f"f{i:03d}" for i in range(15, 23)]  # every later frame is processed
 
 
 def test_scenario_stream_is_time_ordered():
@@ -106,4 +106,4 @@ def test_scenario_frames_fresh_except_link_loss():
             last_tel = e
         elif (e.ts - last_tel.ts).total_seconds() > 120:  # max_telemetry_age_s
             stale.append(e.frame_id)
-    assert stale == ["f017", "f018", "f019"]
+    assert stale == ["f016", "f017", "f018"]

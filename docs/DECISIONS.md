@@ -25,3 +25,8 @@
 - Zone = last zone name/alias in the text (destination), else the drone zone, applied inside the fallback. The T07 LLM path must apply the same `or drone_zone` step.
 - Confidence = `min(0.95, 0.5 + 0.1·literal + 0.05·inferred)`, halved when hedged ("possibly", "hard to tell", …). Colour vocab includes dark, black, white, silver, grey/gray (normalised to grey).
 
+## T02c — scenario fixes
+- Added f020 (00:15, "main gate clear, no one present") so the visit-closing observed absence is visible in the frame log, not only implied by telemetry. Moved the low-confidence frame to 01:30 at the restricted warehouse back door so it produces an `unverified` HIGH alert instead of nothing.
+- Frame ids are now assigned in time order (generator sorts before numbering). Rejected: keeping old ids and inserting out of order — ids that don't follow time would confuse citations and the frame explorer.
+- `f150` → subtype truck was already in `MODELS`; added a test that all seven F150/truck/pickup frames parse as vehicle+truck rather than changing code.
+

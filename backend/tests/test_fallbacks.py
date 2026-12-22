@@ -31,14 +31,16 @@ EXPECTED = {
     "f002": [("vehicle", "truck", "blue", "ford", "f150", "unknown", "garage", None)],
     "f003": [("vehicle", "truck", "blue", None, None, "unknown", "garage", None)],     # partial
     "f004": [("vehicle", "truck", None, "ford", "f150", "exit", "main_gate", None)],   # zone from drone
-    "f005": [("person", None, None, None, None, "unknown", "garage", None)],           # low confidence
-    "f007": [("vehicle", "truck", "blue", None, None, "park", "garage", None)],        # pickup -> truck
-    "f008": [("vehicle", "truck", None, "ford", "f150", "exit", "main_gate", None)],   # F-150 -> f150
-    "f009": [("person", None, None, None, None, "stand", "main_gate", "person_1")],
-    "f012": [("person", None, None, None, None, "stand", "main_gate", "person_1")],    # waiting -> stand
-    "f016": [],                                                                         # injection: no object
-    "f018": [],
-    "f021": [("vehicle", "van", "dark", None, None, "park", "warehouse_back", None)],
+    "f005": [("vehicle", "truck", "blue", "ford", "f150", "enter", "main_gate", None)],
+    "f006": [("vehicle", "truck", "blue", None, None, "park", "garage", None)],        # pickup -> truck
+    "f007": [("vehicle", "truck", None, "ford", "f150", "exit", "main_gate", None)],   # F-150 -> f150
+    "f008": [("person", None, None, None, None, "stand", "main_gate", "person_1")],
+    "f011": [("person", None, None, None, None, "stand", "main_gate", "person_1")],    # waiting -> stand
+    "f015": [],                                                                         # injection: no object
+    "f017": [],
+    "f020": [],                                                                         # gate clear: no one
+    "f021": [("person", None, None, None, None, "unknown", "warehouse_back", None)],   # low confidence
+    "f022": [("vehicle", "van", "dark", None, None, "park", "warehouse_back", None)],
 }
 
 
@@ -55,13 +57,20 @@ def test_scenario_lines(frame_id):
 
 
 def test_confidence_is_evidence_based():
-    low = perceive_fallback(FUSED["f005"], CFG.zones)[0].confidence
+    low = perceive_fallback(FUSED["f021"], CFG.zones)[0].confidence
     assert low < CFG.perception.unverified_below
-    for fid in ["f001", "f002", "f003", "f004", "f007", "f008", "f009", "f021"]:
+    for fid in ["f001", "f002", "f003", "f004", "f005", "f006", "f007", "f008", "f022"]:
         assert perceive_fallback(FUSED[fid], CFG.zones)[0].confidence >= CFG.perception.unverified_below
     full = perceive_fallback(FUSED["f002"], CFG.zones)[0].confidence       # colour, make, model literal
     partial = perceive_fallback(FUSED["f004"], CFG.zones)[0].confidence    # make and subtype inferred
     assert full > partial
+
+
+def test_every_f150_truck_pickup_frame_is_a_truck():
+    # f001-f007: "Blue Ford F150 ...", "blue truck", "F150 exits", "blue pickup", "F-150 leaves"
+    for fid in [f"f{i:03d}" for i in range(1, 8)]:
+        [d] = perceive_fallback(FUSED[fid], CFG.zones)
+        assert (d.type.value, d.subtype.value) == ("vehicle", "truck"), fid
 
 
 @pytest.mark.parametrize("text", ["F-150", "F150", "f 150", "f150"])
