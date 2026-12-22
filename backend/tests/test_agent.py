@@ -83,7 +83,11 @@ def llm(*models: Script) -> LLM:
                now=lambda: datetime(2026, 12, 22, tzinfo=UTC))
 
 
-TRUCKS = {"tool": "get_events", "subtype": "truck"}
+def call(tool: str, **args: str) -> dict:
+    return {"tool": tool, "args": [{"name": k, "value": v} for k, v in args.items()]}
+
+
+TRUCKS = call("get_events", subtype="truck")
 TRUCK_IDS = ["f001", "f002", "f003", "f004", "f005", "f006", "f007"]
 
 
@@ -108,12 +112,16 @@ def test_t19_unknown_citation_or_invented_number_falls_back():
 
 
 def test_helicopter_cant_answer():
-    m = Script({"tool": "get_events", "text": "helicopter"}, {"tool": "answer", "answer": CANT})
+    m = Script(call("get_events", text="helicopter"), {"tool": "answer", "answer": CANT})
     a = answer(CONN, "Did a helicopter land?", TZ, llm(m))
     assert (a.text, a.cited_frame_ids, a.source) == (CANT, [], "llm")
     hallucinated = Script({"tool": "answer", "answer": "Yes, a helicopter landed on the garage."})  # no tool call
     assert answer(CONN, "Did a helicopter land?", TZ, llm(hallucinated)).text == CANT
     assert answer(CONN, "Did a helicopter land?", TZ, llm(hallucinated)).source == "fallback"
+    denied = Script(call("get_events", text="helicopter"), {"tool": "answer", "answer": "No, a helicopter did not land."})
+    assert answer(CONN, "Did a helicopter land?", TZ, llm(denied)) == answer_fallback(CONN, "Did a helicopter land?", TZ)
+    stats = Script(call("summary_stats"), {"tool": "answer", "answer": "22 frames and 8 alerts."})  # nothing to cite
+    assert answer(CONN, "Summarise the day", TZ, llm(stats)).source == "llm"
 
 
 def test_429_moves_to_next_model():
@@ -137,11 +145,11 @@ def test_max_three_steps_then_fallback_and_cache():
 
 def test_visits_and_alert_tools_and_no_raw_text_in_prompts():
     def visits(data):  # take the entity id from the first tool result, as the model would
-        return {"tool": "count_visits", "entity_id": data["steps"][0]["result"]["rows"][0]["entity_id"]}
+        return call("count_visits", entity_id=data["steps"][0]["result"]["rows"][0]["entity_id"])
     m = Script(TRUCKS, visits, {"tool": "answer", "answer": "The blue Ford F150 came in 2 times: 11:55 and 17:30.",
                                 "cited_frame_ids": ["f001", "f005"]})
     assert answer(CONN, "How many times did the truck come in?", TZ, llm(m)).source == "llm"
-    m2 = Script({"tool": "get_alerts", "severity": "high"},
+    m2 = Script(call("get_alerts", severity="high"),
                 {"tool": "answer", "answer": "5 HIGH alerts, starting with loitering at main gate at 22:55.",
                  "cited_frame_ids": ["f010"]})
     assert answer(CONN, "Show HIGH alerts", TZ, llm(m2)).source == "llm"

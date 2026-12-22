@@ -1,0 +1,227 @@
+{
+ "frames": 42,
+ "labelled_detections": 43,
+ "perception": {
+  "fields": [
+   "type",
+   "subtype",
+   "color",
+   "make",
+   "action",
+   "zone",
+   "count"
+  ],
+  "llm": {
+   "type": 0.977,
+   "subtype": 0.837,
+   "color": 0.837,
+   "make": 0.884,
+   "action": 0.674,
+   "zone": 0.953,
+   "count": 0.976
+  },
+  "fallback": {
+   "type": 0.767,
+   "subtype": 0.767,
+   "color": 0.721,
+   "make": 0.651,
+   "action": 0.512,
+   "zone": 0.744,
+   "count": 0.786
+  }
+ },
+ "alerts": {
+  "expected": 10,
+  "llm": {
+   "precision": 0.571,
+   "recall": 0.8,
+   "tp": 8,
+   "fp": 6,
+   "fn": 2
+  },
+  "fallback": {
+   "precision": 0.615,
+   "recall": 0.8,
+   "tp": 8,
+   "fp": 5,
+   "fn": 2
+  },
+  "oracle": {
+   "precision": 0.588,
+   "recall": 1.0,
+   "tp": 10,
+   "fp": 7,
+   "fn": 0
+  }
+ },
+ "qa": {
+  "questions": 12,
+  "llm": 0.667,
+  "fallback": 0.75,
+  "items": [
+   {
+    "question": "What objects were in the video?",
+    "suggested": true,
+    "llm_ok": true,
+    "llm_source": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "fallback_ok": true,
+    "llm_answer": "The video shows a blue Ford F150 truck, a person, and a dark\u2011colored van.",
+    "fallback_answer": "Objects seen: person x2, vehicle x2 (truck, van).",
+    "llm_ms": 1.1500830296427011,
+    "fallback_ms": 0.15649996930733323
+   },
+   {
+    "question": "How many times did the truck come in?",
+    "suggested": true,
+    "llm_ok": true,
+    "llm_source": "fallback",
+    "llm_model": null,
+    "fallback_ok": true,
+    "llm_answer": "Blue Ford F150 came in 2 times: 11:55, 17:30.",
+    "fallback_answer": "Blue Ford F150 came in 2 times: 11:55, 17:30.",
+    "llm_ms": 0.24804199347272515,
+    "fallback_ms": 0.14825002290308475
+   },
+   {
+    "question": "Show all truck events",
+    "suggested": true,
+    "llm_ok": true,
+    "llm_source": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "fallback_ok": true,
+    "llm_answer": "Truck events: 11:55 park in garage (blue Ford F150, f001); 12:00 unknown in garage (blue Ford F150, f002); 12:10 unknown in garage (blue truck, f003); 12:20 exit at main_gate (Ford F150, f004); 17:30 enter at main_gate (blue Ford F150, f005); 17:40 park in garage (blue truck, f006); 18:30 exit at main_gate (Ford F150, f007).",
+    "fallback_answer": "7 truck events: 11:55 garage, 12:00 garage, 12:10 garage, 12:20 main gate, 17:30 main gate, 17:40 garage, 18:30 main gate.",
+    "llm_ms": 0.2952920040115714,
+    "fallback_ms": 0.08458300726488233
+   },
+   {
+    "question": "Show HIGH alerts",
+    "suggested": true,
+    "llm_ok": true,
+    "llm_source": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "fallback_ok": true,
+    "llm_answer": "HIGH alerts:\n- Person loitering at main gate (entity person_1) at 22:55, zone main_gate, frames f010\u2011f013, f019.\n- Person at warehouse back after hours (entity auto_person_1) at 01:30, zone warehouse_back, frame f021.\n- Dark van at warehouse back after hours (entity auto_vehicle_2) at 02:10, zone warehouse_back, frame f022.\n- Drone battery low at 23:30 (no frame).\n- Drone telemetry lost at 23:41 (no frame).",
+    "fallback_answer": "5 HIGH alerts: Person loitering at main gate (22:55); Drone battery low (23:30); Drone telemetry lost (23:41); Person at warehouse back after hours (01:30); Dark van at warehouse back after hours (02:10).",
+    "llm_ms": 0.39000000106170774,
+    "fallback_ms": 0.12966699432581663
+   },
+   {
+    "question": "Summarise the day",
+    "suggested": true,
+    "llm_ok": true,
+    "llm_source": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "fallback_ok": true,
+    "llm_answer": "The day had 2 people and 2 vehicles detected across 22 frames, with 8 alerts triggered; the busiest area was the main_gate.",
+    "fallback_answer": "22 frames, 2 people, 2 vehicles, 8 alerts, busiest zone main gate.",
+    "llm_ms": 0.39912498323246837,
+    "fallback_ms": 0.17329200636595488
+   },
+   {
+    "question": "Did a helicopter land?",
+    "suggested": true,
+    "llm_ok": true,
+    "llm_source": "fallback",
+    "llm_model": null,
+    "fallback_ok": true,
+    "llm_answer": "I can't answer that from the data.",
+    "fallback_answer": "I can't answer that from the data.",
+    "llm_ms": 0.237459025811404,
+    "fallback_ms": 0.028999987989664078
+   },
+   {
+    "question": "What color was the truck?",
+    "suggested": false,
+    "llm_ok": false,
+    "llm_source": "fallback",
+    "llm_model": null,
+    "fallback_ok": false,
+    "llm_answer": "I can't answer that from the data.",
+    "fallback_answer": "I can't answer that from the data.",
+    "llm_ms": 13406.205792038236,
+    "fallback_ms": 0.2524169976823032
+   },
+   {
+    "question": "When did the van arrive?",
+    "suggested": false,
+    "llm_ok": true,
+    "llm_source": "fallback",
+    "llm_model": null,
+    "fallback_ok": true,
+    "llm_answer": "1 van events: 02:10 warehouse back.",
+    "fallback_answer": "1 van events: 02:10 warehouse back.",
+    "llm_ms": 13153.956041962374,
+    "fallback_ms": 0.29620801797136664
+   },
+   {
+    "question": "Were there any alerts at the warehouse back door?",
+    "suggested": false,
+    "llm_ok": false,
+    "llm_source": "llm",
+    "llm_model": "openai/gpt-oss-20b",
+    "fallback_ok": true,
+    "llm_answer": "I can't answer that from the data.",
+    "fallback_answer": "8 alerts: Drone altitude out of band (14:00); Blue Ford F150 entered 2 times today (17:30); Person loitering at main gate (22:55); Drone battery low (23:30); Drone telemetry lost (23:41); Person at warehouse back after hours (01:30); Dark van at warehouse back after hours (02:10); Unknown dark van at warehouse back (02:10).",
+    "llm_ms": 7197.307499998715,
+    "fallback_ms": 1.0201669647358358
+   },
+   {
+    "question": "How many people were seen?",
+    "suggested": false,
+    "llm_ok": false,
+    "llm_source": "llm",
+    "llm_model": "openai/gpt-oss-20b",
+    "fallback_ok": false,
+    "llm_answer": "8 people were seen.",
+    "fallback_answer": "Person came in 1 times: 22:45. Person came in 1 times: 01:30.",
+    "llm_ms": 13283.063084003516,
+    "fallback_ms": 1.269790984224528
+   },
+   {
+    "question": "Was the drone's battery low?",
+    "suggested": false,
+    "llm_ok": false,
+    "llm_source": "fallback",
+    "llm_model": null,
+    "fallback_ok": false,
+    "llm_answer": "I can't answer that from the data.",
+    "fallback_answer": "I can't answer that from the data.",
+    "llm_ms": 13749.022624979261,
+    "fallback_ms": 0.207458040677011
+   },
+   {
+    "question": "What is the weather like?",
+    "suggested": false,
+    "llm_ok": true,
+    "llm_source": "llm",
+    "llm_model": "openai/gpt-oss-20b",
+    "fallback_ok": true,
+    "llm_answer": "I can't answer that from the data.",
+    "fallback_answer": "I can't answer that from the data.",
+    "llm_ms": 6404.0901670232415,
+    "fallback_ms": 0.334082986228168
+   }
+  ]
+ },
+ "latency_ms": {
+  "perception_llm_p50": 421.7,
+  "perception_fallback_p50": 0.6,
+  "qa_llm_p50": 3202.6,
+  "qa_fallback_p50": 0.2
+ },
+ "llm": {
+  "budget": 34,
+  "live_calls": 33,
+  "perception_calls": 23,
+  "qa_calls": 10,
+  "calls_per_frame": 0.55,
+  "llm_detection_share": 1.0,
+  "models": {
+   "openai/gpt-oss-120b": 6,
+   "openai/gpt-oss-20b": 36,
+   "qwen/qwen3.8-27b": 7
+  }
+ }
+}

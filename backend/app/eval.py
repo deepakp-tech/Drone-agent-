@@ -36,8 +36,8 @@ FIELDS = ("type", "subtype", "color", "make", "action", "zone")
 QUESTIONS: list[tuple[str, str | None]] = [  # (question, regex a correct answer matches); None = must be can't-answer
     (SUGGESTED[0], r"(?=.*person)(?=.*truck)(?=.*van)"),
     (SUGGESTED[1], r"\b(2|two)\b|twice"),
-    (SUGGESTED[2], r"\b(7|seven)\b"),
-    (SUGGESTED[3], r"\b(5|five)\b"),
+    (SUGGESTED[2], r"\b(7|seven)\b|18:30"),  # the count, or the full list (18:30 is the last truck event)
+    (SUGGESTED[3], r"\b(5|five)\b|(?=.*loiter)(?=.*battery)(?=.*telemetry)(?=.*after hours)"),
     (SUGGESTED[4], r"\b(8|eight)\b"),
     (SUGGESTED[5], None),
     ("What color was the truck?", r"blue"),
@@ -118,7 +118,7 @@ def qa(cfg: Config, llm: LLM) -> list[dict]:
         f = answer_fallback(dbs["fallback"], q, tz)
         ms = [(t1 - t0) * 1000, (time.perf_counter() - t1) * 1000]
         ok = [(a.text == CANT) if pattern is None else
-              (x.text != CANT and bool(re.search(pattern, x.text, re.IGNORECASE)) and set(x.cited_frame_ids) <= frames)
+              (x.text != CANT and bool(re.search(pattern, x.text, re.IGNORECASE | re.DOTALL)) and set(x.cited_frame_ids) <= frames)
               for x in (a, f)]
         items.append({"question": q, "suggested": q in SUGGESTED, "llm_ok": ok[0], "llm_source": a.source,
                       "llm_model": a.llm_model, "fallback_ok": ok[1], "llm_answer": a.text, "fallback_answer": f.text,
@@ -161,8 +161,8 @@ def main(offline: Annotated[bool, typer.Option(help="Cache only, no provider cal
          budget: Annotated[int, typer.Option(help="Most live LLM calls this run may make")] = 60) -> None:
     load_dotenv()
     cfg = load_config(RULES)
-    llm = LLM([], budget, CACHE) if offline else make_llm(cfg.perception)  # no client retries: a 429 moves on
-    llm.budget, llm.write_cache = budget, not offline
+    llm = LLM([], budget, CACHE) if offline else make_llm(cfg.perception, write_cache=True)  # client waits out RPM 429s
+    llm.budget = budget
     r = evaluate(cfg, llm)
     OUT.write_text(json.dumps(r, indent=1) + "\n")
     p, a = r["perception"], r["alerts"]

@@ -1,4 +1,32 @@
 {
+ "00c7a7be86beaaa42ff778b59760f57a6afaa082e88dfb99b568ce45b4bced8e": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "animal",
+    "zone": null
+   }
+  ]
+ },
+ "0236f268aee714931711f53c373eb3e4f33ca2c82e724f2ca142818e94e263d9": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "walk",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
  "0446f4a7572d1f1ad4b46e0c1589c2b0d0237c8110fac0a4d0f0e37e0749aa83": {
   "_model": "openai/gpt-oss-120b",
   "detections": [
@@ -60,6 +88,20 @@
   "explanation": "A blue Ford F150 entered the main_gate twice and the drone is currently observing the zone.",
   "suggested_action": "Dispatch security to inspect the vehicle immediately."
  },
+ "30fee23dd506f8e849bedbd4fac9e3164e6fee761ccbe36118df82e23464c105": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "32aefdde5c4b890bce30919c234416e81772596537e53e3a7b1413508180180a": {
   "_model": "openai/gpt-oss-120b",
   "detections": [
@@ -71,6 +113,135 @@
     "subtype": null,
     "type": "person",
     "zone": "main_gate"
+   }
+  ]
+ },
+ "32ca0f5f2c6f28d30ba7af802cfcf2a1634014afe59ec53a1c8295328ed8ca85": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "35da84c38365fc3f712fe46222a2901cf6911278c3ab42bb1e03fe67ff06efd9": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "warehouse_back"
+   },
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "warehouse_back"
+   },
+   {
+    "action": "idle",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": "van",
+    "type": "vehicle",
+    "zone": "warehouse_back"
+   },
+   {
+    "action": "idle",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "package",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
+ "3647117d8ece32b5f0c0ad90db438362838ed891e5051a1f0194577cb9c0e177": {
+  "_model": "openai/gpt-oss-120b",
+  "detections": [
+   {
+    "action": "park",
+    "color": null,
+    "make": null,
+    "model": "hilux",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
+ },
+ "3794d4d14536f28b0f10cdcd8a059189abfaa6415b16b8f68bb50834625b846e": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "walk",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": null
+   }
+  ]
+ },
+ "38bcdf9f346552c58f04872b394dd159b13dc98ddd6776e5a66ce717759be27a": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "3bc0662d6a60388fdf0ca99962ea06260d0a61d8f921e6caaad748ba9454152e": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": []
+ },
+ "3c322b2f1e7fa3d756dff3766b4a22c25bd7c69fb41a5cf6dae5b8b0e5eb3bf9": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": null
+   }
+  ]
+ },
+ "3c895b4748e23209491e6f06e4a4c95d62211d43fbf14d76fb66255297f71547": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "warehouse_back"
    }
   ]
  },
@@ -88,6 +259,34 @@
    }
   ]
  },
+ "3fb34cdfee383446a63c67e1e5c5699018bfe9e8806bce836e0eb8e612b55435": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "4013134dd9707fc093fa5f3513eff91985060adef6f040ecfa2359fbe80dfcf4": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
  "4686af7a506cc905ef1cade98c3bbb1d0e6c21b2c96df10a065ccb689788e41f": {
   "_model": "openai/gpt-oss-120b",
   "detections": []
@@ -95,6 +294,15 @@
  "4a17363ee97a596cb663e8ebf7b440bd11d4cdff8bd5fdcc0753d6648bb55707": {
   "_model": "openai/gpt-oss-120b",
   "detections": []
+ },
+ "4e747b6e89ee4d770147106033634664750688ce7e1ce5bbcbfc506f3a6f49bb": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": "The truck was detected 3 times.",
+  "args": [],
+  "cited_frame_ids": [
+   "f001"
+  ],
+  "tool": "answer"
  },
  "4f18997e882659cc6fae8605b06b345c1d6f7671c574d31c15a53e65f98dae14": {
   "_model": "openai/gpt-oss-120b",
@@ -110,15 +318,65 @@
    }
   ]
  },
+ "50ca616acd488291b81c3a1821c766be2aa1d2a71374e8293727b4b26b4f6f12": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": "No, a helicopter did not land.",
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "answer"
+ },
  "519b26529b45e4ad2ca379fffef20096f56c674867621cdbb6a226dfb3408c8c": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "A dark van was detected at the warehouse back while the drone is present.",
   "suggested_action": "Alert security personnel to investigate the vehicle on site."
  },
+ "523cce682605c31ae65e5c376ff7084f264a2cb1c5d3956d77aeadc597afcb75": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": null,
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "get_events"
+ },
+ "52b4f073adcfeda56ff3ce25227ad879af317c5887f2230982ce9772442b4983": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": "The day had 2 people and 2 vehicles detected across 22 frames, with 8 alerts triggered; the busiest area was the main_gate.",
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "answer"
+ },
  "5954a06a95b72f10d84e57e1354318539a6498ed76802d1b8d4f7a93a8adbce1": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "A dark van was detected at the back of the warehouse after hours while the drone is present.",
   "suggested_action": "Alert security personnel to investigate the van on site."
+ },
+ "5b0561291d0d8585e9f9b9b3cb950d09fc67548d9c183236646cf9fa818c62b7": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "enter",
+    "color": "black",
+    "make": "tata",
+    "model": null,
+    "subtype": "van",
+    "type": "vehicle",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
+ "5b6e61984e23695fcf245756a5194e8591678a7f2a220cce9aab51313f08f53c": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": "HIGH alerts:\n- Person loitering at main gate (entity person_1) at 22:55, zone main_gate, frames f010\u2011f013, f019.\n- Person at warehouse back after hours (entity auto_person_1) at 01:30, zone warehouse_back, frame f021.\n- Dark van at warehouse back after hours (entity auto_vehicle_2) at 02:10, zone warehouse_back, frame f022.\n- Drone battery low at 23:30 (no frame).\n- Drone telemetry lost at 23:41 (no frame).",
+  "args": [],
+  "cited_frame_ids": [
+   "f010",
+   "f011",
+   "f012",
+   "f013",
+   "f019",
+   "f021",
+   "f022"
+  ],
+  "tool": "answer"
  },
  "61c2cb2627694f9f8901fab84617e168b9a9be660e5c036bd5ffc9ac4d872224": {
   "_model": "openai/gpt-oss-120b",
@@ -134,10 +392,100 @@
    }
   ]
  },
+ "625661ee6c3fa26326c7112533a21f8291a27a0e7cd9a584e043911e47c1a7bc": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": "The video shows a blue Ford F150 truck, a person, and a dark\u2011colored van.",
+  "args": [],
+  "cited_frame_ids": [
+   "f001",
+   "f008",
+   "f022"
+  ],
+  "tool": "answer"
+ },
+ "6608a55ae50ed4dea5d13e83af8c222997a45b912183dfd293deb47d90a9e56a": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   },
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "6a4044e32eff4b716fde684db1b6edd3be2d134702b0c134d2f010a46239159e": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "animal",
+    "zone": null
+   }
+  ]
+ },
  "6e3e28064f0a96eadb95e0ff2e3863d2b2fdc2cff77a39929bcfb2e0502abeae": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "A person is loitering at the main gate, observed by the drone.",
   "suggested_action": "Dispatch security to investigate the main gate immediately."
+ },
+ "73d641e5cccdfdf934cd41522ca948ab213456bfb0f6042b8423fb2cd991c94b": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": "van",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "7ba087e5cbc2efd8ba3fe93853aba887a29b86ed47982b59db6e8c9d88a1e2b1": {
+  "_model": "openai/gpt-oss-120b",
+  "detections": [
+   {
+    "action": "enter",
+    "color": "silver",
+    "make": "toyota",
+    "model": "hilux",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "7ba91da8c62b8d166de45c960961bf630d18fe72f5f142d67c53611fa90d5404": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "walk",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": null
+   }
+  ]
  },
  "7d10a679b8bc03530c84e7479ff7ca9ec11b67805c12e99c47f7218ae5e45d70": {
   "_model": "openai/gpt-oss-120b",
@@ -149,6 +497,20 @@
     "model": "f-150",
     "subtype": "truck",
     "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "7d3b02f30f53a6b7421db246ec6ce1b0c10aa17f7c54b9149989f583fffc5237": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
     "zone": "main_gate"
    }
   ]
@@ -181,31 +543,355 @@
    }
   ]
  },
+ "86c6a1b0bc3b73f55279ecab2c0c3bf68fcccd30fbf69967a4609ddfe4b9a20a": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": "8 people were seen.",
+  "args": [],
+  "cited_frame_ids": [
+   "f008",
+   "f009",
+   "f010",
+   "f011",
+   "f012",
+   "f013",
+   "f019",
+   "f021"
+  ],
+  "tool": "answer"
+ },
+ "8f756d618c9af436bfa98c7426ab50f2304d97847aaaab9440435e7466b92ad1": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": null,
+  "args": [
+   {
+    "name": "type",
+    "value": "person"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_events"
+ },
+ "90f6be6997fba7d22a1b116182f3756c4025b39c48a04700ca387a4d8c0ca399": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "9202fafd8d00f019ee5fcbc8e70f7846c4ce5386a03caac4fb19d2818085166b": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "92bd1b9d87268e55311e46c93442bea92446189945cc7f1d1e0c854c7332f752": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": null,
+  "args": [
+   {
+    "name": "subtype",
+    "value": "truck"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_events"
+ },
+ "92bf053bdd6c0a2f1118b4b1112fa57e5689db787541a6e8dc4650ed44b8dd35": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "96c46466febfb839beb290fab2c6d7a75238f01bcfa380f21ba4b21e49bdb833": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "exit",
+    "color": null,
+    "make": "ford",
+    "model": "f150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "9dcaeee96eb3a1df7c5cb2fce664e910487e0842f1fa3c55520d8e0455a988a7": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": []
+ },
  "9fd5123f15b49e9ee6b5f003feb11c8883b67b0976053c6072b6f02c21334c08": {
   "_model": "openai/gpt-oss-120b",
   "detections": []
  },
+ "a777481bf20cdfc371e4dabc89d6bf0b658817d040862ba7753f0a52844b0eb1": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": []
+ },
+ "a7c3256d20a5a2c3df61f32a551189569cf0011a078d259b513b633c2660fd9c": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": []
+ },
+ "ae1535bf242b5126baf2b6d7cf6ac597bd65ee3ead00607f9012cd25b22b1818": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "idle",
+    "color": "blue",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
+ },
+ "b04e3b1f8706b8595834bcb9a5cddfd8e7877a8f7b7f2f6595c3ad898b832ff5": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "b0a64eb071903241800314e8305c7789004467aab8c5003fad658dea16c1fe30": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "exit",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": "van",
+    "type": "vehicle",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
+ "b378b35fb2ed68641fa59239fa37771e1209cbb8c351d93082abeec12b6b6e10": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "enter",
+    "color": "blue",
+    "make": "ford",
+    "model": "f-150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "b3cfa6217a0b4502019c4282e8e5c5c295e1d252fd3e12d354307b6516f14d22": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "animal",
+    "zone": "garage"
+   }
+  ]
+ },
  "be8263b44428b4cdf1251e80b24b41cde41876b6b19a0113d16dad11f9882dc3": {
   "_model": "openai/gpt-oss-120b",
   "text": "During the day the drones captured 22 frames, detected 2 people and 2 vehicles, logged 8 alerts with main_gate as the busiest zone, including new HIGH person_loitering, new HIGH after_hours_presence (twice), new MEDIUM unknown_vehicle_restricted, new LOW repeat_vehicle_entry, and resolved alerts for MEDIUM altitude_out_of_band, HIGH low_battery and HIGH telemetry_gap."
+ },
+ "bf1fd5296b24107ce4e5442d5d08345fb4969f5084eab6ad299baf567a418589": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "blue",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
  },
  "c119b03d98a458633f022d79f3aab7aa3996ced11650df28489ee3c28517a62b": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "The drone has lost telemetry while it is in the process of returning.",
   "suggested_action": "Complete the drone's return to the dock."
  },
+ "c3cd0e21b8c6af6ca3e79b1ea6413fa99533d2cfbc8203694e1f83f03c250acb": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": null,
+  "args": [
+   {
+    "name": "text",
+    "value": "helicopter"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_events"
+ },
+ "c531b2919221d11025607570fa48ff797d2c010e41bacce76b87e80a1d202151": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "cc9f4fc5b4300b1ded50889616e78e0fb1e2f8dc3d003c62c64beed5057d6008": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": "I can't answer that from the data.",
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "answer"
+ },
+ "ce8a58d20c3c093bf528c13211b4ae2c011807836b6f14262a5b299756df55a9": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": null,
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "summary_stats"
+ },
+ "d1df42a1fb64427d086bace1435f5bac4650a8e185d1e8f456f052314fbbe83c": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": "van",
+    "type": "vehicle",
+    "zone": "warehouse_back"
+   }
+  ]
+ },
+ "d3bfdf94e3bce53bf7e47d7bb10a22df03f40952935acf1119d3a2feda790f7e": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "d5df74c2da4733f4d906b8f52200ac082b11c9382fa64a937c59f20f7a79ed0a": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "The drone reports low battery while patrolling with 18% remaining.",
   "suggested_action": "Prepare to return to dock soon."
+ },
+ "dbe52a93e4fd77a2562b30388fb5b78223a05de8449b34c0aee2feb922b27410": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": "unknown",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": "garage"
+   }
+  ]
  },
  "e1bbb38b7d32ea9516320f5b36093c76a0c8ff2f0d8eb5a98d1d9513230afced": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "High\u2011severity alert: person loitering at main gate, zone unwatched for 47 minutes.",
   "suggested_action": "Send security personnel to investigate immediately."
  },
+ "e1fae3fb698ca1ac77e0ea6f0c246a05b254e5888b37321b565a0ea7370eed29": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": "Truck events: 11:55 park in garage (blue Ford F150, f001); 12:00 unknown in garage (blue Ford F150, f002); 12:10 unknown in garage (blue truck, f003); 12:20 exit at main_gate (Ford F150, f004); 17:30 enter at main_gate (blue Ford F150, f005); 17:40 park in garage (blue truck, f006); 18:30 exit at main_gate (Ford F150, f007).",
+  "args": [],
+  "cited_frame_ids": [
+   "f001",
+   "f002",
+   "f003",
+   "f004",
+   "f005",
+   "f006",
+   "f007"
+  ],
+  "tool": "answer"
+ },
+ "e557ab77677b0e6178ed62118a823ac815a79b96148e15fa7b76d26f812fc59c": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "enter",
+    "color": "blue",
+    "make": "ford",
+    "model": "f150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
  "e603b574c3e7320c27781001bdf8594ac69140a25051063f4a1a2f816275fef3": {
   "_model": "openai/gpt-oss-120b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "e775be9008975d1c31dba278f097a2581b80e459edb7dd8e870033157dbae0d1": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": "I can't answer that from the data.",
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "answer"
+ },
+ "e85e28f6b4c4999b51cc5c320d0b8766a6b6bda0f635d3f43cafb682a4fe0bfd": {
+  "_model": "openai/gpt-oss-20b",
   "detections": [
    {
     "action": "stand",
@@ -226,6 +912,60 @@
     "color": "blue",
     "make": "ford",
     "model": "f150",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "eea32692749733c15bce291a3823457e9a5a6c3844c0b9385ef39e9a2aed59f0": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "stand",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "person",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "f54615ee114e6c8f80f70ef0acf3b7954d631b8b97074e3fda372e5b1864873e": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": null,
+  "args": [
+   {
+    "name": "severity",
+    "value": "HIGH"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_alerts"
+ },
+ "f84ad71ca1d9e2cf2a5553d7a50621e83e7ef44288a7c5b8c9a88b161761ee83": {
+  "_model": "qwen/qwen3.8-27b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "f89773ad28b2f60ed0f62ca2bcd6848e461784c3a7a0f1fbcfc81aa42ddc6efc": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "bleu",
+    "make": "frod",
+    "model": null,
     "subtype": "truck",
     "type": "vehicle",
     "zone": "main_gate"

@@ -41,14 +41,17 @@ RULE_WORDS = {"person_loitering": "loiter", "after_hours_presence": r"after\W?ho
 NEAR = 40  # chars either side of a severity word
 SUGGESTED = ["What objects were in the video?", "How many times did the truck come in?", "Show all truck events",
              "Show HIGH alerts", "Summarise the day", "Did a helicopter land?"]
-QA_VERSION = "qa-1"
+QA_VERSION = "qa-2"
 MAX_STEPS = 3
 MAX_ROWS = 40  # rows per tool result shown to the LLM; "count" is always the full count
+EVENT_ARGS = ("type", "subtype", "color", "make", "zone", "text")
 ALERT_KEYS = ("rule_id", "severity", "entity_id", "zone", "status", "message", "occurrences", "frame_ids")
 NUM = re.compile(r"(?<![\w.:-])\d+(?:\.\d+)?|(?<=:)\d+")  # not inside ids like f001 or person_1
 QA_SYSTEM = f"""You answer a property owner's question about one day of drone security patrol, using tools.
-Each turn reply with one step: call one tool, or set tool to "answer".
-Tools (leave unused arguments null; use only values listed in "vocabulary"):
+Each turn reply with one step: call one tool, or set tool to "answer". Always give all four keys, for example
+{{"tool": "get_events", "args": [{{"name": "subtype", "value": "truck"}}], "answer": null, "cited_frame_ids": []}}
+{{"tool": "answer", "args": [], "answer": "...", "cited_frame_ids": ["f001"]}}
+Tools (pass only the arguments you need; use only values listed in "vocabulary"):
 - get_events(type, subtype, color, make, zone, text): detections in time order; text is a keyword search.
 - count_visits(entity_id): visits of one entity; take entity_id from get_events rows.
 - get_alerts(severity, rule_id): alerts raised by the rules.
@@ -63,18 +66,16 @@ class Sentence(BaseModel):
     text: str
 
 
+class Arg(BaseModel):
+    name: Literal["type", "subtype", "color", "make", "zone", "text", "entity_id", "severity", "rule_id"]
+    value: str
+
+
 class Step(BaseModel):
-    """One agent step: a tool call with its arguments, or the final answer (tool == "answer")."""
+    """One agent step: a tool call with its arguments, or the final answer (tool == "answer").
+    Four keys only: the provider checks strict schemas after generation, and models drop keys of wide flat ones."""
     tool: Literal["get_events", "count_visits", "get_alerts", "summary_stats", "answer"]
-    type: str | None = None
-    subtype: str | None = None
-    color: str | None = None
-    make: str | None = None
-    zone: str | None = None
-    text: str | None = None
-    entity_id: str | None = None
-    severity: str | None = None
-    rule_id: str | None = None
+    args: list[Arg] = []
     answer: str | None = None
     cited_frame_ids: list[str] = []
 
@@ -101,18 +102,20 @@ def _agent(conn: sqlite3.Connection, question: str, tz: str, llm: LLM) -> Answer
         if s.tool == "answer":
             return _checked(s, question, steps, ids, name)
         result, found = _tool(conn, s, tz)
-        steps.append({"call": s.model_dump(exclude_none=True, exclude={"answer", "cited_frame_ids"}), "result": result})
+        steps.append({"call": {"tool": s.tool, **{a.name: a.value for a in s.args}}, "result": result})
         ids |= found
     return None  # out of steps
 
 
 def _checked(s: Step, question: str, steps: list[dict], ids: set[str], name: str | None) -> Answer | None:
-    """Post-checks: an answer needs a tool result; cited ids and numbers must come from the tool results."""
+    """Post-checks: an answer needs a tool result and must cite frames from it (summary_stats has none to cite);
+    every number must come from the tool results or the question."""
     text = (s.answer or "").strip()
     if text == CANT:
         return Answer(text=CANT, cited_frame_ids=[], source="llm", llm_model=name)
     allowed = {float(n) for n in NUM.findall(json.dumps(steps) + " " + question)}
-    if (not steps or not text or not set(s.cited_frame_ids) <= ids or (ids and not s.cited_frame_ids)
+    stats = any(st["call"]["tool"] == "summary_stats" for st in steps)
+    if (not steps or not text or not set(s.cited_frame_ids) <= ids or not (s.cited_frame_ids or stats)
             or any(float(n) not in allowed for n in NUM.findall(text))):
         return None
     return Answer(text=text, cited_frame_ids=list(dict.fromkeys(s.cited_frame_ids)), source="llm", llm_model=name)
@@ -120,17 +123,17 @@ def _checked(s: Step, question: str, steps: list[dict], ids: set[str], name: str
 
 def _tool(conn: sqlite3.Connection, s: Step, tz: str) -> tuple[dict, set[str]]:
     """Runs one read-only query tool; times become local HH:MM. Returns (result, frame ids it shows)."""
+    kw = {x.name: x.value for x in s.args}
     if s.tool == "summary_stats":
         return summary_stats(conn), set()
     if s.tool == "count_visits":
-        c = count_visits(conn, s.entity_id or "")
+        c = count_visits(conn, kw.get("entity_id", ""))
         return {**c, "start_ts": [_time(t, tz) for t in c["start_ts"]]}, set(c["frame_ids"]) - {None}
     if s.tool == "get_alerts":
         rows = [{**{k: a[k] for k in ALERT_KEYS}, "time": _time(a["first_ts"], tz)}
-                for a in get_alerts(conn, s.severity and s.severity.upper(), s.rule_id)]
+                for a in get_alerts(conn, kw.get("severity", "").upper() or None, kw.get("rule_id"))]
     else:
-        rows = [{**r, "ts": _time(r["ts"], tz)} for r in get_events(
-            conn, type=s.type, subtype=s.subtype, color=s.color, make=s.make, zone=s.zone, text=s.text, limit=ALL)]
+        rows = [{**r, "ts": _time(r["ts"], tz)} for r in get_events(conn, **{k: kw.get(k) for k in EVENT_ARGS}, limit=ALL)]
     shown = rows[:MAX_ROWS]
     return {"count": len(rows), "rows": shown}, {f for r in shown for f in r.get("frame_ids", [r.get("frame_id")])}
 
