@@ -47,7 +47,7 @@ export default function TelemetryStrip({ p, tel }: { p: Player; tel: TelemetryDa
       <LineChart data={data} syncId="telemetry" margin={{ top: 4, right: RIGHT, bottom: 0, left: 0 }}>
         <XAxis dataKey="t" type="number" domain={domain} hide={!ticks} tickFormatter={clock} {...axis} minTickGap={40} height={18} />
         {!ticks && <Tooltip labelFormatter={(t) => clock(Number(t))} formatter={(v, n) => [`${Math.round(Number(v))}${n === "battery" ? "%" : " m"}`, n === "battery" ? "Battery" : "Altitude"]}
-          contentStyle={{ background: tok("surface"), border: `1px solid ${tok("line")}`, color: tok("fg"), fontSize: 12 }} cursor={{ stroke: tok("line") }} />}
+          contentStyle={{ background: tok("raised"), border: `1px solid ${tok("line")}`, color: tok("fg"), fontSize: 12 }} cursor={{ stroke: tok("line") }} />}
         {kids}
         {cursor}
       </LineChart>

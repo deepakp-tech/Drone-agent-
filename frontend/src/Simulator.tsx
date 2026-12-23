@@ -32,7 +32,7 @@ export default function Simulator() {
         <div className="flex flex-wrap gap-2" role="group" aria-label="Presets">
           {PRESETS.map((p) => (
             <button key={p} onClick={() => run(p)} disabled={res.loading}
-              className={`rounded-full border px-3 py-1 text-xs ${desc === p ? "border-primary text-primary" : "border-line text-muted hover:text-fg"}`}>{p}</button>
+              className={`rounded-full border px-3 py-1 text-xs ${desc === p ? "border-primary text-primary-text" : "border-line text-muted hover:text-fg"}`}>{p}</button>
           ))}
         </div>
         <textarea value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={500} rows={2} aria-label="Frame description"
@@ -46,7 +46,7 @@ export default function Simulator() {
             {TIMES.map((t) => <option key={t} value={t}>{t}{t < "05:00" || t >= "23:00" ? " (night)" : ""}</option>)}
           </select>
           <button onClick={() => run()} disabled={res.loading || !desc.trim()}
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-1.5 text-sm font-semibold text-on-primary disabled:opacity-50"><Play {...ICON_BTN} aria-hidden />{res.loading ? "Running…" : "Run frame"}</button>
+            className="inline-flex items-center gap-2 lift rounded-md bg-primary px-4 py-1.5 hover:bg-primary-hover text-sm font-semibold text-on-primary disabled:opacity-50"><Play {...ICON_BTN} aria-hidden />{res.loading ? "Running…" : "Run frame"}</button>
         </div>
         {res.loading && <Skeleton rows={3} />}
         {res.error && <ErrorNote error={res.error} />}

@@ -58,11 +58,11 @@ function MapPanel({ p, mode, selected, zone, setZone, openAlert }: MapProps) {
 function Controls({ p }: { p: Player }) {
   const start = p.evs.length ? ms(p.evs[0].ts) : 0, end = p.evs.length ? ms(p.evs[p.evs.length - 1].ts) : 1;
   const pos = (iso: string) => `${((ms(iso) - start) / (end - start)) * 100}%`;
-  const btn = "inline-flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-fg hover:bg-raised";
+  const btn = "inline-flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-fg hover:bg-surface";
   return (
-    <div className="flex shrink-0 flex-col gap-3 rounded-lg border border-line bg-surface p-3">
+    <div className="flex shrink-0 flex-col gap-3 rounded-lg border border-line bg-raised p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={p.toggle} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-1.5 text-sm font-semibold text-on-primary hover:brightness-110">
+        <button onClick={p.toggle} className="inline-flex items-center gap-2 lift rounded-md bg-primary px-4 py-1.5 hover:bg-primary-hover text-sm font-semibold text-on-primary">
           {p.playing ? <><Pause {...ICON_BTN} aria-hidden />Pause</> : <><Play {...ICON_BTN} aria-hidden />{p.done ? "Replay again" : p.idx ? "Resume" : "Play"}</>}
         </button>
         <button onClick={p.step} disabled={p.done} className={`${btn} disabled:opacity-50`} title="Step to next event"><SkipForward {...ICON_BTN} aria-hidden />Step</button>
@@ -80,7 +80,7 @@ function Controls({ p }: { p: Player }) {
         <span className="text-xs text-muted">Key moments:</span>
         {KEY_MOMENTS.map((m) => <Chip key={m} onClick={() => p.jump(m)}><ChevronsRight {...ICON} aria-hidden /><span className="font-mono">{m}</span></Chip>)}
       </div>
-      <div className="relative h-7 cursor-pointer rounded bg-raised" role="slider" aria-label="Replay timeline" aria-valuenow={p.idx} aria-valuemax={p.evs.length}
+      <div className="relative h-7 cursor-pointer rounded bg-surface" role="slider" aria-label="Replay timeline" aria-valuenow={p.idx} aria-valuemax={p.evs.length}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); p.seekMs(start + ((e.clientX - r.left) / r.width) * (end - start)); }}>
         {p.evs.flatMap((ev) => ev.kind === "alert" ? [ev] : []).map((ev) => (
           <span key={ev.payload.id} title={`${hhmm(ev.ts)} ${ev.payload.message}`} style={{ left: pos(ev.ts) }}
@@ -145,7 +145,7 @@ function LogRow({ e: { ev, escalated }, hl }: { e: LogEntry; hl: boolean }) {
     text = `${label}: ${a.message}${a.unverified ? " (unverified)" : ""}`;
   }
   return (
-    <div className={`flex items-start gap-2 border-b border-line/70 py-1.5 ${hl ? "-mx-3 border-l-2 border-l-fg bg-raised px-3" : ""}`}>
+    <div className={`flex items-start gap-2 border-b border-line/70 py-1.5 ${hl ? "-mx-3 border-l-2 border-l-fg bg-surface px-3" : ""}`}>
       <span className="shrink-0 font-mono text-xs leading-5 text-muted">{hhmm(ev.ts)}</span>
       <span className={`mt-0.5 w-3.5 shrink-0 ${tone}`}>{Icon && <Icon {...ICON} aria-hidden />}</span>
       <span className="flex-1 text-fg">{text}</span>
@@ -162,7 +162,7 @@ export function AlertCard({ a, escalated, openFrames, onOpen, unread }: CardProp
   const open = onOpen && { role: "button", tabIndex: 0, onClick: onOpen, onKeyDown: (e: { key: string }) => e.key === "Enter" && onOpen() };
   return (
     <article data-alert-card {...open} aria-label={onOpen ? `Open alert: ${a.message}` : undefined}
-      className={`relative shrink-0 overflow-hidden rounded-md border py-3 pr-3 pl-4 ${resolved ? "border-line bg-surface" : SEV[a.severity].card} ${escalated && !resolved ? "escalate" : ""} ${onOpen ? "cursor-pointer hover:brightness-110 focus-visible:outline-2 focus-visible:outline-primary" : ""}`}>
+      className={`relative shrink-0 overflow-hidden rounded-md border py-3 pr-3 pl-4 ${resolved ? "border-line bg-raised" : SEV[a.severity].card} ${escalated && !resolved ? "escalate" : ""} ${onOpen ? "cursor-pointer focus-visible:outline-2 focus-visible:outline-primary" : ""}`}>
       <span className={`absolute inset-y-0 left-0 w-1 ${resolved ? "bg-line" : SEV[a.severity].stripe}`} aria-hidden />
       <div className="flex items-start gap-2">
         <Icon {...ICON_BTN} className={`mt-0.5 shrink-0 ${resolved ? "text-ok" : SEV[a.severity].text}`} aria-label={resolved ? "Resolved" : SEV[a.severity].label} />
@@ -172,7 +172,7 @@ export function AlertCard({ a, escalated, openFrames, onOpen, unread }: CardProp
         <span className="shrink-0 font-mono text-xs text-muted">{hhmm(a.first_ts)}{a.last_ts !== a.first_ts && `–${hhmm(a.last_ts)}`}</span>
       </div>
       {a.suggested_action && (
-        <div className={`mt-2 flex gap-2 rounded px-3 py-2 text-sm ${resolved ? "bg-raised" : "bg-surface"}`}>
+        <div className={`mt-2 flex gap-2 rounded px-3 py-2 text-sm ${resolved ? "bg-surface" : "bg-raised"}`}>
           <span className="shrink-0 font-semibold text-fg">{resolved ? "Was:" : "Do now:"}</span><span className={resolved ? "text-muted" : "text-fg"}>{prettyText(a.suggested_action)}</span>
         </div>
       )}
@@ -188,7 +188,7 @@ export function AlertCard({ a, escalated, openFrames, onOpen, unread }: CardProp
         {a.entity_id && <span>· {pretty(a.entity_id)}</span>}
         {a.occurrences > 1 && <span>· seen {a.occurrences}×</span>}
         {openFrames && a.frame_ids.length > 0 && (
-          <button onClick={(e) => { e.stopPropagation(); openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`); }} className="ml-auto text-fg underline underline-offset-2 hover:text-primary">
+          <button onClick={(e) => { e.stopPropagation(); openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`); }} className="ml-auto text-fg underline underline-offset-2 hover:text-primary-text">
             View {a.frame_ids.length} frame{a.frame_ids.length > 1 ? "s" : ""}
           </button>
         )}

@@ -33,7 +33,7 @@ export default function Rail({ p, mode, openFrames, share, ask, open, close, see
   const tabs = [["alerts", `Alerts (${openAlerts.length})`], ["ask", "Ask the analyst"]] as const;
   return (
     <aside hidden={!open} aria-label="Alerts and analyst"
-      className="fixed inset-0 z-40 flex flex-col bg-bg md:static md:z-auto md:w-[400px] md:shrink-0 md:rounded-lg md:border md:border-line md:bg-surface">
+      className="fixed inset-0 z-40 flex flex-col bg-bg md:static md:z-auto md:w-[400px] md:shrink-0 md:rounded-lg md:border md:border-line md:bg-raised">
       <div className="flex shrink-0 items-center border-b border-line px-2" role="tablist">
         {tabs.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}

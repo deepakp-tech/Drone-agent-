@@ -3,16 +3,22 @@
 /* Theme tokens. Every color in the app comes from these; scripts/contrast.mjs checks the text pairs. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0B0F17; --surface: #121826; --raised: #1A2232; --line: #263042;
-  --fg: #E6EAF2; --muted: #A3ADBF; --primary: #5B8DEF; --on-primary: #0B0F17; --ai: #A78BFA;
-  --high: #F04438; --medium: #F79009; --low: #94A3B8; --ok: #12B76A;
+  --bg: #0B192C; --surface: #12253C; --raised: #183150; --line: #22405F; --line-strong: #2E5274;
+  --fg: #E6F1F5; --secondary: #A9C2D3; --muted: #9AB3C5; --primary: #22B8D6; --primary-text: #22B8D6; --primary-hover: #5CCBE2; --on-primary: #06121F;
+  --accent: #38C6E3; --waypoint: #38BDF8; --ai: #B79CFB;
+  --high: #FF9A82; --high-fill: #FF7A5C; --medium: #FCD06A; --medium-fill: #FBBF24;
+  --ok: #5EE3D1; --ok-fill: #2DD4BF; --low: #9AB3C5; --low-fill: #8FA9BC; --on-fill: #0B192C;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.25); --highlight: rgb(255 255 255 / 0.04);
   --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; /* chart categorical slots, validated (dataviz palette) */
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #F6F7F9; --surface: #FFFFFF; --raised: #F9FAFB; --line: #E4E7EC;
-  --fg: #101828; --muted: #475467; --primary: #2563EB; --on-primary: #FFFFFF; --ai: #6D28D9;
-  --high: #D92D20; --medium: #B54708; --low: #475467; --ok: #067647;
+  --bg: #F2F7F9; --surface: #E1EEF2; --raised: #FFFFFF; --line: #C7DCE3; --line-strong: #9BBBC7;
+  --fg: #0B192C; --secondary: #3B556E; --muted: #4F6A82; --primary: #007791; --primary-text: #006A82; --primary-hover: #005E73; --on-primary: #FFFFFF;
+  --accent: #00A8CC; --waypoint: #0284C7; --ai: #6D28D9;
+  --high: #B5371C; --high-fill: #E85D3F; --medium: #925A00; --medium-fill: #F59E0B;
+  --ok: #0A7369; --ok-fill: #0D9488; --low: #4F6A82; --low-fill: #4F6A82; --on-fill: #0B192C;
+  --shadow: 0 1px 2px rgb(11 25 44 / 0.06), 0 4px 12px rgb(11 25 44 / 0.08); --highlight: rgb(255 255 255 / 0.9);
   --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
 }
 
@@ -21,9 +27,20 @@
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-secondary: var(--secondary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-waypoint: var(--waypoint);
+  --color-high-fill: var(--high-fill);
+  --color-medium-fill: var(--medium-fill);
+  --color-low-fill: var(--low-fill);
+  --color-ok-fill: var(--ok-fill);
+  --color-on-fill: var(--on-fill);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
   --color-on-primary: var(--on-primary);
   --color-ai: var(--ai);
   --color-high: var(--high);
@@ -33,6 +50,9 @@
 }
 
 body { background: var(--bg); color: var(--fg); }
+/* Depth: soft two-layer shadow + 1px inset top highlight on raised cards and buttons. No glow. */
+.lift { box-shadow: var(--shadow), inset 0 1px 0 var(--highlight); }
+
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

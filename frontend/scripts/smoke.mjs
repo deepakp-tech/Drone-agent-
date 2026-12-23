@@ -24,7 +24,7 @@ try {
   await page.goto(base, { waitUntil: "networkidle" });
   await rootFilled("after load");
   const before = await page.locator("html").getAttribute("data-theme");
-  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await page.getByRole("button", { name: /^Theme:/ }).click();
   const after = await page.locator("html").getAttribute("data-theme");
   if (!before || before === after) errors.push(`theme toggle: ${before} -> ${after}`);
 
@@ -46,13 +46,13 @@ try {
   await shot(`detail-${after}`);
   const sheet = width < 768; // mobile: the rail sheet covers the header
   if (sheet) await page.getByRole("button", { name: "Close panel" }).click();
-  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await page.getByRole("button", { name: /^Theme:/ }).click();
   if (sheet) await page.getByRole("button", { name: /^Alerts panel/ }).click();
   await shot(`detail-${before}`);
 
   await page.getByRole("tab", { name: "Ask the analyst" }).click(); // ask a suggestion, expect an answer with a source
   await page.locator("aside form").locator("..").getByRole("button").first().click();
-  await page.locator("aside").getByText(/^(AI|Fallback)$/).first().waitFor({ timeout: 15000 });
+  await page.locator("aside").getByText(/^(AI|Fallback|Rules)$/).first().waitFor({ timeout: 15000 });
   await shot(`ask-${before}`);
 } catch (e) {
   errors.push(`step failed: ${e.message.split("\n").slice(0, 8).join("\n  ")}`);

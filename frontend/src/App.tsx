@@ -1,6 +1,7 @@
 import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
+import { AlertTriangle, BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import type { Alert, Health, Mode, Severity, Summary } from "./types";
+import { get, onFallback } from "./api";
 import { ICON, ICON_BTN, Modal, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { opsMin, opsOf, usePlayer, type Player } from "./player";
 import Live from "./Live";
@@ -63,9 +64,9 @@ export default function App() {
     <div className="mx-auto flex max-w-[1440px] flex-col gap-3 p-3 md:h-dvh md:p-4">
       <StatusStrip player={player} mode={mode} setMode={switchMode} bell={
         <button onClick={() => setRailOpen((o) => !o)} aria-label={`Alerts panel, ${unread} unread`} aria-expanded={railOpen}
-          className="relative rounded-md border border-line p-1.5 text-muted hover:text-fg">
+          className="lift relative rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg">
           <Bell {...ICON_BTN} aria-hidden />
-          {!!unread && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-high px-1 text-center text-[10px] leading-4 font-semibold text-bg">{unread}</span>}
+          {!!unread && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-high-fill px-1 text-center text-[10px] leading-4 font-semibold text-on-fill">{unread}</span>}
         </button>} />
       <DaySummary mode={mode} />
       <div className="flex min-h-0 flex-1 gap-3">
@@ -73,7 +74,7 @@ export default function App() {
           <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-line" role="tablist">
             {TABS.map(([t, label, Icon]) => (
               <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2 text-sm ${tab === t ? "border-primary text-primary" : "border-transparent text-muted hover:text-fg"}`}>
+                className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2 text-sm ${tab === t ? "border-primary text-primary-text" : "border-transparent text-muted hover:text-fg"}`}>
                 <Icon {...ICON_BTN} aria-hidden /><span className="whitespace-nowrap">{label}</span>
               </button>
             ))}
@@ -87,7 +88,7 @@ export default function App() {
           </main>
           <Modal open={help} close={() => setHelp(false)} title="Keyboard shortcuts">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-              {SHORTCUTS.map(([k, d]) => <Fragment key={k}><dt><kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-mono text-xs">{k}</kbd></dt><dd>{d}</dd></Fragment>)}
+              {SHORTCUTS.map(([k, d]) => <Fragment key={k}><dt><kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-xs">{k}</kbd></dt><dd>{d}</dd></Fragment>)}
             </dl>
             <p className="text-xs text-muted">Keys are ignored while typing in a field or with Ctrl, Cmd or Alt held. Space on a focused button presses that button.</p>
           </Modal>
@@ -99,22 +100,45 @@ export default function App() {
   );
 }
 
+const AI_DOWN = "AI unavailable (rate limit/error). Alerts unaffected: rules still decide.";
+/** AI status: /health every 30 s, plus any live call that came back from a fallback. Toasts on each change. */
+function useAi() {
+  const [s, setS] = useState<{ ok: boolean | null; unreachable?: boolean; toast?: string }>({ ok: null });
+  useEffect(() => {
+    const set = (ok: boolean, unreachable = false) => setS((p) => p.ok === ok
+      ? { ...p, unreachable }
+      : { ok, unreachable, toast: !ok ? AI_DOWN : p.ok === false ? "AI restored" : undefined });
+    const check = () => get<Health>("/health").then((h) => set(h.llm_available), () => set(false, true));
+    check();
+    const id = setInterval(check, 30_000), off = onFallback(() => set(false));
+    return () => { clearInterval(id); off(); };
+  }, []);
+  useEffect(() => {
+    if (!s.toast) return;
+    const id = setTimeout(() => setS((p) => ({ ...p, toast: undefined })), 6000);
+    return () => clearTimeout(id);
+  }, [s.toast]);
+  return s;
+}
+
 function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mode; setMode: (m: Mode) => void; bell: ReactNode }) {
-  const health = useLoad<Health>("/health");
+  const ai = useAi();
   const open = Object.values(player.alerts).filter((a) => a.status !== "resolved");
   const count = (s: Severity) => open.filter((a) => a.severity === s).length;
   const t = player.telemetry;
-  const dot = health.loading ? "animate-pulse bg-low" : health.error ? "bg-high" : health.data?.llm_available ? "bg-ok" : "bg-medium";
+  const dot = ai.ok === null ? "animate-pulse bg-low-fill" : ai.ok ? "bg-ok-fill" : "bg-medium-fill";
   return (
-    <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm">
+    <header className="lift flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-line bg-raised px-4 py-2 text-sm">
       <div className="flex items-center gap-2">
         <Logo />
         <h1 className="font-semibold text-fg">Drone Security Analyst</h1>
         <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
-        <span className="text-xs text-muted">{health.loading ? "checking..." : health.error ? "API unreachable" : health.data?.llm_available ? "AI online" : "AI offline, rules only"}</span>
+        <span className="text-xs text-muted">{ai.ok === null ? "checking..." : ai.unreachable ? "API unreachable" : ai.ok ? "AI online" : ""}</span>
+        {ai.ok === false && <span className="inline-flex items-center gap-1 rounded-full border border-medium/40 bg-medium/12 px-2 py-0.5 text-xs whitespace-nowrap text-fg" title="AI unavailable: alerts still come from the rules">
+          <AlertTriangle {...ICON} className="text-medium" aria-hidden />Degraded: rules-only</span>}
       </div>
       <div className="flex items-center gap-2" title="Simulated time (property timezone)">
-        {player.playing && <span className="flex items-center gap-1 text-xs font-semibold text-high"><span className="h-2 w-2 animate-pulse rounded-full bg-high" />LIVE</span>}
+        {player.playing && <span className="flex items-center gap-1 text-xs font-semibold text-high"><span className="h-2 w-2 animate-pulse rounded-full bg-high-fill" />LIVE</span>}
         <span className="font-mono text-fg">{player.now ? hhmm(player.now) : "--:--"}</span>
       </div>
       <div className="flex items-center gap-3 text-xs text-muted" title="Drone, from the latest telemetry">
@@ -122,7 +146,7 @@ function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mo
           <span className="text-fg">{pretty(t.state)}</span><Zone zone={t.zone} />
           <span className="flex items-center gap-1">
             {t.battery < 20 && <BatteryWarning {...ICON} className="text-high" aria-label="Low battery" />}
-            <span className="h-1.5 w-12 overflow-hidden rounded bg-raised"><span className={`block h-full ${t.battery < 20 ? "bg-high" : t.battery < 50 ? "bg-medium" : "bg-ok"}`} style={{ width: `${t.battery}%` }} /></span>
+            <span className="h-1.5 w-12 overflow-hidden rounded bg-surface"><span className={`block h-full ${t.battery < 20 ? "bg-high-fill" : t.battery < 50 ? "bg-medium-fill" : "bg-ok-fill"}`} style={{ width: `${t.battery}%` }} /></span>
             <span className="font-mono text-fg">{Math.round(t.battery)}%</span>
           </span>
         </> : <span>Drone: no telemetry yet</span>}
@@ -143,6 +167,9 @@ function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mo
       <About />
       <ThemeToggle />
       {bell}
+      <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 left-4 z-50 flex justify-end">
+        {ai.toast && <p className="lift rounded-lg border border-line-strong bg-raised px-4 py-3 text-sm text-fg">{ai.toast}</p>}
+      </div>
     </header>
   );
 }
@@ -150,7 +177,7 @@ function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mo
 function DaySummary({ mode }: { mode: Mode }) {
   const summary = useLoad<Summary>(`/summary?mode=${mode}`);
   return (
-    <details className="group shrink-0 rounded-lg border border-line bg-surface px-4 py-2 text-sm">
+    <details className="group shrink-0 rounded-lg border border-line bg-raised px-4 py-2 text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-muted">
         <ChevronDown {...ICON} className="transition group-open:rotate-180" aria-hidden />Day summary
         {summary.data && <SourceBadge source={summary.data.source} model={summary.data.llm_model} />}
@@ -195,7 +222,7 @@ function About() {
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label="About the data" title="About the data"
-        className="rounded-md border border-line p-1.5 text-muted hover:text-fg"><BookOpen {...ICON_BTN} aria-hidden /></button>
+        className="lift rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg"><BookOpen {...ICON_BTN} aria-hidden /></button>
       <Modal open={open} close={() => setOpen(false)} title="About the data">
         {ABOUT.map(([h, items]) => (
           <section key={h}>
@@ -212,8 +239,9 @@ function ThemeToggle() {
   const [theme, toggle] = useTheme();
   const Icon = theme === "dark" ? Sun : Moon;
   return (
-    <button onClick={toggle} aria-label="Toggle theme" title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-      className="rounded-md border border-line p-1.5 text-muted hover:text-fg"><Icon {...ICON_BTN} aria-hidden /></button>
+    <button onClick={toggle} aria-label={`Theme: ${theme === "dark" ? "Deep sea" : "Ocean breeze"}. Switch to ${theme === "dark" ? "Ocean breeze" : "Deep sea"}`}
+      className="lift inline-flex items-center gap-1.5 rounded-md border border-line bg-raised px-2 py-1.5 text-xs text-muted hover:text-fg">
+      <Icon {...ICON_BTN} aria-hidden />{theme === "dark" ? "Ocean breeze" : "Deep sea"}</button>
   );
 }
 

@@ -33,7 +33,7 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
   return (
     <div className="flex flex-col gap-3">
       <form onSubmit={(e) => { e.preventDefault(); setApplied(form); }}
-        className="grid grid-cols-2 gap-2 rounded-lg border border-line bg-surface p-3 md:grid-cols-4 xl:grid-cols-7">
+        className="grid grid-cols-2 gap-2 rounded-lg border border-line bg-raised p-3 md:grid-cols-4 xl:grid-cols-7">
         <select aria-label="Object" className={input} value={form.object} onChange={set("object")}>
           {OBJECTS.map((o) => <option key={o} value={o}>{o ? pretty(o) : "Any object"}</option>)}
         </select>
@@ -47,7 +47,7 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
         <input aria-label="To (property time)" className={input} type="datetime-local" value={form.to} onChange={set("to")} />
         <input aria-label="Text search" className={input} placeholder="Text search…" value={form.q} onChange={set("q")} />
         <div className="col-span-2 flex gap-2 md:col-span-1">
-          <button className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary"><Search {...ICON_BTN} aria-hidden />Filter</button>
+          <button className="inline-flex flex-1 items-center justify-center gap-2 lift rounded-md bg-primary px-3 py-1.5 hover:bg-primary-hover text-sm font-semibold text-on-primary"><Search {...ICON_BTN} aria-hidden />Filter</button>
           <button type="button" onClick={() => { setForm(empty); setApplied(empty); clearFocus(); }}
             className="rounded-md border border-line px-3 py-1.5 text-sm text-fg">Reset</button>
         </div>
@@ -56,7 +56,7 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
       {focus && (
         <div className="flex items-center gap-2 text-sm text-fg">
           Showing frames for <Badge>{focus.label}</Badge>
-          <button onClick={clearFocus} className="inline-flex items-center gap-1 text-xs text-primary hover:underline"><X {...ICON} aria-hidden />Show all</button>
+          <button onClick={clearFocus} className="inline-flex items-center gap-1 text-xs text-primary-text hover:underline"><X {...ICON} aria-hidden />Show all</button>
         </div>
       )}
 
@@ -68,7 +68,7 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
                 <CartesianGrid stroke={tok("line")} vertical={false} />
                 <XAxis dataKey="hour" stroke={tok("muted")} fontSize={11} />
                 <YAxis allowDecimals={false} stroke={tok("muted")} fontSize={11} width={28} />
-                <Tooltip contentStyle={{ background: tok("surface"), border: `1px solid ${tok("line")}`, color: tok("fg") }} cursor={{ fill: tok("raised") }} />
+                <Tooltip contentStyle={{ background: tok("raised"), border: `1px solid ${tok("line")}`, color: tok("fg") }} cursor={{ fill: tok("surface") }} />
                 {[...marks].map(([h, s]) => <ReferenceLine key={h} x={h} stroke={tok(s.toLowerCase())} strokeDasharray="3 3" />)}
                 <Bar dataKey="frames" fill={tok("muted")} radius={[3, 3, 0, 0]} />
               </BarChart>
@@ -87,7 +87,7 @@ export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focu
               </thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={`${r.frame_id}-${i}`} className="border-t border-line hover:bg-raised">
+                  <tr key={`${r.frame_id}-${i}`} className="border-t border-line hover:bg-surface">
                     <td className="px-3 py-1.5 font-mono text-muted">{hhmm(r.ts)}</td>
                     <td className="px-3 py-1.5 font-mono text-fg">{r.frame_id}</td>
                     <td className="px-3 py-1.5 text-fg"><Zone zone={r.zone} /></td>

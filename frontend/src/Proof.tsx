@@ -127,7 +127,7 @@ function Bars({ data }: { data: { name: string; llm: number; regex: number; hybr
           <CartesianGrid stroke={tok("line")} vertical={false} />
           <XAxis dataKey="name" stroke={tok("muted")} fontSize={11} interval={0} />
           <YAxis domain={[0, 1]} tickFormatter={pct} stroke={tok("muted")} fontSize={11} width={40} />
-          <Tooltip formatter={(v) => pct(Number(v))} contentStyle={{ background: tok("surface"), border: `1px solid ${tok("line")}`, color: tok("fg") }} cursor={{ fill: tok("raised") }} />
+          <Tooltip formatter={(v) => pct(Number(v))} contentStyle={{ background: tok("raised"), border: `1px solid ${tok("line")}`, color: tok("fg") }} cursor={{ fill: tok("surface") }} />
           <Legend itemSorter={(i) => ["llm", "regex", "hybrid"].indexOf(String(i.dataKey))} formatter={(v) => <span style={{ color: tok("fg") }}>{v}</span>} wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="llm" name="LLM" fill={tok("series-1")} radius={[4, 4, 0, 0]} maxBarSize={22} />
           <Bar dataKey="regex" name="Regex / router" fill={tok("series-2")} radius={[4, 4, 0, 0]} maxBarSize={22} />

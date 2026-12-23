@@ -40,9 +40,9 @@ export const prettyText = (t: string) => t
 
 /** Per severity: tone, stripe, text (accent text only on bg/surface), card tint (12%) + border. */
 export const SEV: Record<Severity, { icon: LucideIcon; tone: Tone; stripe: string; text: string; card: string; label: string }> = {
-  HIGH: { icon: AlertOctagon, tone: "high", stripe: "bg-high", text: "text-high", card: "bg-high/12 border-high/40", label: "High" },
-  MEDIUM: { icon: AlertTriangle, tone: "medium", stripe: "bg-medium", text: "text-medium", card: "bg-medium/12 border-medium/40", label: "Medium" },
-  LOW: { icon: Info, tone: "low", stripe: "bg-low", text: "text-low", card: "bg-low/12 border-low/40", label: "Low" },
+  HIGH: { icon: AlertOctagon, tone: "high", stripe: "bg-high-fill", text: "text-high", card: "bg-high/12 border-high/40", label: "High" },
+  MEDIUM: { icon: AlertTriangle, tone: "medium", stripe: "bg-medium-fill", text: "text-medium", card: "bg-medium/12 border-medium/40", label: "Medium" },
+  LOW: { icon: Info, tone: "low", stripe: "bg-low-fill", text: "text-low", card: "bg-low/12 border-low/40", label: "Low" },
 };
 export const RANK: Record<Severity, number> = { LOW: 1, MEDIUM: 2, HIGH: 3 };
 
@@ -87,7 +87,7 @@ export function SourceBadge({ source, model }: { source: string | null | undefin
 export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-4 animate-pulse rounded bg-raised" style={{ width: `${90 - i * 15}%` }} />)}
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface" style={{ width: `${90 - i * 15}%` }} />)}
     </div>
   );
 }
@@ -108,7 +108,7 @@ export function ErrorNote({ error }: { error: string }) {
 
 export function Card({ title, children, right, className = "" }: { title: ReactNode; children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <section className={`flex min-h-0 flex-col rounded-lg border border-line bg-surface ${className}`}>
+    <section className={`lift flex min-h-0 flex-col rounded-lg border border-line bg-raised ${className}`}>
       <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
         <h2 className="text-xs font-semibold text-muted">{title}</h2>{right}
       </div>
@@ -164,7 +164,7 @@ export const tok = (name: string) => getComputedStyle(root()).getPropertyValue(`
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   const copy = () => navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => {});
-  return <button onClick={copy} className="text-xs text-primary hover:underline">{done ? "Copied" : label}</button>;
+  return <button onClick={copy} className="text-xs text-primary-text hover:underline">{done ? "Copied" : label}</button>;
 }
 
 /** Native modal dialog: Esc and a backdrop click close it, focus stays inside while open. */
@@ -177,7 +177,7 @@ export function Modal({ open, close, title, children }: { open: boolean; close: 
   }, [open]);
   return (
     <dialog ref={ref} onClose={close} onClick={(e) => e.target === ref.current && close()} aria-label={title}
-      className="m-auto max-h-[85dvh] w-[min(640px,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-fg backdrop:bg-black/60">
+      className="lift m-auto max-h-[85dvh] w-[min(640px,calc(100vw-2rem))] rounded-lg border border-line bg-raised p-0 text-fg backdrop:bg-black/60">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <h2 className="text-base font-semibold">{title}</h2>
         <button onClick={close} aria-label="Close" className="rounded p-1 text-muted hover:text-fg"><X {...ICON_BTN} aria-hidden /></button>

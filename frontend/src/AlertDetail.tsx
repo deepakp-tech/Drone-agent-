@@ -37,7 +37,7 @@ export default function AlertDetail({ a, history, ctx, mode, back, openFrames, l
       </div>
 
       <Section title={resolved ? "Was suggested" : "Do now"}>
-        <dl className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md border px-3 py-2 text-sm ${resolved ? "border-line bg-raised" : SEV[a.severity].card}`}>
+        <dl className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md border px-3 py-2 text-sm ${resolved ? "border-line bg-surface" : SEV[a.severity].card}`}>
           <dt className="text-muted">Drone</dt><dd className="font-semibold text-fg">{ctx?.drone_action ?? "—"}</dd>
           <dt className="text-muted">Operator</dt>
           <dd className="font-semibold text-fg">{a.suggested_action ? prettyText(a.suggested_action) : "—"}{!!a.action_guarded && <span className="ml-2 align-middle"><GuardedBadge /></span>}</dd>
@@ -81,7 +81,7 @@ export default function AlertDetail({ a, history, ctx, mode, back, openFrames, l
       </Section>
 
       <Section title={`Evidence (${a.frame_ids.length} frame${a.frame_ids.length === 1 ? "" : "s"})`}
-        right={a.frame_ids.length > 0 && <button onClick={() => openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`)} className="text-xs text-primary hover:underline">Open in Explorer</button>}>
+        right={a.frame_ids.length > 0 && <button onClick={() => openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`)} className="text-xs text-primary-text hover:underline">Open in Explorer</button>}>
         {a.frame_ids.length ? <Evidence ids={a.frame_ids.slice(-EVIDENCE_MAX)} mode={mode} openFrames={openFrames} />
           : <p className="text-sm text-muted">Telemetry alert: no video frames.</p>}
       </Section>
@@ -124,8 +124,8 @@ function Ladder({ a }: { a: Alert }) {
       </ol>
       {st !== "closed" && (
         <div className="flex gap-2">
-          {st === "open" && <button onClick={() => set("ack")} className="rounded-md border border-line px-3 py-1 text-xs text-fg hover:bg-raised">Acknowledge</button>}
-          <button onClick={() => set("closed")} className="rounded-md border border-line px-3 py-1 text-xs text-fg hover:bg-raised">Resolve</button>
+          {st === "open" && <button onClick={() => set("ack")} className="rounded-md border border-line px-3 py-1 text-xs text-fg hover:bg-surface">Acknowledge</button>}
+          <button onClick={() => set("closed")} className="rounded-md border border-line px-3 py-1 text-xs text-fg hover:bg-surface">Resolve</button>
         </div>
       )}
       {st === "closed" && <p className="text-xs text-ok">Closed{a.status === "resolved" ? " (condition cleared)" : " by operator"}.</p>}
@@ -177,7 +177,7 @@ function Evidence({ ids, mode, openFrames }: { ids: string[]; mode: Mode; openFr
       {state.frames.map((f) => (
         <li key={f.frame_id}>
           <button onClick={() => openFrames([f.frame_id], f.frame_id)} title="Open in Explorer"
-            className="flex w-full flex-col gap-0.5 rounded-md border border-line px-3 py-2 text-left hover:bg-raised">
+            className="flex w-full flex-col gap-0.5 rounded-md border border-line px-3 py-2 text-left hover:bg-surface">
             <span className="flex items-center gap-2 text-xs text-muted"><span className="font-mono">{hhmm(f.ts)}</span><span className="font-mono">{f.frame_id}</span><Zone zone={f.zone} />{!!f.telemetry_stale && <Badge tone="medium">Telemetry stale</Badge>}</span>
             <span className="text-sm text-fg">“{f.description}”</span>
             <span className="text-xs text-muted">{f.detections.map((d) => `${pretty([d.color, d.make, d.model, d.subtype ?? d.type].filter(Boolean).join(" "))} (${d.confidence.toFixed(2)})`).join(", ") || "No detections"}</span>

@@ -32,7 +32,7 @@ export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: Open
         <div className="flex flex-col gap-3">
           {turns.map((t, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <p className="ml-8 self-end rounded-lg bg-raised px-3 py-2 text-sm text-fg">{t.q}</p>
+              <p className="ml-8 self-end rounded-lg bg-surface px-3 py-2 text-sm text-fg">{t.q}</p>
               {!t.a && !t.error && <p className="flex items-center gap-1 text-sm text-muted" role="status">Analyst is thinking<Dots /></p>}
               {t.error && <ErrorNote error={t.error} />}
               {t.a && (
@@ -42,10 +42,10 @@ export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: Open
                     <SourceBadge source={t.a.source} model={t.a.llm_model} />
                     {t.a.cited_frame_ids.map((id) => (
                       <button key={id} onClick={() => openFrames([id], id)} title="Open in Explorer"
-                        className="rounded border border-line px-1.5 font-mono text-[11px] text-primary hover:bg-raised">{id}</button>
+                        className="rounded border border-line px-1.5 font-mono text-[11px] text-primary-text hover:bg-surface">{id}</button>
                     ))}
                     {t.a.cited_frame_ids.length > 1 && (
-                      <button onClick={() => openFrames(t.a!.cited_frame_ids, `Answer: ${t.q}`)} className="text-[11px] text-primary hover:underline">Open all</button>
+                      <button onClick={() => openFrames(t.a!.cited_frame_ids, `Answer: ${t.q}`)} className="text-[11px] text-primary-text hover:underline">Open all</button>
                     )}
                   </div>
                 </div>
@@ -64,7 +64,7 @@ export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: Open
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Ask about the day…" aria-label="Question" data-ask
             className="min-w-0 flex-1 rounded-md border border-line bg-bg px-3 py-2 text-sm text-fg" />
           <button disabled={busy || !text.trim()} aria-label="Ask"
-            className="inline-flex items-center rounded-md bg-primary px-3 py-2 text-on-primary disabled:opacity-50"><SendHorizontal {...ICON_BTN} aria-hidden /></button>
+            className="inline-flex items-center lift rounded-md bg-primary px-3 py-2 hover:bg-primary-hover text-on-primary disabled:opacity-50"><SendHorizontal {...ICON_BTN} aria-hidden /></button>
         </form>
       </div>
     </div>
