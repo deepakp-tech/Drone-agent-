@@ -1,5 +1,5 @@
 import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
+import { AlertTriangle, BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Scale, Search, ShieldCheck, Sparkles, Sun, Video, Waypoints, type LucideIcon } from "lucide-react";
 import type { Alert, Captions, Feed, Health, Mode, Severity, Summary, Tracks } from "./types";
 import { get, onFallback } from "./api";
 import { ICON, ICON_BTN, Modal, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
@@ -67,7 +67,7 @@ export default function App() {
     <div className="mx-auto flex max-w-[1440px] flex-col gap-3 p-3 md:h-dvh md:p-4">
       <StatusStrip player={player} mode={mode} setMode={switchMode} feed={feed} setFeed={switchFeed} bell={
         <button onClick={() => setRailOpen((o) => !o)} aria-label={`Alerts panel, ${unread} unread`} aria-expanded={railOpen}
-          className="lift relative rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg">
+          className="lift relative shrink-0 rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg">
           <Bell {...ICON_BTN} aria-hidden />
           {!!unread && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-high-fill px-1 text-center text-[10px] leading-4 font-semibold text-on-fill">{unread}</span>}
         </button>} />
@@ -133,48 +133,39 @@ function StatusStrip({ player, mode, setMode, feed, setFeed, bell }: StripProps)
   const t = player.telemetry;
   const dot = ai.ok === null ? "animate-pulse bg-low-fill" : ai.ok ? "bg-ok-fill" : "bg-medium-fill";
   return (
-    <header className="lift flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-raised px-4 py-2 text-sm">
-      <div className="flex items-center gap-2">
+    <header className="@container lift flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 xl:flex-nowrap rounded-lg border border-line bg-raised px-4 py-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:flex-nowrap">
         <Logo />
-        <h1 className="font-semibold text-fg">Drone Security Analyst</h1>
+        <h1 className="font-semibold whitespace-nowrap text-fg">Drone Security Analyst</h1>
         <span className={`h-2 w-2 rounded-full ${dot}`} title={ai.ok ? "AI online" : "AI offline, rules only"} aria-hidden />
         <span className="text-xs text-muted max-2xl:sr-only">{ai.ok === null ? "checking..." : ai.unreachable ? "API unreachable" : ai.ok ? "AI online" : ""}</span>
         {ai.ok === false && <span className="inline-flex items-center gap-1 rounded-full border border-medium/40 bg-medium/12 px-2 py-0.5 text-xs whitespace-nowrap text-fg" title="AI unavailable: alerts still come from the rules">
           <AlertTriangle {...ICON} className="text-medium" aria-hidden />Degraded: rules-only</span>}
       </div>
-      <div className="flex items-center gap-2" title="Simulated time (property timezone)">
+      <div className="flex shrink-0 items-center gap-2" title="Simulated time (property timezone)">
         {player.playing && <span className="flex items-center gap-1 text-xs font-semibold text-high"><span className="h-2 w-2 animate-pulse rounded-full bg-high-fill" />LIVE</span>}
         <span className="font-mono text-fg">{player.now ? hhmm(player.now) : "--:--"}</span>
       </div>
-      <div className="flex items-center gap-3 text-xs text-muted" title="Drone, from the latest telemetry">
+      <div className="flex min-w-0 items-center gap-2 text-xs whitespace-nowrap text-muted" title={t ? `Drone ${pretty(t.state)}, ${pretty(t.zone)}, battery ${Math.round(t.battery)}%` : "Drone, from the latest telemetry"}>
         {t ? <>
-          <span className="text-fg">{pretty(t.state)}</span><Zone zone={t.zone} />
-          <span className="flex items-center gap-1">
+          <span className="truncate text-fg">{pretty(t.state)}</span><span className="min-w-0 truncate"><Zone zone={t.zone} /></span>
+          <span className="flex shrink-0 items-center gap-1">
             {t.battery < 20 && <BatteryWarning {...ICON} className="text-high" aria-label="Low battery" />}
             <span className="h-1.5 w-12 overflow-hidden rounded bg-surface"><span className={`block h-full ${t.battery < 20 ? "bg-high-fill" : t.battery < 50 ? "bg-medium-fill" : "bg-ok-fill"}`} style={{ width: `${t.battery}%` }} /></span>
             <span className="font-mono text-fg">{Math.round(t.battery)}%</span>
           </span>
-        </> : <span>Drone: no telemetry yet</span>}
+        </> : <span className="truncate">Drone: no telemetry yet</span>}
       </div>
-      <div className="flex items-center gap-1.5 text-xs">
+      <div className="flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap">
         {(["HIGH", "MEDIUM", "LOW"] as Severity[]).map((s) => {
           const Icon = SEV[s].icon;
           return <span key={s} title={`Open ${SEV[s].label} alerts`} className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 ${count(s) ? `${SEV[s].card} text-fg` : "border-line text-muted"}`}><Icon {...ICON} className={count(s) ? SEV[s].text : ""} aria-hidden />{s === "MEDIUM" ? "MED" : s} {count(s)}</span>;
         })}
         <span className="rounded border border-line px-2 py-0.5 text-muted">Open {open.length}</span>
       </div>
-      <div className="ml-auto flex rounded-md border border-line p-0.5 text-xs" role="group" aria-label="Feed">
-        {(["sim", "clip"] as Feed[]).map((f) => (
-          <button key={f} onClick={() => setFeed(f)} aria-pressed={feed === f}
-            className={`rounded px-2.5 py-1 whitespace-nowrap ${feed === f ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{f === "sim" ? "Simulated feed" : "Real clip"}</button>
-        ))}
-      </div>
-      <div className="flex rounded-md border border-line p-0.5 text-xs" role="group" aria-label="Mode">
-        {(["llm", "fallback"] as Mode[]).map((m) => (
-          <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
-            className={`rounded px-2.5 py-1 ${mode === m ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{m === "llm" ? "LLM" : "Rules-only"}</button>
-        ))}
-      </div>
+      <Segmented label="Feed" value={feed} set={setFeed} className="ml-auto"
+        options={[["sim", "Simulated feed", Waypoints], ["clip", "Real clip", Video]]} />
+      <Segmented label="Mode" value={mode} set={setMode} options={[["llm", "LLM", Sparkles], ["fallback", "Rules-only", Scale]]} />
       <About />
       <ThemeToggle />
       {bell}
@@ -182,6 +173,21 @@ function StatusStrip({ player, mode, setMode, feed, setFeed, bell }: StripProps)
         {ai.toast && <p className="lift rounded-lg border border-line-strong bg-raised px-4 py-3 text-sm text-fg">{ai.toast}</p>}
       </div>
     </header>
+  );
+}
+
+/** Toggle group: icon + text when the header is 1500px+ wide, icon only (name in tooltip and aria-label) below. */
+function Segmented<T extends string>({ label, value, set, options, className = "" }:
+  { label: string; value: T; set: (v: T) => void; options: [T, string, LucideIcon][]; className?: string }) {
+  return (
+    <div className={`flex shrink-0 rounded-md border border-line p-0.5 text-xs ${className}`} role="group" aria-label={label}>
+      {options.map(([v, text, Icon]) => (
+        <button key={v} onClick={() => set(v)} aria-pressed={value === v} title={text} aria-label={text}
+          className={`inline-flex items-center gap-1.5 rounded px-2 py-1 whitespace-nowrap ${value === v ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>
+          <Icon size={14} strokeWidth={1.75} className="@min-[1500px]:hidden" aria-hidden /><span className="@max-[1499px]:hidden">{text}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -243,7 +249,7 @@ function About() {
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label="About the data" title="About the data"
-        className="lift rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg"><BookOpen {...ICON_BTN} aria-hidden /></button>
+        className="lift shrink-0 rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg"><BookOpen {...ICON_BTN} aria-hidden /></button>
       <Modal open={open} close={() => setOpen(false)} title="About the data">
         {ABOUT.map(([h, items]) => (
           h === "Real clip feed" ? <section key={h}>
@@ -272,8 +278,7 @@ function ThemeToggle() {
   const Icon = theme === "dark" ? Sun : Moon;
   return (
     <button onClick={toggle} title={`Switch to ${theme === "dark" ? "Ocean breeze" : "Deep sea"}`} aria-label={`Theme: ${theme === "dark" ? "Deep sea" : "Ocean breeze"}. Switch to ${theme === "dark" ? "Ocean breeze" : "Deep sea"}`}
-      className="lift inline-flex items-center gap-1.5 rounded-md border border-line bg-raised px-2 py-1.5 text-xs text-muted hover:text-fg">
-      <Icon {...ICON_BTN} aria-hidden /><span className="max-2xl:hidden">{theme === "dark" ? "Ocean breeze" : "Deep sea"}</span></button>
+      className="lift shrink-0 rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg"><Icon {...ICON_BTN} aria-hidden /></button>
   );
 }
 
