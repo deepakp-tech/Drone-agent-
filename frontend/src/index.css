@@ -6,14 +6,14 @@
   --bg: #0B0F17; --surface: #121826; --raised: #1A2232; --line: #263042;
   --fg: #E6EAF2; --muted: #A3ADBF; --primary: #5B8DEF; --on-primary: #0B0F17; --ai: #A78BFA;
   --high: #F04438; --medium: #F79009; --low: #94A3B8; --ok: #12B76A;
-  --series-1: #338ced; --series-2: #e76624; /* chart categorical slots, validated (dataviz palette) */
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; /* chart categorical slots, validated (dataviz palette) */
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #F6F7F9; --surface: #FFFFFF; --raised: #F9FAFB; --line: #E4E7EC;
   --fg: #101828; --muted: #475467; --primary: #2563EB; --on-primary: #FFFFFF; --ai: #6D28D9;
   --high: #D92D20; --medium: #B54708; --low: #475467; --ok: #067647;
-  --series-1: #257de0; --series-2: #f47230;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
 }
 
 @theme inline {

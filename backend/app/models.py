@@ -125,7 +125,7 @@ class Alert(BaseModel):
 class Answer(BaseModel):
     text: str
     cited_frame_ids: list[str]
-    source: Literal["llm", "fallback"]
+    source: Literal["llm", "rules"]  # rules = the intent router
     llm_model: str | None = None
 
 

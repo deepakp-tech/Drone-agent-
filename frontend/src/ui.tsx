@@ -80,6 +80,7 @@ export const GuardedBadge = () => <Badge tone="low" icon={ShieldAlert} title="AI
 /** "AI" (full model in the tooltip) or "Fallback" for deterministic output. */
 export function SourceBadge({ source, model }: { source: string | null | undefined; model?: string | null }) {
   if (source === "llm") return <Badge tone="ai" icon={Sparkles} title={model ?? "LLM"}>AI</Badge>;
+  if (source === "rules") return <Badge icon={Scale} title="Deterministic intent router">Rules</Badge>;
   return <Badge icon={CircleDashed} title="Deterministic fallback">Fallback</Badge>;
 }
 

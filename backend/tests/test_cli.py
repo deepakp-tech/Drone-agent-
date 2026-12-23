@@ -19,9 +19,9 @@ def test_run_prints_prd_sample_lines_with_source_tags():
 def test_ask_prints_one_line_with_citations():
     r = runner.invoke(app, ["ask", "How many times did the truck come in?"])
     assert r.exit_code == 0
-    assert r.output == "[fallback] Blue Ford F150 came in 2 times: 11:55, 17:30. [frames: f001, f005]\n"
+    assert r.output == "[rules] Blue Ford F150 came in 2 times: 11:55, 17:30. [frames: f001, f005]\n"
     assert runner.invoke(app, ["ask", "Did a helicopter land?"]).output == \
-        "[fallback] I can't answer that from the data.\n"
+        "[rules] I can't answer that from the data.\n"
 
 
 def test_alert_lines_are_tagged_rule():

@@ -63,7 +63,7 @@ export interface FrameDetail {
 export type DiffAlert = Pick<Alert, "rule_id" | "entity_id" | "zone" | "visit_no" | "severity" | "status" | "unverified">;
 export interface Diff { llm: DiffAlert[]; fallback: DiffAlert[]; identical: boolean }
 
-export interface Answer { text: string; cited_frame_ids: string[]; source: "llm" | "fallback"; llm_model: string | null }
+export interface Answer { text: string; cited_frame_ids: string[]; source: "llm" | "rules"; llm_model: string | null }
 
 export interface Detection {
   type: string;
@@ -82,13 +82,13 @@ export interface InjectResult { detections: Detection[]; entities: { entity_id: 
 
 /** GET /eval: written by `make eval` (backend/app/eval.py); {} until it has run. */
 export interface PR { precision: number; recall: number; tp: number; fp: number; fn: number }
-export interface QAItem { question: string; suggested: boolean; llm_ok: boolean; llm_source: "llm" | "fallback"; llm_model: string | null; fallback_ok: boolean; llm_answer: string; fallback_answer: string }
+export interface QAItem { question: string; suggested: boolean; llm_ok: boolean; llm_source: "llm" | "rules"; llm_model: string | null; fallback_ok: boolean; hybrid_ok: boolean; hybrid_source: "llm" | "rules"; llm_answer: string; fallback_answer: string; hybrid_answer: string }
 export interface EvalResults {
   frames: number;
   labelled_detections: number;
   perception: { fields: string[]; llm: Record<string, number>; fallback: Record<string, number> };
   alerts: { expected: number; llm: PR; fallback: PR; oracle: PR };
-  qa: { questions: number; llm: number; fallback: number; items: QAItem[] };
+  qa: { questions: number; llm: number; fallback: number; hybrid: number; wrong: { llm: number; fallback: number; hybrid: number }; items: QAItem[] };
   latency_ms: { perception_llm_p50: number; perception_fallback_p50: number; qa_llm_p50: number; qa_fallback_p50: number };
   llm: { budget: number; live_calls: number; perception_calls: number; qa_calls: number; calls_per_frame: number; llm_detection_share: number; models: Record<string, number> };
 }

@@ -46,6 +46,11 @@ MAX_STEPS = 3
 MAX_ROWS = 40  # rows per tool result shown to the LLM; "count" is always the full count
 EVENT_ARGS = ("type", "subtype", "color", "make", "zone", "text")
 ALERT_KEYS = ("rule_id", "severity", "entity_id", "zone", "status", "message", "occurrences", "frame_ids")
+NOUN_FIELDS = {  # "8 people" must match a field of the same kind; "count" is named after its tool
+    **dict.fromkeys(["people", "persons", "person"], ("people",)), **dict.fromkeys(["vehicles", "vehicle"], ("vehicles",)),
+    **dict.fromkeys(["alerts", "alert"], ("alerts", "get_alerts_count")), "frames": ("frames",),
+    **dict.fromkeys(["events", "detections"], ("get_events_count",)), **dict.fromkeys(["times", "visits"], ("visits",))}
+COUNTED = re.compile(rf"(?<![\w.:-])(\d+)\s+(?:\w+\s+){{0,2}}?({'|'.join(NOUN_FIELDS)})\b", re.IGNORECASE)
 NUM = re.compile(r"(?<![\w.:-])\d+(?:\.\d+)?|(?<=:)\d+")  # not inside ids like f001 or person_1
 QA_SYSTEM = f"""You answer a property owner's question about one day of drone security patrol, using tools.
 Each turn reply with one step: call one tool, or set tool to "answer". Always give all four keys, for example
@@ -81,14 +86,29 @@ class Step(BaseModel):
 
 
 def answer(conn: sqlite3.Connection, question: str, tz: str, llm: LLM | None = None) -> Answer:
-    """Agent first (each step is cached by the LLM layer), then the deterministic router."""
-    if llm:
-        try:
-            if a := _agent(conn, question, tz, llm):
-                return a
-        except LLMUnavailable:
-            pass
-    return answer_fallback(conn, question, tz)
+    """Hybrid: cached agent answer -> router when confident -> agent (live) -> can't answer. No LLM: router."""
+    routed, confident = route(conn, question, tz)
+    if llm is None:
+        return routed
+    cached = LLM([], 0)
+    cached.cache = llm.cache  # same answers, no provider: a step not in the cache raises LLMUnavailable
+    if a := _try_agent(conn, question, tz, cached):
+        return a
+    if confident:
+        return routed
+    return _try_agent(conn, question, tz, llm) or _answer(CANT)
+
+
+def ask_agent(conn: sqlite3.Connection, question: str, tz: str, llm: LLM) -> Answer:
+    """The agent alone, router answer when it fails (the eval's agent column)."""
+    return _try_agent(conn, question, tz, llm) or answer_fallback(conn, question, tz)
+
+
+def _try_agent(conn: sqlite3.Connection, question: str, tz: str, llm: LLM) -> Answer | None:
+    try:
+        return _agent(conn, question, tz, llm)
+    except LLMUnavailable:
+        return None
 
 
 def _agent(conn: sqlite3.Connection, question: str, tz: str, llm: LLM) -> Answer | None:
@@ -116,9 +136,20 @@ def _checked(s: Step, question: str, steps: list[dict], ids: set[str], name: str
     allowed = {float(n) for n in NUM.findall(json.dumps(steps) + " " + question)}
     stats = any(st["call"]["tool"] == "summary_stats" for st in steps)
     if (not steps or not text or not set(s.cited_frame_ids) <= ids or not (s.cited_frame_ids or stats)
-            or any(float(n) not in allowed for n in NUM.findall(text))):
+            or any(float(n) not in allowed for n in NUM.findall(text)) or not _counts_match(text, steps)):
         return None
     return Answer(text=text, cited_frame_ids=list(dict.fromkeys(s.cited_frame_ids)), source="llm", llm_model=name)
+
+
+def _counts_match(text: str, steps: list[dict]) -> bool:
+    """Each "<number> <noun>" in the answer equals a top-level tool field of that kind (people, alerts, visits...)."""
+    fields: dict[str, set[float]] = {}
+    for st in steps:
+        for k, v in st["result"].items():
+            if isinstance(v, int | float):
+                fields.setdefault(f"{st['call']['tool']}_count" if k == "count" else k, set()).add(float(v))
+    return all(any(float(n) in fields.get(f, set()) for f in NOUN_FIELDS[noun.lower()])
+               for n, noun in COUNTED.findall(text))
 
 
 def _tool(conn: sqlite3.Connection, s: Step, tz: str) -> tuple[dict, set[str]]:
@@ -139,7 +170,7 @@ def _tool(conn: sqlite3.Connection, s: Step, tz: str) -> tuple[dict, set[str]]:
 
 
 def _answer(text: str, cited: list[str] | None = None) -> Answer:
-    return Answer(text=text, cited_frame_ids=cited or [], source="fallback")
+    return Answer(text=text, cited_frame_ids=cited or [], source="rules")
 
 
 def _time(ts: str, tz: str) -> str:
@@ -162,32 +193,38 @@ def _slots(q: str, words: list[str], objs: dict[str, list[str]]) -> dict[str, st
 
 
 def answer_fallback(conn: sqlite3.Connection, question: str, tz: str) -> Answer:
+    return route(conn, question, tz)[0]
+
+
+def route(conn: sqlite3.Connection, question: str, tz: str) -> tuple[Answer, bool]:
+    """Intent router. confident: a known intent that used every slot it matched (so the hybrid may skip the LLM)."""
     q = normalise(question)
     words = re.findall(r"[a-z0-9]+", q)
     slots = _slots(q, words, list_objects(conn))
-    if "alert" in q:
+    if "alert" in q:  # the alerts intent filters by severity only: a zone or object slot would be ignored
         sev = next((s for s in ("HIGH", "MEDIUM", "LOW") if s.lower() in words), None)
         rows = get_alerts(conn, severity=sev)
         text = "; ".join(f"{a['message']} ({_time(a['first_ts'], tz)})" for a in rows)
         return _answer(f"{len(rows)} {sev + ' ' if sev else ''}alerts: {text}.",
-                       [a["frame_ids"][0] for a in rows if a["frame_ids"]])
+                       [a["frame_ids"][0] for a in rows if a["frame_ids"]]), not slots
     if "summar" in q:
-        return _answer(_summary_template(summary_stats(conn)))
+        return _answer(_summary_template(summary_stats(conn))), True
     if "object" in q:
-        return _objects(get_events(conn, limit=ALL))
+        return _objects(get_events(conn, limit=ALL)), True
     rows = get_events(conn, **slots, limit=ALL) if slots else []
     if not rows:
-        return _answer(CANT)
-    if re.search(r"how (many|often)", q):
+        return _answer(CANT), False
+    if re.search(r"how (many|often)", q):  # visits per entity: an answer only when the slots name one entity
         counts = [count_visits(conn, eid) for eid in dict.fromkeys(r["entity_id"] for r in rows)]
         text = " ".join(f"{describe(c['signature'])} came in {c['visits']} times: "
                         f"{', '.join(_time(t, tz) for t in c['start_ts'])}." for c in counts)
-        return _answer(text, [f for c in counts for f in c["frame_ids"]])
+        return _answer(text, [f for c in counts for f in c["frame_ids"]]), len(counts) == 1
     if EVENT_WORDS & set(words):
         label = " ".join(slots[k] for k in ("color", "make", "subtype", "type") if k in slots)
         text = ", ".join(f"{_time(r['ts'], tz)} {zone_name(r['zone'])}" for r in rows)
-        return _answer(f"{len(rows)} {label + ' ' if label else ''}events: {text}.", [r["frame_id"] for r in rows])
-    return _answer(CANT)
+        return _answer(f"{len(rows)} {label + ' ' if label else ''}events: {text}.",
+                       [r["frame_id"] for r in rows]), True
+    return _answer(CANT), False
 
 
 def summarise(conn: sqlite3.Connection, llm: LLM | None = None) -> Summary:

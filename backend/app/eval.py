@@ -20,7 +20,7 @@ from typing import Annotated, Any
 import typer
 from dotenv import load_dotenv
 
-from app.agent import CANT, SUGGESTED, answer, answer_fallback
+from app.agent import CANT, SUGGESTED, answer, answer_fallback, ask_agent
 from app.config import Config, load_config
 from app.db import connect
 from app.llm import CACHE, LLM, make_llm
@@ -105,7 +105,7 @@ def alert_scores(got: Counter, expected: list[dict]) -> dict[str, float]:
 
 
 def qa(cfg: Config, llm: LLM) -> list[dict]:
-    """Agent (cache, then live within budget) on the LLM-run index vs the router on the rules-only index."""
+    """Agent (cache, then live within budget) and the hybrid /ask on the LLM-run index; router on the rules-only one."""
     tz, dbs = cfg.property.timezone, {"llm": connect(), "fallback": connect()}
     run_scenario(DATA / "scenario.json", cfg, dbs["llm"], LLM([], 0, CACHE))  # cache only, as the API does
     run_scenario(DATA / "scenario.json", cfg, dbs["fallback"])
@@ -113,15 +113,16 @@ def qa(cfg: Config, llm: LLM) -> list[dict]:
     items = []
     for q, pattern in QUESTIONS:
         t0 = time.perf_counter()
-        a = answer(dbs["llm"], q, tz, llm)
+        a = ask_agent(dbs["llm"], q, tz, llm)
         t1 = time.perf_counter()
         f = answer_fallback(dbs["fallback"], q, tz)
         ms = [(t1 - t0) * 1000, (time.perf_counter() - t1) * 1000]
-        ok = [(a.text == CANT) if pattern is None else
-              (x.text != CANT and bool(re.search(pattern, x.text, re.IGNORECASE | re.DOTALL)) and set(x.cited_frame_ids) <= frames)
-              for x in (a, f)]
+        h = answer(dbs["llm"], q, tz, llm)  # after the agent: its steps are cached, so no extra live calls
+        ok = [(x.text == CANT) if pattern is None else (x.text != CANT and set(x.cited_frame_ids) <= frames
+              and bool(re.search(pattern, x.text, re.IGNORECASE | re.DOTALL))) for x in (a, f, h)]
         items.append({"question": q, "suggested": q in SUGGESTED, "llm_ok": ok[0], "llm_source": a.source,
-                      "llm_model": a.llm_model, "fallback_ok": ok[1], "llm_answer": a.text, "fallback_answer": f.text,
+                      "llm_model": a.llm_model, "fallback_ok": ok[1], "hybrid_ok": ok[2], "hybrid_source": h.source,
+                      "llm_answer": a.text, "fallback_answer": f.text, "hybrid_answer": h.text,
                       "llm_ms": ms[0], "fallback_ms": ms[1]})
     return items
 
@@ -145,8 +146,10 @@ def evaluate(cfg: Config, llm: LLM) -> dict:
                        **{m: perception(runs[m][0], labels["frames"]) for m in ("llm", "fallback")}},
         "alerts": {"expected": len(labels["alerts"]),
                    **{m: alert_scores(runs[m][1], labels["alerts"]) for m in ("llm", "fallback", "oracle")}},
-        "qa": {"questions": len(items), "llm": round(sum(i["llm_ok"] for i in items) / len(items), 3),
-               "fallback": round(sum(i["fallback_ok"] for i in items) / len(items), 3), "items": items},
+        "qa": {"questions": len(items), **{m: round(sum(i[f"{m}_ok"] for i in items) / len(items), 3)
+                                           for m in ("llm", "fallback", "hybrid")},
+               "wrong": {m: sum(not i[f"{m}_ok"] and i[f"{m}_answer"] != CANT for i in items)  # answered, but wrong
+                         for m in ("llm", "fallback", "hybrid")}, "items": items},
         "latency_ms": {"perception_llm_p50": p50(runs["llm"][2]), "perception_fallback_p50": p50(runs["fallback"][2]),
                        "qa_llm_p50": p50([i["llm_ms"] for i in items]), "qa_fallback_p50": p50([i["fallback_ms"] for i in items])},
         "llm": {"budget": llm.budget, "live_calls": llm.calls, "perception_calls": perception_calls,
@@ -164,6 +167,9 @@ def main(offline: Annotated[bool, typer.Option(help="Cache only, no provider cal
     llm = LLM([], budget, CACHE) if offline else make_llm(cfg.perception, write_cache=True)  # client waits out RPM 429s
     llm.budget = budget
     r = evaluate(cfg, llm)
+    if offline and OUT.exists():  # a re-score: latency and call counts stay those of the last live run
+        last = json.loads(OUT.read_text())
+        r |= {k: last[k] for k in ("latency_ms", "llm")} | {"rescored_offline": True}
     OUT.write_text(json.dumps(r, indent=1) + "\n")
     p, a = r["perception"], r["alerts"]
     typer.echo("| field | LLM | regex |\n|---|---|---|")
@@ -171,7 +177,7 @@ def main(offline: Annotated[bool, typer.Option(help="Cache only, no provider cal
         typer.echo(f"| {f} | {p['llm'][f]:.2f} | {p['fallback'][f]:.2f} |")
     for m in ("llm", "fallback", "oracle"):
         typer.echo(f"alerts {m}: precision {a[m]['precision']:.2f} recall {a[m]['recall']:.2f}")
-    typer.echo(f"Q&A: agent {r['qa']['llm']:.2f}, router {r['qa']['fallback']:.2f}; live calls {r['llm']['live_calls']}")
+    typer.echo(f"Q&A: agent {r['qa']['llm']:.2f}, router {r['qa']['fallback']:.2f}, hybrid {r['qa']['hybrid']:.2f}")
 
 
 if __name__ == "__main__":

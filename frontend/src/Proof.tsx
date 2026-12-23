@@ -80,7 +80,7 @@ function Scorecard({ r }: { r: EvalResults }) {
   const outcomes = [
     { name: "Alert precision", llm: a.llm.precision, regex: a.fallback.precision },
     { name: "Alert recall", llm: a.llm.recall, regex: a.fallback.recall },
-    { name: "Q&A accuracy", llm: qa.llm, regex: qa.fallback },
+    { name: "Q&A accuracy", llm: qa.llm, regex: qa.fallback, hybrid: qa.hybrid },
   ];
   return (
     <div className="flex flex-col gap-5 p-4">
@@ -102,11 +102,12 @@ function Scorecard({ r }: { r: EvalResults }) {
         </section>
       </div>
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-muted">Questions (agent {pct(qa.llm)}, router {pct(qa.fallback)})</h3>
-        <MiniTable head={["Question", "Agent", "Router"]} rows={qa.items.map((i) => [
+        <h3 className="mb-2 text-xs font-semibold text-muted">Questions: router {pct(qa.fallback)} · agent {pct(qa.llm)} · hybrid {pct(qa.hybrid)}; answered but wrong: {qa.wrong.fallback} · {qa.wrong.llm} · {qa.wrong.hybrid}</h3>
+        <MiniTable head={["Question", "Router", "Agent", "Hybrid (/ask)"]} rows={qa.items.map((i) => [
           i.question + (i.suggested ? "" : " *"),
-          <span key="a" className="inline-flex items-center gap-1.5"><Ok ok={i.llm_ok} /><SourceBadge source={i.llm_source} model={i.llm_model} /></span>,
           <Ok key="f" ok={i.fallback_ok} />,
+          <span key="a" className="inline-flex items-center gap-1.5"><Ok ok={i.llm_ok} /><SourceBadge source={i.llm_source} model={i.llm_model} /></span>,
+          <span key="h" className="inline-flex items-center gap-1.5"><Ok ok={i.hybrid_ok} /><SourceBadge source={i.hybrid_source} /></span>,
         ])} />
         <p className="mt-1 text-xs text-muted">* not one of the suggested questions</p>
       </section>
@@ -118,7 +119,7 @@ function Scorecard({ r }: { r: EvalResults }) {
   );
 }
 
-function Bars({ data }: { data: { name: string; llm: number; regex: number }[] }) {
+function Bars({ data }: { data: { name: string; llm: number; regex: number; hybrid?: number }[] }) {
   return (
     <div className="h-56">
       <ResponsiveContainer>
@@ -127,9 +128,10 @@ function Bars({ data }: { data: { name: string; llm: number; regex: number }[] }
           <XAxis dataKey="name" stroke={tok("muted")} fontSize={11} interval={0} />
           <YAxis domain={[0, 1]} tickFormatter={pct} stroke={tok("muted")} fontSize={11} width={40} />
           <Tooltip formatter={(v) => pct(Number(v))} contentStyle={{ background: tok("surface"), border: `1px solid ${tok("line")}`, color: tok("fg") }} cursor={{ fill: tok("raised") }} />
-          <Legend formatter={(v) => <span style={{ color: tok("fg") }}>{v}</span>} wrapperStyle={{ fontSize: 12 }} />
+          <Legend itemSorter={(i) => ["llm", "regex", "hybrid"].indexOf(String(i.dataKey))} formatter={(v) => <span style={{ color: tok("fg") }}>{v}</span>} wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="llm" name="LLM" fill={tok("series-1")} radius={[4, 4, 0, 0]} maxBarSize={22} />
           <Bar dataKey="regex" name="Regex / router" fill={tok("series-2")} radius={[4, 4, 0, 0]} maxBarSize={22} />
+          {data.some((d) => d.hybrid != null) && <Bar dataKey="hybrid" name="Hybrid (/ask)" fill={tok("series-3")} radius={[4, 4, 0, 0]} maxBarSize={22} />}
         </BarChart>
       </ResponsiveContainer>
     </div>
