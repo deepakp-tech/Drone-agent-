@@ -1,6 +1,6 @@
 import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
-import type { Alert, Captions, Feed, Health, Mode, Severity, Summary } from "./types";
+import type { Alert, Captions, Feed, Health, Mode, Severity, Summary, Tracks } from "./types";
 import { ICON, ICON_BTN, Modal, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { opsMin, opsOf, usePlayer, type Player } from "./player";
 import Live from "./Live";
@@ -9,6 +9,7 @@ import Rail from "./Rail";
 import Logo from "./Logo";
 import Proof from "./Proof";
 import Simulator from "./Simulator";
+import { boxesNote } from "./VideoPanel";
 
 const TABS: [string, string, LucideIcon][] = [["live", "Live", Radio], ["explorer", "Explorer", Search], ["simulator", "Simulator", FlaskConical], ["proof", "Proof & Scorecard", ShieldCheck]];
 const LINK = new URLSearchParams(location.search); // deep link ?alert=<id>&t=<HH:MM>&tab=<tab>; unknown values are ignored
@@ -110,7 +111,7 @@ function StatusStrip({ player, mode, setMode, feed, setFeed, bell }: StripProps)
   const t = player.telemetry;
   const dot = health.loading ? "animate-pulse bg-low" : health.error ? "bg-high" : health.data?.llm_available ? "bg-ok" : "bg-medium";
   return (
-    <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm">
+    <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm">
       <div className="flex items-center gap-2">
         <Logo />
         <h1 className="font-semibold text-fg">Drone Security Analyst</h1>
@@ -182,7 +183,7 @@ const ABOUT: [string, string[]][] = [
     "A 24-second aerial clip (seconds 10 to 34) of a truck at a warehouse entrance.",
     "Each second of video became one frame description, captioned once, offline; nothing is captioned while the app runs. The same pipeline and rules then process those descriptions.",
     "Simulation assumption: clip mapped to Warehouse back at night so after-hours rules apply.",
-    "Clip frames carry tracker-style ids, as a real detector+tracker would provide, so the truck, the forklift and each car stay one vehicle across frames and alert once.",
+    "Boxes from Gemini vision (offline), ids from a simple IoU tracker: each tracked object alerts once. A box the tracker loses (camera pan, a car driving past) gets a new id.",
   ]],
   ["Rules decide", [
     "Every alert comes from a fixed rule in rules.yaml: loitering, after-hours presence, repeat vehicle, unknown vehicle in a restricted zone, low battery, altitude out of band, telemetry gap.",
@@ -211,6 +212,7 @@ const CLIP_URL = "https://www.pexels.com/video/aerial-view-of-truck-at-warehouse
 function About() {
   const [open, setOpen] = useState(false);
   const caps = useLoad<Captions>("/clip/captions.json");
+  const tracks = useLoad<Tracks>("/clip/tracks.json");
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label="About the data" title="About the data"
@@ -222,6 +224,7 @@ function About() {
             <ul className="list-disc space-y-1 pl-5">
               {items.map((t) => <li key={t}>{t}</li>)}
               <li>Captions generated offline by {caps.data?.model ?? "Gemini"}.</li>
+              <li>{boxesNote(tracks.data?.model)} The boxes, not the captions, feed perception for this feed. The restricted outline is hand-set.</li>
               <li>Video: <a href={CLIP_URL} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">“Aerial View of Truck at Warehouse Entrance”</a> by{" "}
                 <a href="https://www.pexels.com/@domicreativo/" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">Michael Rocha Mendez</a> on Pexels (free licence).</li>
             </ul>

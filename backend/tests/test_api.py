@@ -175,15 +175,16 @@ def test_clip_feed_same_pipeline():
     rows = client.get("/frames", params=p).json()
     assert rows and {r["zone"] for r in rows} == {"warehouse_back"} and all(r["frame_id"].startswith("c") for r in rows)
     assert client.get(f"/frames/{rows[0]['frame_id']}", params=p).json()["description"]
-    for m in ("fallback", "llm"):  # tracker ids: one alert per rule per real object, never an untracked split
+    tracks = {o["track_id"] for f in json.loads(api.SCENARIOS["clip"].read_text())["frames"] for o in f["objects"]}
+    for m in ("fallback", "llm"):  # vision boxes + IoU tracker ids: one alert per rule per tracked object
         keys = [(a["rule_id"], a["entity_id"]) for a in client.get("/alerts", params={**p, "mode": m}).json()]
-        assert len(keys) == len(set(keys)) and not any(e.startswith("auto_") for _, e in keys)
-        assert ("after_hours_presence", "vehicle_1") in keys and ("unknown_vehicle_restricted", "vehicle_1") in keys
+        assert len(keys) == len(set(keys)) and {e for _, e in keys} <= tracks
+        assert ("after_hours_presence", "truck_1") in keys and ("unknown_vehicle_restricted", "truck_1") in keys
     assert any(e["kind"] == "alert" for e in client.get("/events", params=p).json())
     assert client.get("/summary", params=p).json()["text"]
     assert client.post("/ask", json={"question": "What objects were in the video?", **p}).json()["text"]
-    d = client.get("/diff", params={"feed": "clip"}).json()  # real captions: LLM and regex perception may differ
-    assert d["fallback"] and {a["zone"] for a in d["fallback"]} == {"warehouse_back"}
+    d = client.get("/diff", params={"feed": "clip"}).json()  # boxes, not text: the LLM cannot change clip alerts
+    assert d["identical"] and {a["zone"] for a in d["fallback"]} == {"warehouse_back"}
 
 
 def test_sim_feed_is_default():

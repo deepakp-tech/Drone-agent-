@@ -1,6 +1,9 @@
 // Hand-written from real responses of the local API (curl), not generated.
 export type Mode = "llm" | "fallback";
 export type Feed = "sim" | "clip"; // simulated day, or the captioned real clip
+export interface TrackedBox { label: string; color: string | null; box: [number, number, number, number]; confidence: number; track_id: string }
+export interface Tracks { model: string; frames: { t: number; objects: TrackedBox[] }[] }
+export interface ClipOverlay { zone: string; label: string; polygon: [number, number][] }
 export interface Captions { model: string; frames: { t: number; file: string; caption: string; model: string }[] }
 export type Severity = "LOW" | "MEDIUM" | "HIGH";
 export type Flag = boolean | 0 | 1; // DB rows (/alerts, /diff) give 0|1; SSE and /inject payloads give booleans

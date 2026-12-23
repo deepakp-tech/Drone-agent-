@@ -1,0 +1,967 @@
+{
+ "frames": [
+  {
+   "t": 0,
+   "file": "001.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "An aerial view shows three cars parked on the street next to a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      138,
+      450,
+      597,
+      705
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      711,
+      155,
+      815
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      852,
+      112,
+      949
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 1,
+   "file": "002.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "An aerial drone view shows a white flatbed truck parked near a building while two white cars drive on the asphalt road.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      151,
+      451,
+      622,
+      712
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      146,
+      730,
+      401,
+      865
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      712,
+      169,
+      827
+     ],
+     "confidence": 0.93
+    }
+   ]
+  },
+  {
+   "t": 2,
+   "file": "003.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A flatbed truck and multiple cars are parked on the street next to a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      172,
+      447,
+      639,
+      708
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      469,
+      560,
+      820,
+      735
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      712,
+      178,
+      822
+     ],
+     "confidence": 0.92
+    }
+   ]
+  },
+  {
+   "t": 3,
+   "file": "004.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck is parked near a warehouse entrance alongside a road with white cars.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      174,
+      421,
+      650,
+      706
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      712,
+      178,
+      824
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      917,
+      417,
+      999,
+      532
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 4,
+   "file": "005.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck parked near a warehouse alongside two cars on the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      178,
+      442,
+      646,
+      704
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      711,
+      180,
+      818
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      774,
+      33,
+      856
+     ],
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "t": 5,
+   "file": "006.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "An aerial drone view shows a white flatbed truck parked near a warehouse alongside parked cars.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      179,
+      440,
+      646,
+      703
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      708,
+      187,
+      821
+     ],
+     "confidence": 0.91
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      807,
+      36,
+      856
+     ],
+     "confidence": 0.82
+    }
+   ]
+  },
+  {
+   "t": 6,
+   "file": "007.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck parked near a warehouse on a street, with a white car nearby.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      180,
+      436,
+      650,
+      699
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      1,
+      703,
+      185,
+      815
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      781,
+      35,
+      848
+     ],
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "t": 7,
+   "file": "008.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white truck and a white car are parked on a street near a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      181,
+      431,
+      650,
+      686
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      701,
+      183,
+      816
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 8,
+   "file": "009.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck parked near a building and cars parked on the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      179,
+      426,
+      650,
+      688
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      1,
+      696,
+      184,
+      808
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      778,
+      30,
+      843
+     ],
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "t": 9,
+   "file": "010.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white car and a flatbed truck are parked on the asphalt road outside a warehouse facility.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      178,
+      417,
+      650,
+      683
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      694,
+      186,
+      804
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 10,
+   "file": "011.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck parked near a building alongside a road with another parked car visible.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      159,
+      412,
+      638,
+      680
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      688,
+      168,
+      802
+     ],
+     "confidence": 0.92
+    }
+   ]
+  },
+  {
+   "t": 11,
+   "file": "012.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white truck and a white car are parked on a street near a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      152,
+      401,
+      626,
+      674
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      686,
+      155,
+      804
+     ],
+     "confidence": 0.93
+    }
+   ]
+  },
+  {
+   "t": 12,
+   "file": "013.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck and a white car are parked on a paved street beside a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      151,
+      401,
+      630,
+      680
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      694,
+      169,
+      810
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 13,
+   "file": "014.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "An aerial drone view shows a white flatbed truck parked near a building and two white cars on the asphalt road.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      161,
+      417,
+      630,
+      706
+     ],
+     "confidence": 0.98
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      728,
+      183,
+      850
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "silver",
+     "box_2d": [
+      874,
+      489,
+      999,
+      638
+     ],
+     "confidence": 0.91
+    }
+   ]
+  },
+  {
+   "t": 14,
+   "file": "015.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "An aerial drone view shows a flatbed truck parked outside a building and three cars on the adjacent street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      168,
+      462,
+      630,
+      752
+     ],
+     "confidence": 0.98
+    },
+    {
+     "label": "car",
+     "color": "gray",
+     "box_2d": [
+      483,
+      701,
+      796,
+      896
+     ],
+     "confidence": 0.98
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      25,
+      788,
+      209,
+      921
+     ],
+     "confidence": 0.98
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      883,
+      64,
+      990
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 15,
+   "file": "016.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck parked near a building while other cars are on the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      182,
+      508,
+      642,
+      818
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      48,
+      847,
+      237,
+      988
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      955,
+      87,
+      1000
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "grey",
+     "box_2d": [
+      326,
+      966,
+      451,
+      1000
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 16,
+   "file": "017.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck and a white car are parked on the street next to a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      181,
+      517,
+      642,
+      829
+     ],
+     "confidence": 0.98
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      48,
+      856,
+      240,
+      995
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 17,
+   "file": "018.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck and a white car are parked outside a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      183,
+      508,
+      646,
+      819
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      42,
+      842,
+      233,
+      977
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      946,
+      75,
+      1000
+     ],
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "t": 18,
+   "file": "019.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white flatbed truck and a white car are parked outside a building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      188,
+      513,
+      658,
+      814
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      46,
+      846,
+      240,
+      986
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      948,
+      83,
+      1000
+     ],
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "t": 19,
+   "file": "020.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "An aerial drone view shows a white truck parked next to a building and cars on the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      211,
+      480,
+      699,
+      831
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      63,
+      853,
+      263,
+      994
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      0,
+      959,
+      93,
+      1000
+     ],
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "t": 20,
+   "file": "021.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A white car and a white truck are parked near a warehouse.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      226,
+      482,
+      755,
+      847
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      75,
+      874,
+      277,
+      999
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 21,
+   "file": "022.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A forklift carrying a bright green cargo item near a warehouse with a flatbed truck parked outside.",
+   "objects": [
+    {
+     "label": "forklift",
+     "color": "yellow",
+     "box_2d": [
+      146,
+      477,
+      458,
+      654
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      235,
+      524,
+      810,
+      885
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      63,
+      897,
+      287,
+      1000
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "t": 22,
+   "file": "023.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A yellow forklift carries a green panel near a white flatbed truck outside a warehouse.",
+   "objects": [
+    {
+     "label": "forklift",
+     "color": "yellow",
+     "box_2d": [
+      267,
+      477,
+      597,
+      700
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      307,
+      521,
+      966,
+      922
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      148,
+      923,
+      355,
+      1000
+     ],
+     "confidence": 0.85
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      443,
+      975,
+      551,
+      1000
+     ],
+     "confidence": 0.7
+    }
+   ]
+  },
+  {
+   "t": 23,
+   "file": "024.jpg",
+   "model": "gemini-3.5-flash-lite",
+   "caption": "A yellow forklift carrying a green crate near a truck parked outside a warehouse.",
+   "objects": [
+    {
+     "label": "forklift",
+     "color": "yellow",
+     "box_2d": [
+      337,
+      483,
+      650,
+      663
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "truck",
+     "color": "white",
+     "box_2d": [
+      333,
+      467,
+      994,
+      981
+     ],
+     "confidence": 0.95
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      229,
+      967,
+      362,
+      1000
+     ],
+     "confidence": 0.88
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box_2d": [
+      631,
+      819,
+      998,
+      1000
+     ],
+     "confidence": 0.92
+    },
+    {
+     "label": "person",
+     "color": null,
+     "box_2d": [
+      425,
+      539,
+      492,
+      577
+     ],
+     "confidence": 0.72
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite"
+}

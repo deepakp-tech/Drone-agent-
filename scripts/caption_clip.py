@@ -2,7 +2,8 @@
 
   python scripts/caption_clip.py --one       # one test call on frame 001: caption + latency, writes nothing
   python scripts/caption_clip.py             # caption every frame -> captions.json (cached: done frames skipped)
-  python scripts/caption_clip.py --scenario  # captions.json -> scenario_clip.json (no network)
+  python scripts/caption_clip.py --scenario  # captions.json -> scenario_clip.json (no network); then
+                                             # detect_clip.py --scenario adds boxes and track ids
 
 Key GEMINI_API_KEY (env or .env); model GEMINI_MODEL; FALLBACK_MODEL on HTTP 429 (or 503 after retries). Stdlib HTTP, no new dependency.
 """
@@ -10,7 +11,6 @@ Key GEMINI_API_KEY (env or .env); model GEMINI_MODEL; FALLBACK_MODEL on HTTP 429
 import base64
 import json
 import os
-import re
 import sys
 import threading
 import time
@@ -19,6 +19,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 
@@ -34,28 +35,36 @@ PROMPT = ("Describe this aerial drone frame in ONE factual sentence of at most 2
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
-def caption(jpg: Path, model: str, key: str) -> str:
-    body = {"contents": [{"parts": [{"text": PROMPT}, {"inline_data": {
+def caption(jpg: Path, model: str, key: str, prompt: str = PROMPT, json_out: bool = False, timeout: float = 30) -> str:
+    """One frame, one call. json_out: ask for a JSON response (detect_clip.py); returns the raw text."""
+    gen = {"temperature": 0, **({"responseMimeType": "application/json"} if json_out else {})}
+    body = {"contents": [{"parts": [{"text": prompt}, {"inline_data": {
         "mime_type": "image/jpeg", "data": base64.b64encode(jpg.read_bytes()).decode()}}]}],
-        "generationConfig": {"temperature": 0}}
+        "generationConfig": gen}
     req = urllib.request.Request(URL.format(model=model), json.dumps(body).encode(),
                                  {"content-type": "application/json", "x-goog-api-key": key})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         out = json.load(r)
-    return " ".join(out["candidates"][0]["content"]["parts"][0]["text"].split())
+    text = out["candidates"][0]["content"]["parts"][0]["text"]
+    return text if json_out else " ".join(text.split())
 
 
-def caption_with_fallback(jpg: Path, models: list[str], key: str) -> tuple[str, str]:
+def caption_with_fallback(jpg: Path, models: list[str], key: str, **kw: Any) -> tuple[str, str]:
+    """2 retries on a timeout or a 503, then the next model (also on a 429); kw goes to caption()."""
     for i, model in enumerate(models):
         try:
-            for attempt in range(3):  # 2 retries on a timeout or a 503 (overloaded), 5 s apart
+            for attempt in range(3):  # 5 s apart
                 try:
-                    return caption(jpg, model, key), model
+                    return caption(jpg, model, key, **kw), model
                 except (TimeoutError, urllib.error.HTTPError) as e:
                     if attempt == 2 or (isinstance(e, urllib.error.HTTPError) and e.code != 503):
                         raise
                     print(f"{model}: {e}, retrying", file=sys.stderr, flush=True)
                     time.sleep(5)
+        except TimeoutError as e:
+            if i == len(models) - 1:
+                raise SystemExit(f"{model}: timed out 3 times") from e
+            print(f"{model}: timed out, trying {models[i + 1]}", file=sys.stderr, flush=True)
         except urllib.error.HTTPError as e:
             if e.code not in (429, 503) or i == len(models) - 1:
                 raise SystemExit(f"{model}: HTTP {e.code} {e.read()[:300]!r}") from e
@@ -63,32 +72,10 @@ def caption_with_fallback(jpg: Path, models: list[str], key: str) -> tuple[str, 
     raise AssertionError
 
 
-MENTION = re.compile(r"\b(?:(two) )?(?:(white|silver|grey|gray)(?: and (grey|gray))? )?(truck|forklift|cars?|person)\b")
-
-
-def track_ids(caption: str) -> list[str]:
-    """Tracker-style ids, as a real detector+tracker would provide, one per real object in the clip: the flatbed
-    truck vehicle_1, the forklift vehicle_2, the two parked white cars vehicle_3/4, the passing silver car
-    vehicle_5, the forklift driver person_1. Listed in mention order, because perception attaches ids to
-    detections of the id's type in order."""
-    ids: list[str] = []
-    for two, color, color2, noun in MENTION.findall(caption):
-        if noun in ("truck", "forklift", "person"):
-            ids.append({"truck": "vehicle_1", "forklift": "vehicle_2", "person": "person_1"}[noun])
-            continue
-        for c in [x for x in (color, color2) if x] or ["white"]:  # an uncoloured car is one of the parked ones
-            n = 2 if c == "white" and (two or noun == "cars") else 1
-            for _ in range(n):
-                car = "vehicle_5" if c != "white" else "vehicle_3" if "vehicle_3" not in ids else "vehicle_4"
-                ids += [] if car in ids else [car]
-    return ids
-
-
 def write_scenario() -> None:
     caps = json.loads(CAPTIONS.read_text())["frames"]
     iso = lambda t: (NIGHT_START + timedelta(seconds=t)).isoformat()
-    frames = [{"frame_id": f"c{c['t']:03d}", "ts": iso(c["t"]), "description": c["caption"],
-               "track_ids": track_ids(c["caption"])} for c in caps]
+    frames = [{"frame_id": f"c{c['t']:03d}", "ts": iso(c["t"]), "description": c["caption"]} for c in caps]
     telemetry = [{"ts": iso(t), "zone": ZONE, "altitude": 40, "battery": 90, "state": "patrolling"}
                  for t in range(-1, caps[-1]["t"] + 1)]  # one reading before the first frame, then every second
     SCENARIO.write_text(json.dumps({"frames": frames, "telemetry": telemetry}, indent=1) + "\n")
