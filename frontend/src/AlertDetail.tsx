@@ -1,6 +1,6 @@
 // One alert in the rail: what to do, why, which rule, its timeline, coverage and evidence frames.
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, Bell, Check, CheckCircle2, ChevronDown, Circle, Eye, EyeOff, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowLeft, Bell, Check, CheckCircle2, ChevronDown, Circle, Eye, EyeOff, FileText, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
 import { get } from "./api";
 import type { Alert, AlertContext, Feed, FrameDetail, Mode } from "./types";
 import { clipThumb } from "./VideoPanel";
@@ -147,7 +147,9 @@ function TimelineRow({ e }: { e: AlertEv }) {
   const [Icon, label, tone] =
     e.kind === "alert" ? [Bell, `Raised ${SEV[e.payload.severity].label.toLowerCase()}`, SEV[e.payload.severity].text]
     : e.kind === "resolved" ? [CheckCircle2, "Resolved", "text-ok"]
-    : e.kind === "enriched" ? [Sparkles, "Explained by triage", "text-ai"]
+    : e.kind === "enriched" ? (e.payload.enrichment_source === "llm"
+      ? [Sparkles, `Explained by AI (${e.payload.enrichment_model ?? "LLM"})`, "text-ai"]
+      : [FileText, "Template explanation (fallback)", "text-muted"])
     : e.escalated ? [TrendingUp, `Escalated to ${SEV[e.payload.severity].label.toLowerCase()}`, SEV[e.payload.severity].text]
     : [RefreshCw, "Re-notified", "text-muted"];
   return (
