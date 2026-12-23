@@ -10,6 +10,7 @@ Key GEMINI_API_KEY (env or .env); model GEMINI_MODEL; FALLBACK_MODEL on HTTP 429
 import base64
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -65,7 +66,11 @@ def caption_with_fallback(jpg: Path, models: list[str], key: str) -> tuple[str, 
 def write_scenario() -> None:
     caps = json.loads(CAPTIONS.read_text())["frames"]
     iso = lambda t: (NIGHT_START + timedelta(seconds=t)).isoformat()
-    frames = [{"frame_id": f"c{c['t']:03d}", "ts": iso(c["t"]), "description": c["caption"]} for c in caps]
+    # Tracker-style ids, as a real detector+tracker would provide: the one truck is in every frame; the one
+    # person only where a caption names a person.
+    frames = [{"frame_id": f"c{c['t']:03d}", "ts": iso(c["t"]), "description": c["caption"],
+               "track_ids": ["vehicle_1"] + (["person_1"] if re.search(r"\bperson\b", c["caption"]) else [])}
+              for c in caps]
     telemetry = [{"ts": iso(t), "zone": ZONE, "altitude": 40, "battery": 90, "state": "patrolling"}
                  for t in range(-1, caps[-1]["t"] + 1)]  # one reading before the first frame, then every second
     SCENARIO.write_text(json.dumps({"frames": frames, "telemetry": telemetry}, indent=1) + "\n")

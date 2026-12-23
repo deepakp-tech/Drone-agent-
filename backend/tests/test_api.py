@@ -175,8 +175,8 @@ def test_clip_feed_same_pipeline():
     rows = client.get("/frames", params=p).json()
     assert rows and {r["zone"] for r in rows} == {"warehouse_back"} and all(r["frame_id"].startswith("c") for r in rows)
     assert client.get(f"/frames/{rows[0]['frame_id']}", params=p).json()["description"]
-    rules = {a["rule_id"] for a in client.get("/alerts", params=p).json()}
-    assert "after_hours_presence" in rules
+    truck = sorted((a["rule_id"], a["severity"]) for a in client.get("/alerts", params=p).json() if a["entity_id"] == "vehicle_1")
+    assert truck == [("after_hours_presence", "HIGH"), ("unknown_vehicle_restricted", "MEDIUM")]  # tracker id: one truck
     assert any(e["kind"] == "alert" for e in client.get("/events", params=p).json())
     assert client.get("/summary", params=p).json()["text"]
     assert client.post("/ask", json={"question": "What objects were in the video?", **p}).json()["text"]
