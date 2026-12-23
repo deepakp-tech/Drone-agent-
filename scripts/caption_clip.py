@@ -63,14 +63,32 @@ def caption_with_fallback(jpg: Path, models: list[str], key: str) -> tuple[str, 
     raise AssertionError
 
 
+MENTION = re.compile(r"\b(?:(two) )?(?:(white|silver|grey|gray)(?: and (grey|gray))? )?(truck|forklift|cars?|person)\b")
+
+
+def track_ids(caption: str) -> list[str]:
+    """Tracker-style ids, as a real detector+tracker would provide, one per real object in the clip: the flatbed
+    truck vehicle_1, the forklift vehicle_2, the two parked white cars vehicle_3/4, the passing silver car
+    vehicle_5, the forklift driver person_1. Listed in mention order, because perception attaches ids to
+    detections of the id's type in order."""
+    ids: list[str] = []
+    for two, color, color2, noun in MENTION.findall(caption):
+        if noun in ("truck", "forklift", "person"):
+            ids.append({"truck": "vehicle_1", "forklift": "vehicle_2", "person": "person_1"}[noun])
+            continue
+        for c in [x for x in (color, color2) if x] or ["white"]:  # an uncoloured car is one of the parked ones
+            n = 2 if c == "white" and (two or noun == "cars") else 1
+            for _ in range(n):
+                car = "vehicle_5" if c != "white" else "vehicle_3" if "vehicle_3" not in ids else "vehicle_4"
+                ids += [] if car in ids else [car]
+    return ids
+
+
 def write_scenario() -> None:
     caps = json.loads(CAPTIONS.read_text())["frames"]
     iso = lambda t: (NIGHT_START + timedelta(seconds=t)).isoformat()
-    # Tracker-style ids, as a real detector+tracker would provide: the one truck is in every frame; the one
-    # person only where a caption names a person.
     frames = [{"frame_id": f"c{c['t']:03d}", "ts": iso(c["t"]), "description": c["caption"],
-               "track_ids": ["vehicle_1"] + (["person_1"] if re.search(r"\bperson\b", c["caption"]) else [])}
-              for c in caps]
+               "track_ids": track_ids(c["caption"])} for c in caps]
     telemetry = [{"ts": iso(t), "zone": ZONE, "altitude": 40, "battery": 90, "state": "patrolling"}
                  for t in range(-1, caps[-1]["t"] + 1)]  # one reading before the first frame, then every second
     SCENARIO.write_text(json.dumps({"frames": frames, "telemetry": telemetry}, indent=1) + "\n")

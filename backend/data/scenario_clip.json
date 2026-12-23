@@ -5,7 +5,9 @@
    "ts": "2026-12-22T23:00:00+05:30",
    "description": "A white flatbed truck is parked on the street beside a building, while two white cars sit further ahead along the road.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3",
+    "vehicle_4"
    ]
   },
   {
@@ -13,7 +15,9 @@
    "ts": "2026-12-22T23:00:01+05:30",
    "description": "A white flatbed truck is parked beside a building, while two white cars are positioned on the adjacent street.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3",
+    "vehicle_4"
    ]
   },
   {
@@ -21,7 +25,9 @@
    "ts": "2026-12-22T23:00:02+05:30",
    "description": "A white car drives down a street past a parked white flatbed truck outside a blue-and-white building, with another white car parked ahead.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_3",
+    "vehicle_1",
+    "vehicle_4"
    ]
   },
   {
@@ -29,7 +35,9 @@
    "ts": "2026-12-22T23:00:03+05:30",
    "description": "A white flatbed truck is parked on an asphalt street beside a blue and white building near parked white cars.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3",
+    "vehicle_4"
    ]
   },
   {
@@ -37,7 +45,8 @@
    "ts": "2026-12-22T23:00:04+05:30",
    "description": "A white flatbed truck and a white car are parked along a road beside a blue and white building.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -45,7 +54,9 @@
    "ts": "2026-12-22T23:00:05+05:30",
    "description": "Outside a building, a white flatbed truck is parked on the street near a parked white car and a forklift holding a green load.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3",
+    "vehicle_2"
    ]
   },
   {
@@ -53,7 +64,9 @@
    "ts": "2026-12-22T23:00:06+05:30",
    "description": "A black forklift carries a green load near a warehouse entrance, while a white flatbed truck and a white car are parked along the street.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_2",
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -61,7 +74,9 @@
    "ts": "2026-12-22T23:00:07+05:30",
    "description": "A white and grey flatbed truck is parked on a road alongside a building, with two white cars parked further up the street.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3",
+    "vehicle_4"
    ]
   },
   {
@@ -69,7 +84,8 @@
    "ts": "2026-12-22T23:00:08+05:30",
    "description": "A white flatbed truck is parked outside a building, and a white car is parked along the street with no people visible.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -77,7 +93,8 @@
    "ts": "2026-12-22T23:00:09+05:30",
    "description": "A white flatbed truck is positioned on a street outside a building, and a white car is parked along the curb ahead.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -85,7 +102,8 @@
    "ts": "2026-12-22T23:00:10+05:30",
    "description": "A white flatbed truck and a white car are parked on an asphalt street next to a blue and white building.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -93,7 +111,8 @@
    "ts": "2026-12-22T23:00:11+05:30",
    "description": "An aerial view shows a white flatbed truck parked partially on the roadside next to a white car on the adjacent asphalt street.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -101,7 +120,8 @@
    "ts": "2026-12-22T23:00:12+05:30",
    "description": "A white flatbed truck is parked along the curb outside a building, while a white car sits on the street ahead.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -109,7 +129,9 @@
    "ts": "2026-12-22T23:00:13+05:30",
    "description": "A white flatbed truck is angled across the curb, with a silver car driving and a white car parked on the street.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_5",
+    "vehicle_3"
    ]
   },
   {
@@ -117,7 +139,10 @@
    "ts": "2026-12-22T23:00:14+05:30",
    "description": "An aerial view shows a white flatbed truck parked near a building entrance, a gray car driving on the road, and two white cars parked further up.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_5",
+    "vehicle_3",
+    "vehicle_4"
    ]
   },
   {
@@ -125,7 +150,10 @@
    "ts": "2026-12-22T23:00:15+05:30",
    "description": "An aerial view shows a white flatbed truck parked near a building alongside a road with stopped white and grey cars, while no people are visible.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3",
+    "vehicle_4",
+    "vehicle_5"
    ]
   },
   {
@@ -133,7 +161,8 @@
    "ts": "2026-12-22T23:00:16+05:30",
    "description": "An aerial view shows a white flatbed truck parked near a blue and white building, with a white car parked further up the road.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -141,7 +170,8 @@
    "ts": "2026-12-22T23:00:17+05:30",
    "description": "An overhead shot shows a white flatbed truck parked near a building alongside a road where a white car is parked.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -149,7 +179,8 @@
    "ts": "2026-12-22T23:00:18+05:30",
    "description": "An aerial view shows a white flatbed truck parked beside a blue and white building, with a white car parked further up the street.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3"
    ]
   },
   {
@@ -157,7 +188,9 @@
    "ts": "2026-12-22T23:00:19+05:30",
    "description": "An aerial drone shot shows a white flatbed truck parked on the street next to a building, with two white cars parked further ahead.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_3",
+    "vehicle_4"
    ]
   },
   {
@@ -165,7 +198,8 @@
    "ts": "2026-12-22T23:00:20+05:30",
    "description": "An aerial view shows a white flatbed truck parked near a building while a forklift moves a bright green object near the entrance.",
    "track_ids": [
-    "vehicle_1"
+    "vehicle_1",
+    "vehicle_2"
    ]
   },
   {
@@ -173,6 +207,7 @@
    "ts": "2026-12-22T23:00:21+05:30",
    "description": "An aerial drone shot shows a yellow forklift lifting a green box near a warehouse, beside a flatbed truck parked on the street.",
    "track_ids": [
+    "vehicle_2",
     "vehicle_1"
    ]
   },
@@ -181,6 +216,7 @@
    "ts": "2026-12-22T23:00:22+05:30",
    "description": "A yellow forklift carries a green-topped pallet out of a warehouse toward a parked white flatbed truck.",
    "track_ids": [
+    "vehicle_2",
     "vehicle_1"
    ]
   },
@@ -189,8 +225,9 @@
    "ts": "2026-12-22T23:00:23+05:30",
    "description": "A yellow forklift with one person drives near a warehouse entrance, carrying a green box toward a white flatbed truck parked outside.",
    "track_ids": [
-    "vehicle_1",
-    "person_1"
+    "vehicle_2",
+    "person_1",
+    "vehicle_1"
    ]
   }
  ],

@@ -175,8 +175,10 @@ def test_clip_feed_same_pipeline():
     rows = client.get("/frames", params=p).json()
     assert rows and {r["zone"] for r in rows} == {"warehouse_back"} and all(r["frame_id"].startswith("c") for r in rows)
     assert client.get(f"/frames/{rows[0]['frame_id']}", params=p).json()["description"]
-    truck = sorted((a["rule_id"], a["severity"]) for a in client.get("/alerts", params=p).json() if a["entity_id"] == "vehicle_1")
-    assert truck == [("after_hours_presence", "HIGH"), ("unknown_vehicle_restricted", "MEDIUM")]  # tracker id: one truck
+    for m in ("fallback", "llm"):  # tracker ids: one alert per rule per real object, never an untracked split
+        keys = [(a["rule_id"], a["entity_id"]) for a in client.get("/alerts", params={**p, "mode": m}).json()]
+        assert len(keys) == len(set(keys)) and not any(e.startswith("auto_") for _, e in keys)
+        assert ("after_hours_presence", "vehicle_1") in keys and ("unknown_vehicle_restricted", "vehicle_1") in keys
     assert any(e["kind"] == "alert" for e in client.get("/events", params=p).json())
     assert client.get("/summary", params=p).json()["text"]
     assert client.post("/ask", json={"question": "What objects were in the video?", **p}).json()["text"]

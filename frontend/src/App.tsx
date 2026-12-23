@@ -182,7 +182,7 @@ const ABOUT: [string, string[]][] = [
     "A 24-second aerial clip (seconds 10 to 34) of a truck at a warehouse entrance.",
     "Each second of video became one frame description, captioned once, offline; nothing is captioned while the app runs. The same pipeline and rules then process those descriptions.",
     "Simulation assumption: clip mapped to Warehouse back at night so after-hours rules apply.",
-    "Clip frames carry tracker-style ids, as a real detector+tracker would provide, so the one truck stays one vehicle across frames.",
+    "Clip frames carry tracker-style ids, as a real detector+tracker would provide, so the truck, the forklift and each car stay one vehicle across frames and alert once.",
   ]],
   ["Rules decide", [
     "Every alert comes from a fixed rule in rules.yaml: loitering, after-hours presence, repeat vehicle, unknown vehicle in a restricted zone, low battery, altitude out of band, telemetry gap.",
