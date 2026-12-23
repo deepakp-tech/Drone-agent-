@@ -1,6 +1,6 @@
 // Local replay of GET /events: play/pause, step, live speed, seek. Everything shown is derived from events[0..idx).
 import { useEffect, useMemo, useState } from "react";
-import type { Alert, AlertContext, Ev, Mode, Telemetry } from "./types";
+import type { Alert, AlertContext, Ev, Feed, Mode, Telemetry } from "./types";
 import { RANK, hhmm, useLoad } from "./ui";
 
 const MAX_GAP_MS = 2000; // same cap as /stream: a quiet stretch never stalls the replay longer than this
@@ -20,14 +20,15 @@ export type LogEntry = { i: number; ev: Exclude<Ev, { kind: "telemetry" | "enric
 export type AlertEv = Extract<Ev, { payload: Alert }> & { escalated: boolean };
 const ms = (iso: string) => new Date(iso).getTime();
 
-export function usePlayer(mode: Mode) {
-  const load = useLoad<Ev[]>(`/events?mode=${mode}`);
+export function usePlayer(mode: Mode, feed: Feed) {
+  const load = useLoad<Ev[]>(`/events?mode=${mode}&feed=${feed}`);
   const evs = useMemo(() => load.data ?? [], [load.data]);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(60);
 
-  useEffect(() => { setIdx(0); setPlaying(false); }, [mode]);
+  useEffect(() => { setIdx(0); setPlaying(false); }, [mode, feed]);
+  useEffect(() => setSpeed(feed === "clip" ? 1 : 60), [feed]); // the clip is 24 s: real time keeps the video in step
 
   useEffect(() => {
     if (!playing) return;

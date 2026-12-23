@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Search, X } from "lucide-react";
-import type { Alert, FrameRow, Mode } from "./types";
+import type { Alert, Feed, FrameRow, Mode } from "./types";
 import type { Focus } from "./App";
 import { Badge, Card, Empty, ErrorNote, ICON, ICON_BTN, Skeleton, TZ, Zone, hhmm, pretty, tok, useLoad, useTheme } from "./ui";
 
@@ -12,15 +12,15 @@ const empty = { object: "", color: "", zone: "", from: "", to: "", q: "" };
 const toIso = (v: string) => (v ? `${v}:00+05:30` : "");
 const hourOf = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit" }) + ":00";
 
-export default function Explorer({ mode, focus, clearFocus }: { mode: Mode; focus: Focus; clearFocus: () => void }) {
+export default function Explorer({ mode, feed, focus, clearFocus }: { mode: Mode; feed: Feed; focus: Focus; clearFocus: () => void }) {
   useTheme(); // re-render on theme change so tok() re-reads the chart colors
   const [form, setForm] = useState(empty);
   const [applied, setApplied] = useState(empty);
-  const params = new URLSearchParams({ mode });
+  const params = new URLSearchParams({ mode, feed });
   Object.entries(applied).forEach(([k, v]) => v && params.set(k, k === "from" || k === "to" ? toIso(v) : v));
   const frames = useLoad<FrameRow[]>(`/frames?${params}`);
-  const all = useLoad<FrameRow[]>(`/frames?mode=${mode}`); // unfiltered, for the zone and color pickers
-  const alerts = useLoad<Alert[]>(`/alerts?mode=${mode}`);
+  const all = useLoad<FrameRow[]>(`/frames?mode=${mode}&feed=${feed}`); // unfiltered, for the zone and color pickers
+  const alerts = useLoad<Alert[]>(`/alerts?mode=${mode}&feed=${feed}`);
 
   const rows = (frames.data ?? []).filter((r) => !focus || focus.ids.includes(r.frame_id));
   const distinct = (k: "zone" | "color") => [...new Set((all.data ?? []).map((r) => r[k]).filter(Boolean))] as string[];

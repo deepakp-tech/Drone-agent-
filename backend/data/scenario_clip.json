@@ -1,0 +1,301 @@
+{
+ "frames": [
+  {
+   "frame_id": "c000",
+   "ts": "2026-12-22T23:00:00+05:30",
+   "description": "A white flatbed truck is parked on the street beside a building, while two white cars sit further ahead along the road."
+  },
+  {
+   "frame_id": "c001",
+   "ts": "2026-12-22T23:00:01+05:30",
+   "description": "A white flatbed truck is parked beside a building, while two white cars are positioned on the adjacent street."
+  },
+  {
+   "frame_id": "c002",
+   "ts": "2026-12-22T23:00:02+05:30",
+   "description": "A white car drives down a street past a parked white flatbed truck outside a blue-and-white building, with another white car parked ahead."
+  },
+  {
+   "frame_id": "c003",
+   "ts": "2026-12-22T23:00:03+05:30",
+   "description": "A white flatbed truck is parked on an asphalt street beside a blue and white building near parked white cars."
+  },
+  {
+   "frame_id": "c004",
+   "ts": "2026-12-22T23:00:04+05:30",
+   "description": "A white flatbed truck and a white car are parked along a road beside a blue and white building."
+  },
+  {
+   "frame_id": "c005",
+   "ts": "2026-12-22T23:00:05+05:30",
+   "description": "Outside a building, a white flatbed truck is parked on the street near a parked white car and a forklift holding a green load."
+  },
+  {
+   "frame_id": "c006",
+   "ts": "2026-12-22T23:00:06+05:30",
+   "description": "A black forklift carries a green load near a warehouse entrance, while a white flatbed truck and a white car are parked along the street."
+  },
+  {
+   "frame_id": "c007",
+   "ts": "2026-12-22T23:00:07+05:30",
+   "description": "A white and grey flatbed truck is parked on a road alongside a building, with two white cars parked further up the street."
+  },
+  {
+   "frame_id": "c008",
+   "ts": "2026-12-22T23:00:08+05:30",
+   "description": "A white flatbed truck is parked outside a building, and a white car is parked along the street with no people visible."
+  },
+  {
+   "frame_id": "c009",
+   "ts": "2026-12-22T23:00:09+05:30",
+   "description": "A white flatbed truck is positioned on a street outside a building, and a white car is parked along the curb ahead."
+  },
+  {
+   "frame_id": "c010",
+   "ts": "2026-12-22T23:00:10+05:30",
+   "description": "A white flatbed truck and a white car are parked on an asphalt street next to a blue and white building."
+  },
+  {
+   "frame_id": "c011",
+   "ts": "2026-12-22T23:00:11+05:30",
+   "description": "An aerial view shows a white flatbed truck parked partially on the roadside next to a white car on the adjacent asphalt street."
+  },
+  {
+   "frame_id": "c012",
+   "ts": "2026-12-22T23:00:12+05:30",
+   "description": "A white flatbed truck is parked along the curb outside a building, while a white car sits on the street ahead."
+  },
+  {
+   "frame_id": "c013",
+   "ts": "2026-12-22T23:00:13+05:30",
+   "description": "A white flatbed truck is angled across the curb, with a silver car driving and a white car parked on the street."
+  },
+  {
+   "frame_id": "c014",
+   "ts": "2026-12-22T23:00:14+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a building entrance, a gray car driving on the road, and two white cars parked further up."
+  },
+  {
+   "frame_id": "c015",
+   "ts": "2026-12-22T23:00:15+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a building alongside a road with stopped white and grey cars, while no people are visible."
+  },
+  {
+   "frame_id": "c016",
+   "ts": "2026-12-22T23:00:16+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a blue and white building, with a white car parked further up the road."
+  },
+  {
+   "frame_id": "c017",
+   "ts": "2026-12-22T23:00:17+05:30",
+   "description": "An overhead shot shows a white flatbed truck parked near a building alongside a road where a white car is parked."
+  },
+  {
+   "frame_id": "c018",
+   "ts": "2026-12-22T23:00:18+05:30",
+   "description": "An aerial view shows a white flatbed truck parked beside a blue and white building, with a white car parked further up the street."
+  },
+  {
+   "frame_id": "c019",
+   "ts": "2026-12-22T23:00:19+05:30",
+   "description": "An aerial drone shot shows a white flatbed truck parked on the street next to a building, with two white cars parked further ahead."
+  },
+  {
+   "frame_id": "c020",
+   "ts": "2026-12-22T23:00:20+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a building while a forklift moves a bright green object near the entrance."
+  },
+  {
+   "frame_id": "c021",
+   "ts": "2026-12-22T23:00:21+05:30",
+   "description": "An aerial drone shot shows a yellow forklift lifting a green box near a warehouse, beside a flatbed truck parked on the street."
+  },
+  {
+   "frame_id": "c022",
+   "ts": "2026-12-22T23:00:22+05:30",
+   "description": "A yellow forklift carries a green-topped pallet out of a warehouse toward a parked white flatbed truck."
+  },
+  {
+   "frame_id": "c023",
+   "ts": "2026-12-22T23:00:23+05:30",
+   "description": "A yellow forklift with one person drives near a warehouse entrance, carrying a green box toward a white flatbed truck parked outside."
+  }
+ ],
+ "telemetry": [
+  {
+   "ts": "2026-12-22T22:59:59+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:00+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:01+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:02+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:03+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:04+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:05+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:06+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:07+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:08+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:09+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:10+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:11+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:12+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:13+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:14+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:15+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:16+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:17+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:18+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:19+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:20+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:21+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:22+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:23+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  }
+ ]
+}

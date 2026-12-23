@@ -1,5 +1,7 @@
 // Hand-written from real responses of the local API (curl), not generated.
 export type Mode = "llm" | "fallback";
+export type Feed = "sim" | "clip"; // simulated day, or the captioned real clip
+export interface Captions { model: string; frames: { t: number; file: string; caption: string; model: string }[] }
 export type Severity = "LOW" | "MEDIUM" | "HIGH";
 export type Flag = boolean | 0 | 1; // DB rows (/alerts, /diff) give 0|1; SSE and /inject payloads give booleans
 

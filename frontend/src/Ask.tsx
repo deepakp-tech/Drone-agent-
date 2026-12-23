@@ -2,13 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageSquare, SendHorizontal } from "lucide-react";
 import { post } from "./api";
-import type { Answer, Mode } from "./types";
+import type { Answer, Feed, Mode } from "./types";
 import type { OpenFrames } from "./App";
 import { Chip, Empty, ErrorNote, ICON_BTN, SourceBadge, prettyText, useLoad } from "./ui";
 
 type Turn = { q: string; a?: Answer; error?: string };
 
-export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: OpenFrames }) {
+export default function Ask({ mode, feed, openFrames }: { mode: Mode; feed: Feed; openFrames: OpenFrames }) {
   const suggested = useLoad<string[]>("/suggested");
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -21,7 +21,7 @@ export default function Ask({ mode, openFrames }: { mode: Mode; openFrames: Open
     setText("");
     setTurns((ts) => [...ts, { q }]);
     const done = (patch: Partial<Turn>) => setTurns((ts) => ts.map((t, i) => (i === ts.length - 1 ? { ...t, ...patch } : t)));
-    try { done({ a: await post<Answer>("/ask", { question: q, mode }) }); }
+    try { done({ a: await post<Answer>("/ask", { question: q, mode, feed }) }); }
     catch (e) { done({ error: (e as Error).message }); }
   }
 

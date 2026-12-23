@@ -2,7 +2,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, Bell, Check, CheckCircle2, ChevronDown, Circle, Eye, EyeOff, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
 import { get } from "./api";
-import type { Alert, AlertContext, FrameDetail, Mode } from "./types";
+import type { Alert, AlertContext, Feed, FrameDetail, Mode } from "./types";
+import { clipThumb } from "./VideoPanel";
 import type { OpenFrames } from "./App";
 import type { AlertEv } from "./player";
 import {
@@ -16,9 +17,9 @@ const LADDER = { HIGH: ["Verify on camera", "Notify guard", "Call police"], MEDI
 type Local = "open" | "ack" | "closed";
 const local = new Map<string, Local>(); // operator clicks, this page load only; the API is read-only
 
-type Props = { a: Alert; history: AlertEv[]; ctx?: AlertContext; mode: Mode; back: () => void; openFrames: OpenFrames; link: string };
+type Props = { a: Alert; history: AlertEv[]; ctx?: AlertContext; mode: Mode; feed: Feed; seek: (t: number) => void; back: () => void; openFrames: OpenFrames; link: string };
 
-export default function AlertDetail({ a, history, ctx, mode, back, openFrames, link }: Props) {
+export default function AlertDetail({ a, history, ctx, mode, feed, seek, back, openFrames, link }: Props) {
   const resolved = a.status === "resolved";
   return (
     <article data-alert-detail className="flex flex-col gap-4">
@@ -82,7 +83,7 @@ export default function AlertDetail({ a, history, ctx, mode, back, openFrames, l
 
       <Section title={`Evidence (${a.frame_ids.length} frame${a.frame_ids.length === 1 ? "" : "s"})`}
         right={a.frame_ids.length > 0 && <button onClick={() => openFrames(a.frame_ids, `${pretty(a.rule_id)} (${a.id})`)} className="text-xs text-primary hover:underline">Open in Explorer</button>}>
-        {a.frame_ids.length ? <Evidence ids={a.frame_ids.slice(-EVIDENCE_MAX)} mode={mode} openFrames={openFrames} />
+        {a.frame_ids.length ? <Evidence ids={a.frame_ids.slice(-EVIDENCE_MAX)} mode={mode} feed={feed} seek={seek} openFrames={openFrames} />
           : <p className="text-sm text-muted">Telemetry alert: no video frames.</p>}
       </Section>
 
@@ -160,24 +161,26 @@ function TimelineRow({ e }: { e: AlertEv }) {
   );
 }
 
-function Evidence({ ids, mode, openFrames }: { ids: string[]; mode: Mode; openFrames: OpenFrames }) {
+function Evidence({ ids, mode, feed, seek, openFrames }: { ids: string[]; mode: Mode; feed: Feed; seek: (t: number) => void; openFrames: OpenFrames }) {
   const [state, setState] = useState<{ frames?: FrameDetail[]; error?: string }>({});
   const key = ids.join(",");
   useEffect(() => {
     let live = true;
     setState({});
-    Promise.all(key.split(",").map((id) => get<FrameDetail>(`/frames/${encodeURIComponent(id)}?mode=${mode}`)))
+    Promise.all(key.split(",").map((id) => get<FrameDetail>(`/frames/${encodeURIComponent(id)}?mode=${mode}&feed=${feed}`)))
       .then((frames) => live && setState({ frames }), (e: Error) => live && setState({ error: e.message }));
     return () => { live = false; };
-  }, [key, mode]);
+  }, [key, mode, feed]);
   if (state.error) return <ErrorNote error={state.error} />;
   if (!state.frames) return <Skeleton rows={2} />;
   return (
     <ul className="flex flex-col gap-1.5">
       {state.frames.map((f) => (
         <li key={f.frame_id}>
-          <button onClick={() => openFrames([f.frame_id], f.frame_id)} title="Open in Explorer"
+          <button onClick={() => feed === "clip" ? seek(new Date(f.ts).getTime()) : openFrames([f.frame_id], f.frame_id)}
+            title={feed === "clip" ? "Seek the video to this frame" : "Open in Explorer"}
             className="flex w-full flex-col gap-0.5 rounded-md border border-line px-3 py-2 text-left hover:bg-raised">
+            {feed === "clip" && <img src={clipThumb(f.frame_id)} alt={`Frame ${f.frame_id}`} loading="lazy" className="mb-1 aspect-video w-full rounded object-cover" />}
             <span className="flex items-center gap-2 text-xs text-muted"><span className="font-mono">{hhmm(f.ts)}</span><span className="font-mono">{f.frame_id}</span><Zone zone={f.zone} />{!!f.telemetry_stale && <Badge tone="medium">Telemetry stale</Badge>}</span>
             <span className="text-sm text-fg">“{f.description}”</span>
             <span className="text-xs text-muted">{f.detections.map((d) => `${pretty([d.color, d.make, d.model, d.subtype ?? d.type].filter(Boolean).join(" "))} (${d.confidence.toFixed(2)})`).join(", ") || "No detections"}</span>
