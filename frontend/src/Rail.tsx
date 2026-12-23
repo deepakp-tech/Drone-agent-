@@ -1,7 +1,7 @@
 // Right rail: alerts and the analyst chat. 400px column on desktop, full-screen sheet on mobile.
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ShieldCheck, X } from "lucide-react";
-import type { Mode } from "./types";
+import type { Feed, Mode } from "./types";
 import type { OpenFrames } from "./App";
 import type { Player } from "./player";
 import { AlertCard } from "./Live";
@@ -10,11 +10,11 @@ import AlertDetail from "./AlertDetail";
 import { Empty, ICON, ICON_BTN, RANK } from "./ui";
 
 type Props = {
-  p: Player; mode: Mode; openFrames: OpenFrames; share: (id: string) => string; ask: number; open: boolean; close: () => void;
+  p: Player; mode: Mode; feed: Feed; openFrames: OpenFrames; share: (id: string) => string; ask: number; open: boolean; close: () => void;
   seen: Set<string>; markSeen: (id: string) => void; selected: string | null; setSelected: (id: string | null) => void;
 };
 
-export default function Rail({ p, mode, openFrames, share, ask, open, close, seen, markSeen, selected, setSelected }: Props) {
+export default function Rail({ p, mode, feed, openFrames, share, ask, open, close, seen, markSeen, selected, setSelected }: Props) {
   const [tab, setTab] = useState<"alerts" | "ask">("alerts");
   const select = (id: string) => { setSelected(id); markSeen(id); };
   useEffect(() => { if (selected) setTab("alerts"); }, [selected]); // a map pin can select too
@@ -42,11 +42,11 @@ export default function Rail({ p, mode, openFrames, share, ask, open, close, see
         <button onClick={close} aria-label="Close panel" className="ml-auto rounded p-1.5 text-muted hover:text-fg"><X {...ICON_BTN} aria-hidden /></button>
       </div>
       <div hidden={tab !== "alerts"} className="min-h-0 flex-1 overflow-y-auto p-3">
-        {sel ? <AlertDetail key={sel.id} a={sel} history={p.history[sel.id] ?? []} ctx={p.context[sel.id]} mode={mode} back={() => setSelected(null)} openFrames={openFrames} link={share(sel.id)} />
+        {sel ? <AlertDetail key={sel.id} a={sel} history={p.history[sel.id] ?? []} ctx={p.context[sel.id]} mode={mode} feed={feed} seek={p.seekMs} back={() => setSelected(null)} openFrames={openFrames} link={share(sel.id)} />
           : <AlertList p={p} openFrames={openFrames} select={select} seen={seen} />}
         {!all.length && <Empty icon={ShieldCheck} title="No alerts yet" hint="Alerts appear here as rules fire during the replay." />}
       </div>
-      <div hidden={tab !== "ask"} className="flex min-h-0 flex-1 flex-col"><Ask key={mode} mode={mode} openFrames={openFrames} /></div>
+      <div hidden={tab !== "ask"} className="flex min-h-0 flex-1 flex-col"><Ask key={`${feed}-${mode}`} mode={mode} feed={feed} openFrames={openFrames} /></div>
     </aside>
   );
 }

@@ -1,0 +1,149 @@
+{
+ "frames": [
+  {
+   "t": 0,
+   "file": "001.jpg",
+   "caption": "A white flatbed truck is parked on the street beside a building, while two white cars sit further ahead along the road.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 1,
+   "file": "002.jpg",
+   "caption": "A white flatbed truck is parked beside a building, while two white cars are positioned on the adjacent street.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 2,
+   "file": "003.jpg",
+   "caption": "A white car drives down a street past a parked white flatbed truck outside a blue-and-white building, with another white car parked ahead.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 3,
+   "file": "004.jpg",
+   "caption": "A white flatbed truck is parked on an asphalt street beside a blue and white building near parked white cars.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 4,
+   "file": "005.jpg",
+   "caption": "A white flatbed truck and a white car are parked along a road beside a blue and white building.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 5,
+   "file": "006.jpg",
+   "caption": "Outside a building, a white flatbed truck is parked on the street near a parked white car and a forklift holding a green load.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 6,
+   "file": "007.jpg",
+   "caption": "A black forklift carries a green load near a warehouse entrance, while a white flatbed truck and a white car are parked along the street.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 7,
+   "file": "008.jpg",
+   "caption": "A white and grey flatbed truck is parked on a road alongside a building, with two white cars parked further up the street.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 8,
+   "file": "009.jpg",
+   "caption": "A white flatbed truck is parked outside a building, and a white car is parked along the street with no people visible.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 9,
+   "file": "010.jpg",
+   "caption": "A white flatbed truck is positioned on a street outside a building, and a white car is parked along the curb ahead.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 10,
+   "file": "011.jpg",
+   "caption": "A white flatbed truck and a white car are parked on an asphalt street next to a blue and white building.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 11,
+   "file": "012.jpg",
+   "caption": "An aerial view shows a white flatbed truck parked partially on the roadside next to a white car on the adjacent asphalt street.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 12,
+   "file": "013.jpg",
+   "caption": "A white flatbed truck is parked along the curb outside a building, while a white car sits on the street ahead.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 13,
+   "file": "014.jpg",
+   "caption": "A white flatbed truck is angled across the curb, with a silver car driving and a white car parked on the street.",
+   "model": "gemini-3.8-flash"
+  },
+  {
+   "t": 14,
+   "file": "015.jpg",
+   "caption": "An aerial view shows a white flatbed truck parked near a building entrance, a gray car driving on the road, and two white cars parked further up.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 15,
+   "file": "016.jpg",
+   "caption": "An aerial view shows a white flatbed truck parked near a building alongside a road with stopped white and grey cars, while no people are visible.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 16,
+   "file": "017.jpg",
+   "caption": "An aerial view shows a white flatbed truck parked near a blue and white building, with a white car parked further up the road.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 17,
+   "file": "018.jpg",
+   "caption": "An overhead shot shows a white flatbed truck parked near a building alongside a road where a white car is parked.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 18,
+   "file": "019.jpg",
+   "caption": "An aerial view shows a white flatbed truck parked beside a blue and white building, with a white car parked further up the street.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 19,
+   "file": "020.jpg",
+   "caption": "An aerial drone shot shows a white flatbed truck parked on the street next to a building, with two white cars parked further ahead.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 20,
+   "file": "021.jpg",
+   "caption": "An aerial view shows a white flatbed truck parked near a building while a forklift moves a bright green object near the entrance.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 21,
+   "file": "022.jpg",
+   "caption": "An aerial drone shot shows a yellow forklift lifting a green box near a warehouse, beside a flatbed truck parked on the street.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 22,
+   "file": "023.jpg",
+   "caption": "A yellow forklift carries a green-topped pallet out of a warehouse toward a parked white flatbed truck.",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "t": 23,
+   "file": "024.jpg",
+   "caption": "A yellow forklift with one person drives near a warehouse entrance, carrying a green box toward a white flatbed truck parked outside.",
+   "model": "gemini-3.5-flash-lite"
+  }
+ ],
+ "model": "gemini-3.5-flash-lite, gemini-3.8-flash"
+}

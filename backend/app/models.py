@@ -53,11 +53,22 @@ class FlightState(str, Enum):
 AIRBORNE = {FlightState.patrolling, FlightState.returning}
 
 
+class VisionObject(BaseModel):
+    """One box from an offline vision model plus its IoU-tracker id (clip feed, scripts/detect_clip.py)."""
+    label: Literal["person", "car", "truck", "van", "forklift", "other"]
+    color: str | None = None
+    box: list[int] = Field(min_length=4, max_length=4)  # [ymin, xmin, ymax, xmax], 0-1000
+    confidence: float = Field(ge=0, le=1)
+    track_id: str | None = None
+    zone: str | None = None  # from the box centre vs the zone outline (detect_clip.py); else the drone zone
+
+
 class Frame(BaseModel):
     frame_id: str
     ts: UtcDatetime
     description: str = Field(min_length=1, max_length=500)
     track_ids: list[str] = []  # e.g. ["person_1"]; prefix = object type
+    objects: list[VisionObject] = []  # boxes, when the frame came from a detector; then perception uses these
 
 
 class TelemetryReading(BaseModel):
@@ -80,7 +91,7 @@ class Detection(BaseModel):
     zone: str | None = None  # from text; else filled from telemetry (FR-9)
     confidence: float = Field(ge=0, le=1)
     track_id: str | None = None
-    source: Literal["llm", "fallback"]
+    source: Literal["llm", "fallback", "vision"]
     llm_model: str | None = None  # which LLM answered (source == "llm"); not the vehicle `model`
 
 

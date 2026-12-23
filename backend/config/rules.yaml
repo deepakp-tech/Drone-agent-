@@ -7,6 +7,7 @@ zones:                            # pos: [x_m east, y_m north] of the dock, disp
   main_gate:      {restricted: false, aliases: [gate, front gate], pos: [120, 10]}
   garage:         {restricted: false, pos: [60, 70]}
   warehouse_back: {restricted: true,  aliases: [back door, warehouse], pos: [150, 110]}
+  street:         {restricted: false}  # clip feed: a vision box outside the restricted outline; not on the site map
 tracking:
   absent_close_min: 10            # observed absence that closes a visit
   max_telemetry_age_s: 120

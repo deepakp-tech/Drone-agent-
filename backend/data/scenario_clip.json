@@ -1,0 +1,1377 @@
+{
+ "frames": [
+  {
+   "frame_id": "c000",
+   "ts": "2026-12-22T23:00:00+05:30",
+   "description": "A white flatbed truck is parked on the street beside a building, while two white cars sit further ahead along the road.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      138,
+      450,
+      597,
+      705
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      711,
+      155,
+      815
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      852,
+      112,
+      949
+     ],
+     "confidence": 0.95,
+     "track_id": "car_2",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_2"
+   ]
+  },
+  {
+   "frame_id": "c001",
+   "ts": "2026-12-22T23:00:01+05:30",
+   "description": "A white flatbed truck is parked beside a building, while two white cars are positioned on the adjacent street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      151,
+      451,
+      622,
+      712
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      146,
+      730,
+      401,
+      865
+     ],
+     "confidence": 0.95,
+     "track_id": "car_3",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      712,
+      169,
+      827
+     ],
+     "confidence": 0.93,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_3",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c002",
+   "ts": "2026-12-22T23:00:02+05:30",
+   "description": "A white car drives down a street past a parked white flatbed truck outside a blue-and-white building, with another white car parked ahead.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      172,
+      447,
+      639,
+      708
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      469,
+      560,
+      820,
+      735
+     ],
+     "confidence": 0.95,
+     "track_id": "car_4",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      712,
+      178,
+      822
+     ],
+     "confidence": 0.92,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_4",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c003",
+   "ts": "2026-12-22T23:00:03+05:30",
+   "description": "A white flatbed truck is parked on an asphalt street beside a blue and white building near parked white cars.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      174,
+      421,
+      650,
+      706
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      712,
+      178,
+      824
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      917,
+      417,
+      999,
+      532
+     ],
+     "confidence": 0.95,
+     "track_id": "car_5",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_5"
+   ]
+  },
+  {
+   "frame_id": "c004",
+   "ts": "2026-12-22T23:00:04+05:30",
+   "description": "A white flatbed truck and a white car are parked along a road beside a blue and white building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      178,
+      442,
+      646,
+      704
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      711,
+      180,
+      818
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      774,
+      33,
+      856
+     ],
+     "confidence": 0.85,
+     "track_id": "car_6",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_6"
+   ]
+  },
+  {
+   "frame_id": "c005",
+   "ts": "2026-12-22T23:00:05+05:30",
+   "description": "Outside a building, a white flatbed truck is parked on the street near a parked white car and a forklift holding a green load.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      179,
+      440,
+      646,
+      703
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      708,
+      187,
+      821
+     ],
+     "confidence": 0.91,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      807,
+      36,
+      856
+     ],
+     "confidence": 0.82,
+     "track_id": "car_6",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_6"
+   ]
+  },
+  {
+   "frame_id": "c006",
+   "ts": "2026-12-22T23:00:06+05:30",
+   "description": "A black forklift carries a green load near a warehouse entrance, while a white flatbed truck and a white car are parked along the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      180,
+      436,
+      650,
+      699
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      1,
+      703,
+      185,
+      815
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      781,
+      35,
+      848
+     ],
+     "confidence": 0.85,
+     "track_id": "car_6",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_6"
+   ]
+  },
+  {
+   "frame_id": "c007",
+   "ts": "2026-12-22T23:00:07+05:30",
+   "description": "A white and grey flatbed truck is parked on a road alongside a building, with two white cars parked further up the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      181,
+      431,
+      650,
+      686
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      701,
+      183,
+      816
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c008",
+   "ts": "2026-12-22T23:00:08+05:30",
+   "description": "A white flatbed truck is parked outside a building, and a white car is parked along the street with no people visible.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      179,
+      426,
+      650,
+      688
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      1,
+      696,
+      184,
+      808
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      778,
+      30,
+      843
+     ],
+     "confidence": 0.85,
+     "track_id": "car_6",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_6"
+   ]
+  },
+  {
+   "frame_id": "c009",
+   "ts": "2026-12-22T23:00:09+05:30",
+   "description": "A white flatbed truck is positioned on a street outside a building, and a white car is parked along the curb ahead.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      178,
+      417,
+      650,
+      683
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      694,
+      186,
+      804
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c010",
+   "ts": "2026-12-22T23:00:10+05:30",
+   "description": "A white flatbed truck and a white car are parked on an asphalt street next to a blue and white building.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      159,
+      412,
+      638,
+      680
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      688,
+      168,
+      802
+     ],
+     "confidence": 0.92,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c011",
+   "ts": "2026-12-22T23:00:11+05:30",
+   "description": "An aerial view shows a white flatbed truck parked partially on the roadside next to a white car on the adjacent asphalt street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      152,
+      401,
+      626,
+      674
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "warehouse_back"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      686,
+      155,
+      804
+     ],
+     "confidence": 0.93,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c012",
+   "ts": "2026-12-22T23:00:12+05:30",
+   "description": "A white flatbed truck is parked along the curb outside a building, while a white car sits on the street ahead.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      151,
+      401,
+      630,
+      680
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "warehouse_back"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      694,
+      169,
+      810
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c013",
+   "ts": "2026-12-22T23:00:13+05:30",
+   "description": "A white flatbed truck is angled across the curb, with a silver car driving and a white car parked on the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      161,
+      417,
+      630,
+      706
+     ],
+     "confidence": 0.98,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      728,
+      183,
+      850
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "silver",
+     "box": [
+      874,
+      489,
+      999,
+      638
+     ],
+     "confidence": 0.91,
+     "track_id": "car_7",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_7"
+   ]
+  },
+  {
+   "frame_id": "c014",
+   "ts": "2026-12-22T23:00:14+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a building entrance, a gray car driving on the road, and two white cars parked further up.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      168,
+      462,
+      630,
+      752
+     ],
+     "confidence": 0.98,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "gray",
+     "box": [
+      483,
+      701,
+      796,
+      896
+     ],
+     "confidence": 0.98,
+     "track_id": "car_8",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      25,
+      788,
+      209,
+      921
+     ],
+     "confidence": 0.98,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      883,
+      64,
+      990
+     ],
+     "confidence": 0.95,
+     "track_id": "car_9",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_8",
+    "car_1",
+    "car_9"
+   ]
+  },
+  {
+   "frame_id": "c015",
+   "ts": "2026-12-22T23:00:15+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a building alongside a road with stopped white and grey cars, while no people are visible.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      182,
+      508,
+      642,
+      818
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      48,
+      847,
+      237,
+      988
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      955,
+      87,
+      1000
+     ],
+     "confidence": 0.95,
+     "track_id": "car_9",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "grey",
+     "box": [
+      326,
+      966,
+      451,
+      1000
+     ],
+     "confidence": 0.95,
+     "track_id": "car_10",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_9",
+    "car_10"
+   ]
+  },
+  {
+   "frame_id": "c016",
+   "ts": "2026-12-22T23:00:16+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a blue and white building, with a white car parked further up the road.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      181,
+      517,
+      642,
+      829
+     ],
+     "confidence": 0.98,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      48,
+      856,
+      240,
+      995
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c017",
+   "ts": "2026-12-22T23:00:17+05:30",
+   "description": "An overhead shot shows a white flatbed truck parked near a building alongside a road where a white car is parked.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      183,
+      508,
+      646,
+      819
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      42,
+      842,
+      233,
+      977
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      946,
+      75,
+      1000
+     ],
+     "confidence": 0.9,
+     "track_id": "car_9",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_9"
+   ]
+  },
+  {
+   "frame_id": "c018",
+   "ts": "2026-12-22T23:00:18+05:30",
+   "description": "An aerial view shows a white flatbed truck parked beside a blue and white building, with a white car parked further up the street.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      188,
+      513,
+      658,
+      814
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      46,
+      846,
+      240,
+      986
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      948,
+      83,
+      1000
+     ],
+     "confidence": 0.85,
+     "track_id": "car_9",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_9"
+   ]
+  },
+  {
+   "frame_id": "c019",
+   "ts": "2026-12-22T23:00:19+05:30",
+   "description": "An aerial drone shot shows a white flatbed truck parked on the street next to a building, with two white cars parked further ahead.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      211,
+      480,
+      699,
+      831
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      63,
+      853,
+      263,
+      994
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      0,
+      959,
+      93,
+      1000
+     ],
+     "confidence": 0.9,
+     "track_id": "car_9",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1",
+    "car_9"
+   ]
+  },
+  {
+   "frame_id": "c020",
+   "ts": "2026-12-22T23:00:20+05:30",
+   "description": "An aerial view shows a white flatbed truck parked near a building while a forklift moves a bright green object near the entrance.",
+   "objects": [
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      226,
+      482,
+      755,
+      847
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      75,
+      874,
+      277,
+      999
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c021",
+   "ts": "2026-12-22T23:00:21+05:30",
+   "description": "An aerial drone shot shows a yellow forklift lifting a green box near a warehouse, beside a flatbed truck parked on the street.",
+   "objects": [
+    {
+     "label": "forklift",
+     "color": "yellow",
+     "box": [
+      146,
+      477,
+      458,
+      654
+     ],
+     "confidence": 0.95,
+     "track_id": "forklift_1",
+     "zone": "street"
+    },
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      235,
+      524,
+      810,
+      885
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      63,
+      897,
+      287,
+      1000
+     ],
+     "confidence": 0.95,
+     "track_id": "car_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "forklift_1",
+    "truck_1",
+    "car_1"
+   ]
+  },
+  {
+   "frame_id": "c022",
+   "ts": "2026-12-22T23:00:22+05:30",
+   "description": "A yellow forklift carries a green-topped pallet out of a warehouse toward a parked white flatbed truck.",
+   "objects": [
+    {
+     "label": "forklift",
+     "color": "yellow",
+     "box": [
+      267,
+      477,
+      597,
+      700
+     ],
+     "confidence": 0.95,
+     "track_id": "forklift_1",
+     "zone": "street"
+    },
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      307,
+      521,
+      966,
+      922
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      148,
+      923,
+      355,
+      1000
+     ],
+     "confidence": 0.85,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      443,
+      975,
+      551,
+      1000
+     ],
+     "confidence": 0.7,
+     "track_id": "car_11",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "forklift_1",
+    "truck_1",
+    "car_1",
+    "car_11"
+   ]
+  },
+  {
+   "frame_id": "c023",
+   "ts": "2026-12-22T23:00:23+05:30",
+   "description": "A yellow forklift with one person drives near a warehouse entrance, carrying a green box toward a white flatbed truck parked outside.",
+   "objects": [
+    {
+     "label": "forklift",
+     "color": "yellow",
+     "box": [
+      337,
+      483,
+      650,
+      663
+     ],
+     "confidence": 0.95,
+     "track_id": "forklift_1",
+     "zone": "street"
+    },
+    {
+     "label": "truck",
+     "color": "white",
+     "box": [
+      333,
+      467,
+      994,
+      981
+     ],
+     "confidence": 0.95,
+     "track_id": "truck_1",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      631,
+      819,
+      998,
+      1000
+     ],
+     "confidence": 0.92,
+     "track_id": "car_12",
+     "zone": "street"
+    },
+    {
+     "label": "car",
+     "color": "white",
+     "box": [
+      229,
+      967,
+      362,
+      1000
+     ],
+     "confidence": 0.88,
+     "track_id": "car_1",
+     "zone": "street"
+    },
+    {
+     "label": "person",
+     "color": null,
+     "box": [
+      425,
+      539,
+      492,
+      577
+     ],
+     "confidence": 0.72,
+     "track_id": "person_1",
+     "zone": "street"
+    }
+   ],
+   "track_ids": [
+    "forklift_1",
+    "truck_1",
+    "car_12",
+    "car_1",
+    "person_1"
+   ]
+  }
+ ],
+ "telemetry": [
+  {
+   "ts": "2026-12-22T22:59:59+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:00+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:01+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:02+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:03+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:04+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:05+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:06+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:07+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:08+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:09+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:10+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:11+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:12+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:13+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:14+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:15+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:16+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:17+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:18+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:19+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:20+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:21+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:22+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  },
+  {
+   "ts": "2026-12-22T23:00:23+05:30",
+   "zone": "warehouse_back",
+   "altitude": 40,
+   "battery": 90,
+   "state": "patrolling"
+  }
+ ]
+}

@@ -391,3 +391,23 @@ def test_make_llm_reads_model_list_from_env(monkeypatch):
         ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
     monkeypatch.setenv("LLM_MODELS", "a, b")
     assert [n for n, _ in make_llm(CFG.perception).models] == ["a", "b"]
+
+
+def test_vision_objects_bypass_text_and_llm():
+    """A frame with detector boxes: detections come from the boxes (label, colour, confidence, tracker id), the zone
+    from telemetry, and the LLM is never asked, so the text (which names main gate) changes nothing."""
+    from app.models import VisionObject
+    from app.nodes.perception import perceive
+    objs = [VisionObject(label="truck", color="White", box=[1, 2, 3, 4], confidence=0.91, track_id="truck_1"),
+            VisionObject(label="forklift", color="purple", box=[5, 6, 7, 8], confidence=0.6, track_id="forklift_1",
+                         zone="street"),
+            VisionObject(label="person", box=[5, 6, 7, 8], confidence=0.4, track_id="person_1", zone="moon")]
+    f = Frame(frame_id="x", ts=TS, description="a red van at the main gate", objects=objs)
+    llm = LLM(StubModel({}, error=RuntimeError("must not be called")), 10)
+    got = perceive(FusedFrame(frame=f, drone_zone="warehouse_back", altitude=40, battery=90, telemetry_stale=False),
+                   CFG.zones, llm)
+    assert [(d.type.value, d.subtype and d.subtype.value, d.color, d.confidence, d.track_id, d.zone, d.source)
+            for d in got] == [("vehicle", "truck", "white", 0.91, "truck_1", "warehouse_back", "vision"),
+                              ("vehicle", None, None, 0.6, "forklift_1", "street", "vision"),  # box zone
+                              ("person", None, None, 0.4, "person_1", "warehouse_back", "vision")]  # unknown -> drone
+    assert llm.calls == 0

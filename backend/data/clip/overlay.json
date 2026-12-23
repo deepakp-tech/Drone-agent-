@@ -1,0 +1,6 @@
+{
+ "_note": "Hand-set for the clip: the warehouse building and its loading apron, [x, y] in 0-1000 of the frame. Not tracked as the camera drifts.",
+ "zone": "warehouse_back",
+ "label": "Warehouse back (restricted 23:00–05:00)",
+ "polygon": [[0, 150], [380, 0], [600, 0], [520, 560], [300, 1000], [0, 1000]]
+}

@@ -67,12 +67,12 @@ def test_stream_yields_0001_alert_update(monkeypatch):
 def test_telemetry_all_readings_positions_thresholds():
     for mode in ("llm", "fallback"):
         t = client.get("/telemetry", params={"mode": mode}).json()
-        n = api.STATE[mode]["db"].execute("SELECT COUNT(*) FROM telemetry").fetchone()[0]
+        n = api.STATE["sim"][mode]["db"].execute("SELECT COUNT(*) FROM telemetry").fetchone()[0]
         assert len(t["readings"]) == n > len([e for e in client.get("/events").json() if e["kind"] == "telemetry"])
         assert [r["ts"] for r in t["readings"]] == sorted(r["ts"] for r in t["readings"])
         assert set(t["readings"][0]) == {"ts", "zone", "state", "battery", "altitude"}
     assert t["zones"]["warehouse_back"] == {"pos": [150, 110], "restricted": True}
-    assert set(t["zones"]) == set(api.CFG.zones) and t["dock"] == [0, 0]
+    assert set(t["zones"]) == {k for k, z in api.CFG.zones.items() if z.pos} and t["dock"] == [0, 0]  # map zones
     assert t["thresholds"] == {"altitude_min_m": 10, "altitude_max_m": 120, "battery_below": 20, "gap_s": 300}
 
 
@@ -84,7 +84,7 @@ def test_telemetry_thresholds_follow_config(monkeypatch):
 
 
 def test_inject_persists_nothing():
-    db = api.STATE["llm"]["db"]
+    db = api.STATE["sim"]["llm"]["db"]
     counts = [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("frames", "alerts")]
     r = client.post("/inject", json={"description": "Unknown red van parked at warehouse back door"})
     assert r.status_code == 200
@@ -153,7 +153,7 @@ def test_concurrent_reads_share_one_db_safely():
     each other (seen as 500s on /diff in the browser). Handlers are called directly: TestClient serialises them."""
     from concurrent.futures import ThreadPoolExecutor
     calls = [api.diff, lambda: api.alerts("llm"), lambda: api.alerts("fallback"),
-             lambda: api.frames("llm", None, None, None, None, None, None)] * 150
+             lambda: api.frames("llm")] * 150
     with ThreadPoolExecutor(16) as pool:
         list(pool.map(lambda f: f(), calls))  # raises if any read failed
 
@@ -167,3 +167,35 @@ def test_events_carry_alert_context_and_frame_detail():
     f = client.get(f"/frames/{fid}").json()
     assert f["frame_id"] == fid and f["description"] and f["detections"]
     assert client.get("/frames/nope").status_code == 404
+
+
+def test_clip_feed_same_pipeline():
+    """feed=clip: the captioned real clip, indexed by the same pipeline at warehouse_back at night."""
+    p = {"feed": "clip", "mode": "fallback"}
+    rows = client.get("/frames", params=p).json()
+    assert rows and all(r["frame_id"].startswith("c") for r in rows)
+    assert {r["zone"] for r in rows} == {"warehouse_back", "street"}  # box centre inside the outline, or not
+    assert client.get(f"/frames/{rows[0]['frame_id']}", params=p).json()["description"]
+    tracks = {o["track_id"] for f in json.loads(api.SCENARIOS["clip"].read_text())["frames"] for o in f["objects"]}
+    for m in ("fallback", "llm"):  # vision boxes + IoU tracker ids: one alert per rule per tracked object
+        keys = [(a["rule_id"], a["entity_id"]) for a in client.get("/alerts", params={**p, "mode": m}).json()]
+        assert len(keys) == len(set(keys)) and {e for _, e in keys} <= tracks
+        assert ("after_hours_presence", "truck_1") in keys and ("unknown_vehicle_restricted", "truck_1") in keys
+    assert any(e["kind"] == "alert" for e in client.get("/events", params=p).json())
+    assert client.get("/summary", params=p).json()["text"]
+    assert client.post("/ask", json={"question": "What objects were in the video?", **p}).json()["text"]
+    d = client.get("/diff", params={"feed": "clip"}).json()  # boxes, not text: the LLM cannot change clip alerts
+    assert d["identical"] and {a["zone"] for a in d["fallback"]} == {"warehouse_back"}
+
+
+def test_sim_feed_is_default():
+    assert client.get("/alerts").json() == client.get("/alerts", params={"feed": "sim"}).json()
+    clip = {a["id"] for a in client.get("/alerts", params={"feed": "clip"}).json()}
+    assert clip.isdisjoint({a["frame_ids"][0] for a in client.get("/alerts").json() if a["frame_ids"]})
+
+
+def test_clip_assets_served():
+    r = client.get("/clip/clip.mp4", headers={"range": "bytes=0-99"})
+    assert r.status_code in (200, 206) and r.headers["content-type"] == "video/mp4"
+    assert client.get("/clip/frames/001.jpg").headers["content-type"] == "image/jpeg"
+    assert client.get("/clip/captions.json").json()["frames"]

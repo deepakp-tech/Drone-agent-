@@ -24,7 +24,7 @@ from app.sources import read_scenario
 
 class LogLine(BaseModel):
     text: str  # "Blue Ford F150 spotted at garage, 12:00."
-    source: Literal["llm", "fallback"]
+    source: Literal["llm", "fallback", "vision"]
     entity_id: str | None = None  # structured fields so the UI needn't parse text
     signature: str | None = None
     zone: str | None = None

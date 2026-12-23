@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { get } from "./api";
 import {
   AlertOctagon, AlertTriangle, CheckCircle2, CircleDashed, DoorOpen, EyeOff, HelpCircle, Home, Info, Lock,
-  Scale, ShieldAlert, Sparkles, Warehouse, X, type LucideIcon,
+  Scale, ShieldAlert, Sparkles, Warehouse, X, type LucideIcon, ScanSearch,
 } from "lucide-react";
 import type { Severity } from "./types";
 
@@ -81,6 +81,7 @@ export const GuardedBadge = () => <Badge tone="low" icon={ShieldAlert} title="AI
 export function SourceBadge({ source, model }: { source: string | null | undefined; model?: string | null }) {
   if (source === "llm") return <Badge tone="ai" icon={Sparkles} title={model ?? "LLM"}>AI</Badge>;
   if (source === "rules") return <Badge icon={Scale} title="Deterministic intent router">Rules</Badge>;
+  if (source === "vision") return <Badge tone="ai" icon={ScanSearch} title="Box from an offline vision LLM, not a trained detector">Vision</Badge>;
   return <Badge icon={CircleDashed} title="Deterministic fallback">Fallback</Badge>;
 }
 

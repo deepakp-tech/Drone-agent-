@@ -9,6 +9,7 @@ import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
 from datetime import time as dtime
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from dotenv import load_dotenv
@@ -38,6 +39,9 @@ RATE_PER_MIN = 10
 INJECT_TS = datetime.fromisoformat("2026-12-23T02:30:00+05:30")  # night, so after-hours rules apply
 DIFF_KEY = ("rule_id", "entity_id", "zone", "visit_no", "severity", "status", "unverified")
 Mode = Literal["llm", "fallback"]
+Feed = Literal["sim", "clip"]  # simulated day, or the captioned Pexels clip (scripts/caption_clip.py)
+CLIP = BACKEND / "data" / "clip"
+SCENARIOS = {"sim": SCENARIO, "clip": BACKEND / "data" / "scenario_clip.json"}
 
 load_dotenv()
 CFG = load_config(RULES)
@@ -51,10 +55,10 @@ DB_LOCK = threading.Lock()  # handlers run on a thread pool; one shared sqlite c
 CONTEXT_KINDS = {"alert", "alert_update", "enriched"}  # resolved events keep the context of when the rule fired
 
 
-def build(llm: LLM | None) -> dict:
+def build(scenario: Path, llm: LLM | None) -> dict:
     """Index the scenario; keep the end-of-day pipeline, every emitted event, a thread-safe reader and summary."""
     conn = connect()
-    events, rejected = read_scenario(SCENARIO)
+    events, rejected = read_scenario(scenario)
     write_rejected(conn, rejected)
     p = Pipeline(CFG, conn, llm)
     out: list[tuple[datetime, Event]] = []
@@ -78,7 +82,8 @@ def build(llm: LLM | None) -> dict:
     return {"db": reader, "events": out, "timeline": timeline, "summary": summarise(conn, llm)}
 
 
-STATE = {"llm": build(LLM([], CFG.perception.llm_call_budget, CACHE)), "fallback": build(None)}
+STATE = {f: {"llm": build(path, LLM([], CFG.perception.llm_call_budget, CACHE)), "fallback": build(path, None)}
+         for f, path in SCENARIOS.items()}  # feed -> mode -> state; cache only, no live calls
 
 app = FastAPI(title="Drone Security Analyst Agent")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"],
@@ -119,10 +124,10 @@ def health() -> dict:
 
 
 @app.get("/stream")
-async def stream(mode: Mode = "llm", speed: Annotated[int, Query(ge=1, le=60)] = 10) -> EventSourceResponse:
+async def stream(mode: Mode = "llm", feed: Feed = "sim", speed: Annotated[int, Query(ge=1, le=60)] = 10) -> EventSourceResponse:
     async def events():  # type: ignore[no-untyped-def]
         prev = None
-        for i, (ts, (kind, p)) in enumerate(STATE[mode]["events"]):
+        for i, (ts, (kind, p)) in enumerate(STATE[feed][mode]["events"]):
             if prev:
                 await asyncio.sleep(min((ts - prev).total_seconds() / speed, MAX_SLEEP_S))
             prev = ts
@@ -133,40 +138,40 @@ async def stream(mode: Mode = "llm", speed: Annotated[int, Query(ge=1, le=60)] =
 
 
 @app.get("/events")
-def all_events(mode: Mode = "llm") -> list[dict]:
+def all_events(mode: Mode = "llm", feed: Feed = "sim") -> list[dict]:
     """The /stream events at once (plus throttled telemetry), so the UI can pause, step and seek locally."""
     return [{"kind": k, "ts": ts.isoformat(), "line": "" if k == "telemetry" else _line(ts, k, p),
              "payload": p.model_dump(mode="json"), **({"context": c} if c else {})}
-            for ts, (k, p), c in STATE[mode]["timeline"]]
+            for ts, (k, p), c in STATE[feed][mode]["timeline"]]
 
 
 @app.get("/telemetry")
-def telemetry(mode: Mode = "llm") -> dict:
+def telemetry(mode: Mode = "llm", feed: Feed = "sim") -> dict:
     """Every reading (unthrottled, unlike /events) plus zone positions and the safety thresholds, for the map and charts."""
     r = CFG.rules
     with DB_LOCK:
-        rows = STATE[mode]["db"].execute("SELECT ts, zone, state, battery, altitude FROM telemetry ORDER BY ts").fetchall()
+        rows = STATE[feed][mode]["db"].execute("SELECT ts, zone, state, battery, altitude FROM telemetry ORDER BY ts").fetchall()
     return {"readings": [dict(x) for x in rows], "dock": CFG.property.dock,
-            "zones": {k: {"pos": z.pos, "restricted": z.restricted} for k, z in CFG.zones.items()},
+            "zones": {k: {"pos": z.pos, "restricted": z.restricted} for k, z in CFG.zones.items() if z.pos},
             "thresholds": {"altitude_min_m": r.altitude_out_of_band.min_m, "altitude_max_m": r.altitude_out_of_band.max_m,
                            "battery_below": r.low_battery.below, "gap_s": r.telemetry_gap.gap_s}}
 
 
 @app.get("/frames")
-def frames(mode: Mode = "llm", object: str | None = None, color: str | None = None, zone: str | None = None,
+def frames(mode: Mode = "llm", feed: Feed = "sim", object: str | None = None, color: str | None = None, zone: str | None = None,
            start: Annotated[datetime | None, Query(alias="from")] = None, to: datetime | None = None,
            q: str | None = None) -> list[dict]:
     kind = {"type": object} if object in {t.value for t in ObjType} else {"subtype": object}
     with DB_LOCK:
-        return query.get_events(STATE[mode]["db"], **kind, color=color, zone=zone, start=start, end=to, text=q,
+        return query.get_events(STATE[feed][mode]["db"], **kind, color=color, zone=zone, start=start, end=to, text=q,
                                 limit=1000)
 
 
 @app.get("/frames/{frame_id}")
-def frame_detail(frame_id: str, mode: Mode = "llm") -> dict:
+def frame_detail(frame_id: str, mode: Mode = "llm", feed: Feed = "sim") -> dict:
     """UI evidence view only: includes the raw description, so it is not a query tool and never reaches a prompt."""
     with DB_LOCK:
-        db = STATE[mode]["db"]
+        db = STATE[feed][mode]["db"]
         row = db.execute("SELECT frame_id, ts, description, zone, altitude, telemetry_stale FROM frames "
                          "WHERE frame_id = ?", (frame_id,)).fetchone()
         dets = db.execute("SELECT obj_type AS type, subtype, color, make, model, action, zone, confidence, entity_id, "
@@ -177,29 +182,29 @@ def frame_detail(frame_id: str, mode: Mode = "llm") -> dict:
 
 
 @app.get("/alerts")
-def alerts(mode: Mode = "llm", severity: str | None = None) -> list[dict]:
+def alerts(mode: Mode = "llm", feed: Feed = "sim", severity: str | None = None) -> list[dict]:
     with DB_LOCK:
-        return query.get_alerts(STATE[mode]["db"], severity=severity)
+        return query.get_alerts(STATE[feed][mode]["db"], severity=severity)
 
 
 @app.get("/entities/{entity_id}")
-def entity(entity_id: str, mode: Mode = "llm") -> dict:
+def entity(entity_id: str, mode: Mode = "llm", feed: Feed = "sim") -> dict:
     with DB_LOCK:
-        out = query.get_entity_history(STATE[mode]["db"], entity_id)
+        out = query.get_entity_history(STATE[feed][mode]["db"], entity_id)
     if out["entity"] is None:
         raise HTTPException(404, "unknown entity")
     return out
 
 
 @app.get("/summary")
-def summary(mode: Mode = "llm") -> Summary:
-    return STATE[mode]["summary"]
+def summary(mode: Mode = "llm", feed: Feed = "sim") -> Summary:
+    return STATE[feed][mode]["summary"]
 
 
 @app.get("/diff")
-def diff() -> dict:
+def diff(feed: Feed = "sim") -> dict:
     with DB_LOCK:
-        side = {m: [{k: a[k] for k in DIFF_KEY} for a in query.get_alerts(s["db"])] for m, s in STATE.items()}
+        side = {m: [{k: a[k] for k in DIFF_KEY} for a in query.get_alerts(s["db"])] for m, s in STATE[feed].items()}
     return {**side, "identical": side["llm"] == side["fallback"]}
 
 
@@ -216,13 +221,14 @@ def suggested() -> list[str]:
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     mode: Mode = "llm"
+    feed: Feed = "sim"
 
 
 @app.post("/ask")
 def ask(body: AskIn, request: Request) -> Answer:
     _limit(request)
     with DB_LOCK:
-        return answer(STATE[body.mode]["db"], body.question, TZ, _live() if body.mode == "llm" else None)
+        return answer(STATE[body.feed][body.mode]["db"], body.question, TZ, _live() if body.mode == "llm" else None)
 
 
 class InjectIn(BaseModel):
@@ -261,4 +267,5 @@ def inject(body: InjectIn, request: Request) -> dict:
             "lines": [_line(ts, kind, x) for kind, x in out]}
 
 
+app.mount("/clip", StaticFiles(directory=CLIP), name="clip")  # clip.mp4, frames/NNN.jpg, captions.json
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")  # after the routes: built frontend

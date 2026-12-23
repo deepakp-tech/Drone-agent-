@@ -1,4 +1,9 @@
 {
+ "00a37f0f8610b6419d594920164b649a01f9aac7ef46b1d11f315b1209947621": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "A grey car was detected at the warehouse back after hours, high severity alert.",
+  "suggested_action": "Dispatch security to investigate the vehicle immediately."
+ },
  "00c7a7be86beaaa42ff778b59760f57a6afaa082e88dfb99b568ce45b4bced8e": {
   "_model": "openai/gpt-oss-20b",
   "detections": [
@@ -12,6 +17,11 @@
     "zone": null
    }
   ]
+ },
+ "0194b97a3d1710844284856248bbcd22e9f129f9e1aa62fd3e6b432729c6c900": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "An unknown white vehicle was detected at the warehouse back, and the drone is currently observing the zone.",
+  "suggested_action": "Dispatch a guard to inspect the vehicle immediately."
  },
  "0236f268aee714931711f53c373eb3e4f33ca2c82e724f2ca142818e94e263d9": {
   "_model": "openai/gpt-oss-20b",
@@ -41,6 +51,41 @@
    }
   ]
  },
+ "0707c11b1782172bfa81e85561afaf33558fdbb5fd06c064171545b8928d3241": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": null,
+  "args": [
+   {
+    "name": "severity",
+    "value": "HIGH"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_alerts"
+ },
+ "08c3448b83761f0fe91d78be25734ae179c11493dba0a3d90293b52facbe57dc": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "0a1d4862300d58508957d6a544eed133b6ec88965b7495e2d23e21f6133cf2cc": {
   "_model": "openai/gpt-oss-120b",
   "answer": "The truck was blue.",
@@ -50,14 +95,106 @@
   ],
   "tool": "answer"
  },
+ "0d1fed66b88d717403922b1afeda98663d339e9716177d177b9ca46b1bc97283": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "An unknown silver car was detected at the warehouse back.",
+  "suggested_action": "Inspect the vehicle and verify its identity."
+ },
+ "1179b7d604e443afbcd363989999104bfe3cc0d2494efaed2c5caf7dc12042ad": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "walk",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "walk",
+    "color": "bright",
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "package",
+    "zone": null
+   }
+  ]
+ },
  "1409e03680c294120da73264f6108a3cd580d0cb5cdfbe3f675d76c02f89c5d3": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "A high\u2011severity, low\u2011confidence person detection was reported at the warehouse back while the drone is present.",
   "suggested_action": "Send security personnel to check the warehouse back area immediately."
  },
+ "18b128460bb8abbcae37a7449c23e1009385982ad958db197a73cbd4ba95df99": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "18f402520f52435af4c255c3984e52a3ce34f0372868c741a73e14bb7e10e75e": {
   "_model": "openai/gpt-oss-120b",
   "detections": []
+ },
+ "1d1142695eb29daebf671a413d14a144badaf1d0fd64a72501b8e8bc6a6fee5b": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
  },
  "20f27414e5cef9f8b1d1243cf5f01706cb5582635d315e49cba399003201ff41": {
   "_model": "openai/gpt-oss-120b",
@@ -72,6 +209,65 @@
     "zone": null
    }
   ]
+ },
+ "22136fe13e0e3c56cc6733600085ce5d2b591636de589e54ff529c54eb187e03": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": "flatbed",
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "22c026acf846f81934a04087a9b2b59935c9e6fdb5f75d74e0cbc9855859dcb7": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "23e00e3ed601332502a842d715b6c5d06898ea7d656e51cd5286c390f5b2d738": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": "The video shows a package.",
+  "args": [],
+  "cited_frame_ids": [
+   "c006",
+   "c020",
+   "c021",
+   "c022",
+   "c023"
+  ],
+  "tool": "answer"
  },
  "2404cc12d8716cd49c699038d90c45f18cf90789970f9ce870e2e626251ce0a4": {
   "_model": "openai/gpt-oss-120b",
@@ -96,6 +292,53 @@
   "_model": "openai/gpt-oss-120b",
   "explanation": "A blue Ford F150 entered the main_gate twice and the drone is currently observing the zone.",
   "suggested_action": "Dispatch security to inspect the vehicle immediately."
+ },
+ "282e131d8d280cbfdd35c3f5b24d0eaff0b2c5b9d09f05fdd4643a9d93d31dd0": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "28ad6b49dcb19cf3b644c41616f5349d61e7c13151149c79224428f4ba4fcd44": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "An unknown vehicle was detected at the warehouse back zone.",
+  "suggested_action": "Inspect the vehicle and verify its identity immediately."
+ },
+ "2c24b013606eec1e3da36161a10b1ce5604aefd8340d1ea4eff06fc346991160": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "A person was detected at the warehouse back after hours, which is a high\u2011severity alert.",
+  "suggested_action": "Dispatch security to the warehouse back immediately."
+ },
+ "3011d1c17b3ffeec511dbd39765bf15edafa4aa113ec17dee86c3adbd917d401": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "A white truck was detected at the warehouse back after hours, indicating potential unauthorized access.",
+  "suggested_action": "Dispatch security to inspect the truck immediately."
  },
  "30fee23dd506f8e849bedbd4fac9e3164e6fee761ccbe36118df82e23464c105": {
   "_model": "qwen/qwen3.8-27b",
@@ -138,6 +381,11 @@
     "zone": "main_gate"
    }
   ]
+ },
+ "357f7ae18f3e6d92d735f7156d3eb184d85d46baa014fe4e647f0778e96eeb87": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "A vehicle was detected at the warehouse back after hours.",
+  "suggested_action": "Notify security to investigate the vehicle immediately."
  },
  "35da84c38365fc3f712fe46222a2901cf6911278c3ab42bb1e03fe67ff06efd9": {
   "_model": "openai/gpt-oss-20b",
@@ -208,6 +456,13 @@
    }
   ]
  },
+ "380268f2888013db590186606193e0a37ec9d1a33913edad5da32c4c0f097a5e": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": "The drone patrol recorded 24 frames, detected 1 person, 7 vehicles, and raised 15 alerts, with the busiest activity at the warehouse_back zone.",
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "answer"
+ },
  "38bcdf9f346552c58f04872b394dd159b13dc98ddd6776e5a66ce717759be27a": {
   "_model": "openai/gpt-oss-20b",
   "detections": [
@@ -219,6 +474,38 @@
     "subtype": null,
     "type": "person",
     "zone": "main_gate"
+   }
+  ]
+ },
+ "3b149b58c53422af7f104c11c4694e97ae57c8e052a6c47fad3d8d51533768de": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "unknown",
+    "color": null,
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
    }
   ]
  },
@@ -268,6 +555,56 @@
    }
   ]
  },
+ "3d7674bc44eca029e72839766da57d44e1d9b31c1df617c6725354f0d9090c5c": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": "There are 8 HIGH alerts recorded at 23:00 in the warehouse_back zone.",
+  "args": [],
+  "cited_frame_ids": [
+   "c000"
+  ],
+  "tool": "answer"
+ },
+ "3da9f1e3146ec91e666d1f09c0faac8cf151684fd8f2659d934f1deb288f09a8": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   },
+   {
+    "action": "walk",
+    "color": "gray",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "3fb34cdfee383446a63c67e1e5c5699018bfe9e8806bce836e0eb8e612b55435": {
   "_model": "openai/gpt-oss-20b",
   "detections": [
@@ -300,9 +637,37 @@
   "_model": "openai/gpt-oss-120b",
   "detections": []
  },
+ "46aae6732606199a81824b1000acdcd99a7282204ba15925217331bade535698": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "An unknown white car was detected at the warehouse back zone.",
+  "suggested_action": "Inspect the vehicle and verify its identity immediately."
+ },
  "4a17363ee97a596cb663e8ebf7b440bd11d4cdff8bd5fdcc0753d6648bb55707": {
   "_model": "openai/gpt-oss-120b",
   "detections": []
+ },
+ "4ce4662b6737900de5c0b800af597ff6823ac777a45420220fc3465ebc6088f4": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
  },
  "4e747b6e89ee4d770147106033634664750688ce7e1ce5bbcbfc506f3a6f49bb": {
   "_model": "openai/gpt-oss-120b",
@@ -447,6 +812,13 @@
    }
   ]
  },
+ "69de89b954b95455c64418607512e027b2e01f709a461cb87c54481c0a715163": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": null,
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "summary_stats"
+ },
  "6a4044e32eff4b716fde684db1b6edd3be2d134702b0c134d2f010a46239159e": {
   "_model": "openai/gpt-oss-20b",
   "detections": [
@@ -461,10 +833,34 @@
    }
   ]
  },
+ "6d330ecefed1c3d0be1e26ba75cb399b11a3f0f6a19ff289ca09ca523d660600": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "6e3e28064f0a96eadb95e0ff2e3863d2b2fdc2cff77a39929bcfb2e0502abeae": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "A person is loitering at the main gate, observed by the drone.",
   "suggested_action": "Dispatch security to investigate the main gate immediately."
+ },
+ "6f479fad30b36b116908047b8cd25d698e7b03d6bb0fc891d44b1856480e43bd": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "An unknown vehicle was detected at the warehouse back zone.",
+  "suggested_action": "Inspect the vehicle and verify its identity immediately."
+ },
+ "717e8ca3149ce37f93e2943271608a5d2cebfb0404e393122eef3805a2385595": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "An unknown white truck was detected at the warehouse back.",
+  "suggested_action": "Inspect the truck and verify its identity on site."
  },
  "73d641e5cccdfdf934cd41522ca948ab213456bfb0f6042b8423fb2cd991c94b": {
   "_model": "openai/gpt-oss-20b",
@@ -504,6 +900,38 @@
     "model": null,
     "subtype": null,
     "type": "person",
+    "zone": null
+   }
+  ]
+ },
+ "7cd4c56abd1c87e1a0c686771650a9602a28b017f342d9b70ea43d9dfd0db83d": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
     "zone": null
    }
   ]
@@ -561,6 +989,34 @@
     "subtype": "truck",
     "type": "vehicle",
     "zone": "garage"
+   }
+  ]
+ },
+ "802f400cb6d923ed21bc0be55727ed678f9c1d74e69bdcba0c9b2bc7916b8025": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "A grey car was detected at the warehouse back zone.",
+  "suggested_action": "Inspect the vehicle and verify its identity."
+ },
+ "816d978c2290297dbb72c1081adc3207d4666e158f173838e878c7d1c289106d": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "unknown",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
    }
   ]
  },
@@ -672,9 +1128,42 @@
   "_model": "openai/gpt-oss-20b",
   "detections": []
  },
+ "a7bdf98a46392fdd5604d2547e6573b2777720810e83c63ef5b9fde49a0fc701": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "unknown",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "a7c3256d20a5a2c3df61f32a551189569cf0011a078d259b513b633c2660fd9c": {
   "_model": "qwen/qwen3.8-27b",
   "detections": []
+ },
+ "aa5183e84d506732481c81230957edfe0f820db170cb007712e6d3a4ce8a10ee": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "A silver car was detected at the warehouse back after hours.",
+  "suggested_action": "Notify security to investigate the vehicle immediately."
+ },
+ "aa63aa93c55e10e7d2eea728c866811afcb5ee299a32587ff4c8c877abae24d2": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "White car detected at warehouse back after hours, high severity.",
+  "suggested_action": "Notify security guard to investigate vehicle immediately."
  },
  "ae1535bf242b5126baf2b6d7cf6ac597bd65ee3ead00607f9012cd25b22b1818": {
   "_model": "openai/gpt-oss-20b",
@@ -689,6 +1178,10 @@
     "zone": "garage"
    }
   ]
+ },
+ "af44ee7d39c075d5393a32fa440c256d85f30c39475874ccef8af656f4345d36": {
+  "_model": "openai/gpt-oss-20b",
+  "text": "During the drone patrol, 15 alerts were triggered in the warehouse_back zone, including 8 HIGH severity after_hours_presence and 7 MEDIUM severity unknown_vehicle_restricted incidents, while 24 frames captured 1 person and 7 vehicles."
  },
  "b04e3b1f8706b8595834bcb9a5cddfd8e7877a8f7b7f2f6595c3ad898b832ff5": {
   "_model": "qwen/qwen3.8-27b",
@@ -746,6 +1239,11 @@
    }
   ]
  },
+ "bb58d8bbb8e6a06f9bccb96f3782b2d7e507294a54b5f784945d1ebf2191fe45": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "White vehicle detected at warehouse back after hours.",
+  "suggested_action": "Notify security guard to inspect vehicle immediately."
+ },
  "be8263b44428b4cdf1251e80b24b41cde41876b6b19a0113d16dad11f9882dc3": {
   "_model": "openai/gpt-oss-120b",
   "text": "During the day the drones captured 22 frames, detected 2 people and 2 vehicles, logged 8 alerts with main_gate as the busiest zone, including new HIGH person_loitering, new HIGH after_hours_presence (twice), new MEDIUM unknown_vehicle_restricted, new LOW repeat_vehicle_entry, and resolved alerts for MEDIUM altitude_out_of_band, HIGH low_battery and HIGH telemetry_gap."
@@ -763,6 +1261,18 @@
     "zone": "garage"
    }
   ]
+ },
+ "bff42aba786b3cdb6dfcbf6c362b25021cde6e79ebee21157998ab1324390dcd": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": null,
+  "args": [
+   {
+    "name": "subtype",
+    "value": "truck"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_events"
  },
  "c119b03d98a458633f022d79f3aab7aa3996ced11650df28489ee3c28517a62b": {
   "_model": "openai/gpt-oss-120b",
@@ -795,6 +1305,41 @@
    }
   ]
  },
+ "c6f3fb7735d9d8c0e8f9aa45e9682e17a1916af946b54b36dc98400ac1c0aabc": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": null,
+  "args": [
+   {
+    "name": "type",
+    "value": "package"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_events"
+ },
+ "cbea2dd39b017a9b1bd142085d654296190cf47a0fb9a8d87824451c34fce98b": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "cc9f4fc5b4300b1ded50889616e78e0fb1e2f8dc3d003c62c64beed5057d6008": {
   "_model": "openai/gpt-oss-20b",
   "answer": "I can't answer that from the data.",
@@ -802,12 +1347,124 @@
   "cited_frame_ids": [],
   "tool": "answer"
  },
+ "cded69c39b9183e1f1ac17918b51266f5074339a446fbc1911c14b7ee1fb745c": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "black",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": "main_gate"
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "unknown",
+    "color": "green",
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "package",
+    "zone": "main_gate"
+   }
+  ]
+ },
+ "ce1dee3c2a601c1822c0438341159f32a1b4d009e84087143ac677444705b8ba": {
+  "_model": "qwen/qwen3.8-27b",
+  "answer": null,
+  "args": [],
+  "cited_frame_ids": [],
+  "tool": "get_events"
+ },
  "ce8a58d20c3c093bf528c13211b4ae2c011807836b6f14262a5b299756df55a9": {
   "_model": "openai/gpt-oss-120b",
   "answer": null,
   "args": [],
   "cited_frame_ids": [],
   "tool": "summary_stats"
+ },
+ "cf0d4bafa81e4cc980c9d958caf7515bf044e0f6a1f368755cc409280a94a7dc": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "unknown",
+    "color": "yellow",
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "unknown",
+    "color": "green",
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "package",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": null,
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "cf5bfb55c2466be32a957950f4cc94ccc2124b7294dde63f4b270b09928b1ed4": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "idle",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "walk",
+    "color": "silver",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
  },
  "d1df42a1fb64427d086bace1435f5bac4650a8e185d1e8f456f052314fbbe83c": {
   "_model": "openai/gpt-oss-20b",
@@ -842,6 +1499,37 @@
   "explanation": "The drone reports low battery while patrolling with 18% remaining.",
   "suggested_action": "Prepare to return to dock soon."
  },
+ "db91c52f4ac99e1286b9f04bc4c3bc53d166df938e03f78e8cfd880f781bb301": {
+  "_model": "openai/gpt-oss-20b",
+  "answer": "All truck events occurred at 23:00, including parking, idle, and unknown actions across the warehouse_back and main_gate zones.",
+  "args": [],
+  "cited_frame_ids": [
+   "c000",
+   "c001",
+   "c002",
+   "c003",
+   "c004",
+   "c005",
+   "c006",
+   "c007",
+   "c008",
+   "c009",
+   "c010",
+   "c011",
+   "c012",
+   "c013",
+   "c014",
+   "c015",
+   "c016",
+   "c017",
+   "c018",
+   "c019",
+   "c020",
+   "c021",
+   "c023"
+  ],
+  "tool": "answer"
+ },
  "dbe52a93e4fd77a2562b30388fb5b78223a05de8449b34c0aee2feb922b27410": {
   "_model": "openai/gpt-oss-20b",
   "detections": [
@@ -855,6 +1543,25 @@
     "zone": "garage"
    }
   ]
+ },
+ "e12c956c3eb4e06c9eceb7f337fb6fac63191208bb1fc6d0d65ca04a0b79a8f7": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
+ "e1b31dde8ff7bdb497daee14f1387c770acee27b27a5ce8bc2573871bc0ee5c2": {
+  "_model": "openai/gpt-oss-20b",
+  "explanation": "A vehicle was detected at the warehouse back after hours.",
+  "suggested_action": "Dispatch security to inspect the vehicle immediately."
  },
  "e1bbb38b7d32ea9516320f5b36093c76a0c8ff2f0d8eb5a98d1d9513230afced": {
   "_model": "openai/gpt-oss-120b",
@@ -965,6 +1672,29 @@
   "cited_frame_ids": [],
   "tool": "get_alerts"
  },
+ "f67626c96544bd21eb2e8980e772e998b13e75fe5e9b1806c242d5130f5e4955": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "idle",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   }
+  ]
+ },
  "f84ad71ca1d9e2cf2a5553d7a50621e83e7ef44288a7c5b8c9a88b161761ee83": {
   "_model": "qwen/qwen3.8-27b",
   "detections": [
@@ -990,6 +1720,38 @@
     "subtype": "truck",
     "type": "vehicle",
     "zone": "main_gate"
+   }
+  ]
+ },
+ "f8d81b3c0639ab7f8c916135637ec78c884f254e504669cae1447f782f48c7f8": {
+  "_model": "openai/gpt-oss-20b",
+  "detections": [
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "truck",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
+   },
+   {
+    "action": "park",
+    "color": "white",
+    "make": null,
+    "model": null,
+    "subtype": "car",
+    "type": "vehicle",
+    "zone": null
    }
   ]
  }

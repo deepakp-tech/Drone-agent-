@@ -3,14 +3,15 @@ import {
   BatteryWarning, BellRing, Car, CheckCircle2, ChevronsRight, Gauge, Mountain, Pause, Play, RefreshCw,
   RotateCcw, Scale, SkipForward, Truck, TrendingUp, User, WifiOff, X, type LucideIcon,
 } from "lucide-react";
-import type { Alert, Mode, TelemetryData } from "./types";
+import type { Alert, Feed, Mode, TelemetryData } from "./types";
 import type { OpenFrames } from "./App";
 import { KEY_MOMENTS, type LogEntry, type Player } from "./player";
 import SiteMap from "./SiteMap";
 import TelemetryStrip from "./TelemetryStrip";
+import VideoPanel from "./VideoPanel";
 import {
   Badge, Card, Chip, Empty, ErrorNote, GuardedBadge, ICON, ICON_BTN, ResolvedBadge, RuleBadge, SEV, Skeleton,
-  SourceBadge, UnverifiedBadge, Zone, hhmm, pretty, prettyText, useLoad,
+  SourceBadge, TZ, UnverifiedBadge, Zone, hhmm, pretty, prettyText, useLoad,
 } from "./ui";
 
 const DRONE_RULES = new Set(["telemetry_gap", "low_battery", "altitude_out_of_band"]);
@@ -18,18 +19,20 @@ const RULE_ICON: Record<string, LucideIcon> = { telemetry_gap: WifiOff, low_batt
 const FILTERS = ["All", "Alerts", "People", "Vehicles", "Drone"] as const;
 type Filter = (typeof FILTERS)[number];
 const ms = (iso: string) => new Date(iso).getTime();
+const hhmmss = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: TZ }); // clip feed: events a second apart
 
-type LiveProps = { player: Player; mode: Mode; selected?: Alert; openAlert: (a: Alert) => void };
+type LiveProps = { player: Player; mode: Mode; feed: Feed; selected?: Alert; openAlert: (a: Alert) => void };
 
-export default function Live({ player: p, mode, selected, openAlert }: LiveProps) {
+export default function Live({ player: p, mode, feed, selected, openAlert }: LiveProps) {
   const [zone, setZone] = useState<string | null>(null); // site-map click filters the log
   if (p.loading) return <Card title="Replay"><Skeleton rows={6} /></Card>;
   if (p.error) return <Card title="Replay"><ErrorNote error={p.error} /></Card>;
   return (
     <div className="flex flex-col gap-3 md:h-full">
-      <Controls p={p} />
-      <MapPanel p={p} mode={mode} selected={selected} zone={zone} setZone={setZone} openAlert={openAlert} />
-      <Log p={p} zone={zone} clearZone={() => setZone(null)} selected={selected} />
+      <Controls p={p} moments={feed === "sim"} />
+      {feed === "clip" ? <VideoPanel p={p} />
+        : <MapPanel p={p} mode={mode} feed={feed} selected={selected} zone={zone} setZone={setZone} openAlert={openAlert} />}
+      <Log p={p} zone={zone} clearZone={() => setZone(null)} selected={selected} seek={feed === "clip" ? p.seekMs : undefined} />
     </div>
   );
 }
@@ -37,8 +40,8 @@ export default function Live({ player: p, mode, selected, openAlert }: LiveProps
 type MapProps = Omit<LiveProps, "player"> & { p: Player; zone: string | null; setZone: (z: string | null) => void };
 
 /** Site plan and telemetry strip side by side on wide screens; stacked on mobile, with the charts collapsible. */
-function MapPanel({ p, mode, selected, zone, setZone, openAlert }: MapProps) {
-  const tel = useLoad<TelemetryData>(`/telemetry?mode=${mode}`);
+function MapPanel({ p, mode, feed, selected, zone, setZone, openAlert }: MapProps) {
+  const tel = useLoad<TelemetryData>(`/telemetry?mode=${mode}&feed=${feed}`);
   const [charts] = useState(() => matchMedia("(min-width: 768px)").matches); // initial only; <details> toggles itself
   return (
     <Card title="Map" right={<span className="hidden text-[11px] text-muted sm:inline">Click a zone to filter the log, a pin to open its alert, a chart to seek</span>} className="shrink-0">
@@ -55,7 +58,7 @@ function MapPanel({ p, mode, selected, zone, setZone, openAlert }: MapProps) {
   );
 }
 
-function Controls({ p }: { p: Player }) {
+function Controls({ p, moments }: { p: Player; moments: boolean }) {
   const start = p.evs.length ? ms(p.evs[0].ts) : 0, end = p.evs.length ? ms(p.evs[p.evs.length - 1].ts) : 1;
   const pos = (iso: string) => `${((ms(iso) - start) / (end - start)) * 100}%`;
   const btn = "inline-flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-fg hover:bg-surface";
@@ -76,10 +79,10 @@ function Controls({ p }: { p: Player }) {
         </div>
         <span className="text-xs text-muted" aria-live="polite">{p.done ? "Replay finished." : p.playing ? "Replaying…" : p.idx ? "Paused." : ""}</span>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
+      {moments && <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-xs text-muted">Key moments:</span>
         {KEY_MOMENTS.map((m) => <Chip key={m} onClick={() => p.jump(m)}><ChevronsRight {...ICON} aria-hidden /><span className="font-mono">{m}</span></Chip>)}
-      </div>
+      </div>}
       <div className="relative h-7 cursor-pointer rounded bg-surface" role="slider" aria-label="Replay timeline" aria-valuenow={p.idx} aria-valuemax={p.evs.length}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); p.seekMs(start + ((e.clientX - r.left) / r.width) * (end - start)); }}>
         {p.evs.flatMap((ev) => ev.kind === "alert" ? [ev] : []).map((ev) => (
@@ -94,7 +97,7 @@ function Controls({ p }: { p: Player }) {
   );
 }
 
-function Log({ p, zone, clearZone, selected }: { p: Player; zone: string | null; clearZone: () => void; selected?: Alert }) {
+function Log({ p, zone, clearZone, selected, seek }: { p: Player; zone: string | null; clearZone: () => void; selected?: Alert; seek?: (t: number) => void }) {
   const [filter, setFilter] = useState<Filter>("All");
   const box = useRef<HTMLDivElement>(null);
   const rows = p.log.filter((e) => matches(e, filter) && (!zone || e.ev.payload.zone === zone));
@@ -108,7 +111,7 @@ function Log({ p, zone, clearZone, selected }: { p: Player; zone: string | null;
         </div>
         <div ref={box} className="max-h-[60vh] min-h-0 flex-1 overflow-y-auto px-3 py-1 text-sm leading-normal md:max-h-none">
           {!rows.length && <Empty icon={Play} title={p.idx ? "No events match this filter" : "Nothing replayed yet"} hint={p.idx ? "Pick another filter." : "Press Play or jump to a key moment."} />}
-          {rows.map((e) => <LogRow key={e.i} e={e} hl={!!selected && related(e, selected)} />)}
+          {rows.map((e) => <LogRow key={e.i} e={e} hl={!!selected && related(e, selected)} seek={seek} />)}
         </div>
       </div>
     </Card>
@@ -130,7 +133,7 @@ function related({ ev }: LogEntry, a: Alert): boolean {
   return !!a.entity_id && ev.payload.entity_id === a.entity_id && ev.payload.zone === a.zone;
 }
 
-function LogRow({ e: { ev, escalated }, hl }: { e: LogEntry; hl: boolean }) {
+function LogRow({ e: { ev, escalated }, hl, seek }: { e: LogEntry; hl: boolean; seek?: (t: number) => void }) {
   let Icon: LucideIcon | null, text: string, tone = "text-muted";
   if (ev.kind === "log") {
     const [type, subtype] = (ev.payload.signature ?? "").split(":");
@@ -145,8 +148,9 @@ function LogRow({ e: { ev, escalated }, hl }: { e: LogEntry; hl: boolean }) {
     text = `${label}: ${a.message}${a.unverified ? " (unverified)" : ""}`;
   }
   return (
-    <div className={`flex items-start gap-2 border-b border-line/70 py-1.5 ${hl ? "-mx-3 border-l-2 border-l-fg bg-surface px-3" : ""}`}>
-      <span className="shrink-0 font-mono text-xs leading-5 text-muted">{hhmm(ev.ts)}</span>
+    <div {...(seek && { role: "button", tabIndex: 0, title: "Seek the video here", onClick: () => seek(ms(ev.ts)), onKeyDown: (k: { key: string }) => k.key === "Enter" && seek(ms(ev.ts)) })}
+      className={`flex items-start gap-2 border-b border-line/70 py-1.5 ${seek ? "cursor-pointer hover:bg-surface" : ""} ${hl ? "-mx-3 border-l-2 border-l-fg bg-surface px-3" : ""}`}>
+      <span className="shrink-0 font-mono text-xs leading-5 text-muted">{seek ? hhmmss(ev.ts) : hhmm(ev.ts)}</span>
       <span className={`mt-0.5 w-3.5 shrink-0 ${tone}`}>{Icon && <Icon {...ICON} aria-hidden />}</span>
       <span className="flex-1 text-fg">{text}</span>
       {ev.kind === "log" ? <SourceBadge source={ev.payload.source} /> : <Badge icon={Scale} title={`Rule: ${ev.payload.rule_id}`}>Rule</Badge>}

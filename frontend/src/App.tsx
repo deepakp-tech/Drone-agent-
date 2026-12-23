@@ -1,6 +1,6 @@
 import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, BatteryWarning, Bell, BookOpen, ChevronDown, FlaskConical, Moon, Radio, Search, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
-import type { Alert, Health, Mode, Severity, Summary } from "./types";
+import type { Alert, Captions, Feed, Health, Mode, Severity, Summary, Tracks } from "./types";
 import { get, onFallback } from "./api";
 import { ICON, ICON_BTN, Modal, SEV, SourceBadge, Zone, hhmm, pretty, prettyText, useLoad, useTheme } from "./ui";
 import { opsMin, opsOf, usePlayer, type Player } from "./player";
@@ -10,6 +10,7 @@ import Rail from "./Rail";
 import Logo from "./Logo";
 import Proof from "./Proof";
 import Simulator from "./Simulator";
+import { boxesNote } from "./VideoPanel";
 
 const TABS: [string, string, LucideIcon][] = [["live", "Live", Radio], ["explorer", "Explorer", Search], ["simulator", "Simulator", FlaskConical], ["proof", "Proof & Scorecard", ShieldCheck]];
 const LINK = new URLSearchParams(location.search); // deep link ?alert=<id>&t=<HH:MM>&tab=<tab>; unknown values are ignored
@@ -22,15 +23,17 @@ export type Focus = { ids: string[]; label: string } | null;
 export default function App() {
   const [tab, setTab] = useState(() => TABS.find(([t]) => t === LINK.get("tab"))?.[0] ?? "live");
   const [mode, setMode] = useState<Mode>("llm");
+  const [feed, setFeed] = useState<Feed>("sim");
   const [focus, setFocus] = useState<Focus>(null);
   const [railOpen, setRailOpen] = useState(() => matchMedia("(min-width: 768px)").matches);
   const [seen, setSeen] = useState<Set<string>>(new Set()); // alert ids the user has opened
   const [selected, setSelected] = useState<string | null>(null); // alert open in the rail; map and log highlight it
-  const player = usePlayer(mode);
+  const player = usePlayer(mode, feed);
   const unread = player.order.filter((id) => !seen.has(id)).length;
   const openFrames: OpenFrames = (ids, label) => { setFocus({ ids, label }); setTab("explorer"); if (!matchMedia("(min-width: 768px)").matches) setRailOpen(false); };
   const openAlert = (a: Alert) => { player.seekMs(new Date(a.first_ts).getTime()); setSelected(a.id); setRailOpen(true); setSeen((s) => new Set(s).add(a.id)); };
   const switchMode = (m: Mode) => { setMode(m); setSeen(new Set()); setSelected(null); };
+  const switchFeed = (f: Feed) => { setFeed(f); setFocus(null); setSeen(new Set()); setSelected(null); };
   const share = (id: string) => `${location.origin}${location.pathname}?alert=${id}${player.now ? `&t=${hhmm(player.now)}` : ""}&tab=${tab}`;
   const [ask, setAsk] = useState(0); // bumped by "/" to focus the question box
   const [help, setHelp] = useState(false);
@@ -62,13 +65,13 @@ export default function App() {
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-3 p-3 md:h-dvh md:p-4">
-      <StatusStrip player={player} mode={mode} setMode={switchMode} bell={
+      <StatusStrip player={player} mode={mode} setMode={switchMode} feed={feed} setFeed={switchFeed} bell={
         <button onClick={() => setRailOpen((o) => !o)} aria-label={`Alerts panel, ${unread} unread`} aria-expanded={railOpen}
           className="lift relative rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg">
           <Bell {...ICON_BTN} aria-hidden />
           {!!unread && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-high-fill px-1 text-center text-[10px] leading-4 font-semibold text-on-fill">{unread}</span>}
         </button>} />
-      <DaySummary mode={mode} />
+      <DaySummary mode={mode} feed={feed} />
       <div className="flex min-h-0 flex-1 gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-line" role="tablist">
@@ -81,8 +84,8 @@ export default function App() {
           </nav>
           {/* Views stay mounted so the replay survives a jump to Explorer; key={mode} resets the others per mode. */}
           <main className="min-h-0 flex-1">
-            <div hidden={tab !== "live"} className="h-full"><Guard><Live player={player} mode={mode} selected={selected ? player.alerts[selected] : undefined} openAlert={openAlert} /></Guard></div>
-            <div hidden={tab !== "explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={mode} mode={mode} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
+            <div hidden={tab !== "live"} className="h-full"><Guard><Live player={player} mode={mode} feed={feed} selected={selected ? player.alerts[selected] : undefined} openAlert={openAlert} /></Guard></div>
+            <div hidden={tab !== "explorer"} className="h-full overflow-y-auto"><Guard><Explorer key={`${feed}-${mode}`} mode={mode} feed={feed} focus={focus} clearFocus={() => setFocus(null)} /></Guard></div>
             <div hidden={tab !== "simulator"} className="h-full overflow-y-auto"><Guard><Simulator /></Guard></div>
             <div hidden={tab !== "proof"} className="h-full overflow-y-auto"><Guard><Proof /></Guard></div>
           </main>
@@ -93,7 +96,7 @@ export default function App() {
             <p className="text-xs text-muted">Keys are ignored while typing in a field or with Ctrl, Cmd or Alt held. Space on a focused button presses that button.</p>
           </Modal>
         </div>
-        <Guard><Rail p={player} mode={mode} openFrames={openFrames} share={share} ask={ask} open={railOpen} close={() => setRailOpen(false)}
+        <Guard><Rail p={player} mode={mode} feed={feed} openFrames={openFrames} share={share} ask={ask} open={railOpen} close={() => setRailOpen(false)}
           seen={seen} markSeen={(id) => setSeen((s) => new Set(s).add(id))} selected={selected} setSelected={setSelected} /></Guard>
       </div>
     </div>
@@ -121,19 +124,21 @@ function useAi() {
   return s;
 }
 
-function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mode; setMode: (m: Mode) => void; bell: ReactNode }) {
+type StripProps = { player: Player; mode: Mode; setMode: (m: Mode) => void; feed: Feed; setFeed: (f: Feed) => void; bell: ReactNode };
+
+function StatusStrip({ player, mode, setMode, feed, setFeed, bell }: StripProps) {
   const ai = useAi();
   const open = Object.values(player.alerts).filter((a) => a.status !== "resolved");
   const count = (s: Severity) => open.filter((a) => a.severity === s).length;
   const t = player.telemetry;
   const dot = ai.ok === null ? "animate-pulse bg-low-fill" : ai.ok ? "bg-ok-fill" : "bg-medium-fill";
   return (
-    <header className="lift flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-line bg-raised px-4 py-2 text-sm">
+    <header className="lift flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-raised px-4 py-2 text-sm">
       <div className="flex items-center gap-2">
         <Logo />
         <h1 className="font-semibold text-fg">Drone Security Analyst</h1>
-        <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
-        <span className="text-xs text-muted">{ai.ok === null ? "checking..." : ai.unreachable ? "API unreachable" : ai.ok ? "AI online" : ""}</span>
+        <span className={`h-2 w-2 rounded-full ${dot}`} title={ai.ok ? "AI online" : "AI offline, rules only"} aria-hidden />
+        <span className="text-xs text-muted max-2xl:sr-only">{ai.ok === null ? "checking..." : ai.unreachable ? "API unreachable" : ai.ok ? "AI online" : ""}</span>
         {ai.ok === false && <span className="inline-flex items-center gap-1 rounded-full border border-medium/40 bg-medium/12 px-2 py-0.5 text-xs whitespace-nowrap text-fg" title="AI unavailable: alerts still come from the rules">
           <AlertTriangle {...ICON} className="text-medium" aria-hidden />Degraded: rules-only</span>}
       </div>
@@ -158,10 +163,16 @@ function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mo
         })}
         <span className="rounded border border-line px-2 py-0.5 text-muted">Open {open.length}</span>
       </div>
-      <div className="ml-auto flex rounded-md border border-line p-0.5 text-xs" role="group" aria-label="Mode">
+      <div className="ml-auto flex rounded-md border border-line p-0.5 text-xs" role="group" aria-label="Feed">
+        {(["sim", "clip"] as Feed[]).map((f) => (
+          <button key={f} onClick={() => setFeed(f)} aria-pressed={feed === f}
+            className={`rounded px-2.5 py-1 whitespace-nowrap ${feed === f ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{f === "sim" ? "Simulated feed" : "Real clip"}</button>
+        ))}
+      </div>
+      <div className="flex rounded-md border border-line p-0.5 text-xs" role="group" aria-label="Mode">
         {(["llm", "fallback"] as Mode[]).map((m) => (
           <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
-            className={`rounded px-3 py-1 ${mode === m ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{m === "llm" ? "LLM" : "Rules-only"}</button>
+            className={`rounded px-2.5 py-1 ${mode === m ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}>{m === "llm" ? "LLM" : "Rules-only"}</button>
         ))}
       </div>
       <About />
@@ -174,8 +185,8 @@ function StatusStrip({ player, mode, setMode, bell }: { player: Player; mode: Mo
   );
 }
 
-function DaySummary({ mode }: { mode: Mode }) {
-  const summary = useLoad<Summary>(`/summary?mode=${mode}`);
+function DaySummary({ mode, feed }: { mode: Mode; feed: Feed }) {
+  const summary = useLoad<Summary>(`/summary?mode=${mode}&feed=${feed}`);
   return (
     <details className="group shrink-0 rounded-lg border border-line bg-raised px-4 py-2 text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-muted">
@@ -191,9 +202,15 @@ function DaySummary({ mode }: { mode: Mode }) {
 
 const ABOUT: [string, string[]][] = [
   ["The data", [
-    "Simulated, not real video. One scenario file covers 22 to 23 December at one property (Asia/Kolkata time).",
+    "Simulated feed: text, not video. One scenario file covers 22 to 23 December at one property (Asia/Kolkata time).",
     "Video frames are short text descriptions, such as \"person_1 standing at main gate\". Telemetry readings give the drone's zone, altitude, battery and flight state.",
     "The scenario includes one malformed frame (rejected) and one frame whose text tries to tell the system to suppress alerts (no effect).",
+  ]],
+  ["Real clip feed", [
+    "A 24-second aerial clip (seconds 10 to 34) of a truck at a warehouse entrance.",
+    "Each second of video became one frame description, captioned once, offline; nothing is captioned while the app runs. The same pipeline and rules then process those descriptions.",
+    "Simulation assumption: clip mapped to Warehouse back at night so after-hours rules apply.",
+    "Boxes from Gemini vision (offline), ids from a simple IoU tracker: each tracked object alerts once. A box the tracker loses (camera pan, a car driving past) gets a new id.",
   ]],
   ["Rules decide", [
     "Every alert comes from a fixed rule in rules.yaml: loitering, after-hours presence, repeat vehicle, unknown vehicle in a restricted zone, low battery, altitude out of band, telemetry gap.",
@@ -210,21 +227,36 @@ const ABOUT: [string, string[]][] = [
     "Questions and the Simulator are rate-limited, with a daily AI budget; past it, the fallback answers.",
   ]],
   ["Known limits", [
-    "Text frames stand in for video; there is no real object detection.",
+    "Text frames stand in for video; there is no real object detection. The real clip is captioned once, offline, not live.",
     "People without a track id are matched by description only. Total silence from the drone needs a heartbeat timer, which is not built.",
     "Dwell is a lower bound: time the drone did not watch a zone is not counted as absence.",
     "One drone, no sign-in. Acknowledge and Resolve are not saved. LLM mode replays stored AI answers; the Simulator runs one frame on a fresh, empty pipeline.",
   ]],
 ];
 
+const CLIP_URL = "https://www.pexels.com/video/aerial-view-of-truck-at-warehouse-entrance-39966869/";
+
 function About() {
   const [open, setOpen] = useState(false);
+  const caps = useLoad<Captions>("/clip/captions.json");
+  const tracks = useLoad<Tracks>("/clip/tracks.json");
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label="About the data" title="About the data"
         className="lift rounded-md border border-line bg-raised p-1.5 text-muted hover:text-fg"><BookOpen {...ICON_BTN} aria-hidden /></button>
       <Modal open={open} close={() => setOpen(false)} title="About the data">
         {ABOUT.map(([h, items]) => (
+          h === "Real clip feed" ? <section key={h}>
+            <h3 className="mb-1 text-[11px] font-semibold tracking-wide text-muted uppercase">{h}</h3>
+            <ul className="list-disc space-y-1 pl-5">
+              {items.map((t) => <li key={t}>{t}</li>)}
+              <li>Captions generated offline by {caps.data?.model ?? "Gemini"}.</li>
+              <li>{boxesNote(tracks.data?.model)} The boxes, not the captions, feed perception for this feed.</li>
+              <li>Zone from geometry: a box whose centre is inside the hand-set Warehouse back outline is in the restricted zone, anything else is on the street (unrestricted). Nothing is dropped: every box is logged, indexed and drawn. Known limit: the outline is fixed while the camera drifts, so near its edge a box can land in the wrong zone.</li>
+              <li>Video: <a href={CLIP_URL} target="_blank" rel="noreferrer" className="text-primary-text underline underline-offset-2">“Aerial View of Truck at Warehouse Entrance”</a> by{" "}
+                <a href="https://www.pexels.com/@domicreativo/" target="_blank" rel="noreferrer" className="text-primary-text underline underline-offset-2">Michael Rocha Mendez</a> on Pexels (free licence).</li>
+            </ul>
+          </section> :
           <section key={h}>
             <h3 className="mb-1 text-[11px] font-semibold tracking-wide text-muted uppercase">{h}</h3>
             <ul className="list-disc space-y-1 pl-5">{items.map((t) => <li key={t}>{t}</li>)}</ul>
@@ -239,9 +271,9 @@ function ThemeToggle() {
   const [theme, toggle] = useTheme();
   const Icon = theme === "dark" ? Sun : Moon;
   return (
-    <button onClick={toggle} aria-label={`Theme: ${theme === "dark" ? "Deep sea" : "Ocean breeze"}. Switch to ${theme === "dark" ? "Ocean breeze" : "Deep sea"}`}
+    <button onClick={toggle} title={`Switch to ${theme === "dark" ? "Ocean breeze" : "Deep sea"}`} aria-label={`Theme: ${theme === "dark" ? "Deep sea" : "Ocean breeze"}. Switch to ${theme === "dark" ? "Ocean breeze" : "Deep sea"}`}
       className="lift inline-flex items-center gap-1.5 rounded-md border border-line bg-raised px-2 py-1.5 text-xs text-muted hover:text-fg">
-      <Icon {...ICON_BTN} aria-hidden />{theme === "dark" ? "Ocean breeze" : "Deep sea"}</button>
+      <Icon {...ICON_BTN} aria-hidden /><span className="max-2xl:hidden">{theme === "dark" ? "Ocean breeze" : "Deep sea"}</span></button>
   );
 }
 

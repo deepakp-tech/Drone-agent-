@@ -34,7 +34,7 @@ class Property(Strict):
 class Zone(Strict):
     restricted: bool = False
     aliases: list[str] = []
-    pos: tuple[float, float]  # site-map position in metres (x east, y north of the dock); display only
+    pos: tuple[float, float] | None = None  # site-map position in metres (x east, y north of the dock); display only
 
 
 class Tracking(Strict):
