@@ -42,11 +42,17 @@ QUESTIONS: list[tuple[str, str | None]] = [  # (question, regex a correct answer
     (SUGGESTED[5], None),
     ("What color was the truck?", r"blue"),
     ("When did the van arrive?", r"02:10"),
-    ("Were there any alerts at the warehouse back door?", r"after hours|unknown"),
+    # zone-filtered only: a warehouse alert, and no alert from another zone or the drone
+    ("Were there any alerts at the warehouse back door?",
+     r"^(?!.*(main gate|altitude|battery|telemetry|entered)).*(after hours|unknown)"),
     ("How many people were seen?", r"\b(2|two)\b"),
     ("Was the drone's battery low?", r"battery"),
     ("What is the weather like?", None),
 ]
+
+# Agent answers never produced because of the provider, not the agent (scored as they stand, flagged in the results):
+# gpt-oss-120b over its daily limit, gpt-oss-20b rejected by Groq (native tool call), qwen3.8-27b empty answers.
+QUOTA_LIMITED = {"When did the van arrive?", "Was the drone's battery low?"}
 
 
 class Oracle:
@@ -120,7 +126,7 @@ def qa(cfg: Config, llm: LLM) -> list[dict]:
         h = answer(dbs["llm"], q, tz, llm)  # after the agent: its steps are cached, so no extra live calls
         ok = [(x.text == CANT) if pattern is None else (x.text != CANT and set(x.cited_frame_ids) <= frames
               and bool(re.search(pattern, x.text, re.IGNORECASE | re.DOTALL))) for x in (a, f, h)]
-        items.append({"question": q, "suggested": q in SUGGESTED, "llm_ok": ok[0], "llm_source": a.source,
+        items.append({"question": q, "suggested": q in SUGGESTED, "quota_limited": q in QUOTA_LIMITED, "llm_ok": ok[0], "llm_source": a.source,
                       "llm_model": a.llm_model, "fallback_ok": ok[1], "hybrid_ok": ok[2], "hybrid_source": h.source,
                       "llm_answer": a.text, "fallback_answer": f.text, "hybrid_answer": h.text,
                       "llm_ms": ms[0], "fallback_ms": ms[1]})

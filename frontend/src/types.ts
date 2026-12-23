@@ -82,7 +82,7 @@ export interface InjectResult { detections: Detection[]; entities: { entity_id: 
 
 /** GET /eval: written by `make eval` (backend/app/eval.py); {} until it has run. */
 export interface PR { precision: number; recall: number; tp: number; fp: number; fn: number }
-export interface QAItem { question: string; suggested: boolean; llm_ok: boolean; llm_source: "llm" | "rules"; llm_model: string | null; fallback_ok: boolean; hybrid_ok: boolean; hybrid_source: "llm" | "rules"; llm_answer: string; fallback_answer: string; hybrid_answer: string }
+export interface QAItem { question: string; suggested: boolean; quota_limited: boolean; llm_ok: boolean; llm_source: "llm" | "rules"; llm_model: string | null; fallback_ok: boolean; hybrid_ok: boolean; hybrid_source: "llm" | "rules"; llm_answer: string; fallback_answer: string; hybrid_answer: string }
 export interface EvalResults {
   frames: number;
   labelled_detections: number;

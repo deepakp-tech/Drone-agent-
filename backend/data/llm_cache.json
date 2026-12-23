@@ -41,6 +41,15 @@
    }
   ]
  },
+ "0a1d4862300d58508957d6a544eed133b6ec88965b7495e2d23e21f6133cf2cc": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": "The truck was blue.",
+  "args": [],
+  "cited_frame_ids": [
+   "f001"
+  ],
+  "tool": "answer"
+ },
  "1409e03680c294120da73264f6108a3cd580d0cb5cdfbe3f675d76c02f89c5d3": {
   "_model": "openai/gpt-oss-120b",
   "explanation": "A high\u2011severity, low\u2011confidence person detection was reported at the warehouse back while the drone is present.",
@@ -377,6 +386,18 @@
    "f022"
   ],
   "tool": "answer"
+ },
+ "5e2fed39e6474b5a3d7f7d19cadd278ffdd08272686bff014eb425dd7aef965b": {
+  "_model": "openai/gpt-oss-120b",
+  "answer": null,
+  "args": [
+   {
+    "name": "subtype",
+    "value": "truck"
+   }
+  ],
+  "cited_frame_ids": [],
+  "tool": "get_events"
  },
  "61c2cb2627694f9f8901fab84617e168b9a9be660e5c036bd5ffc9ac4d872224": {
   "_model": "openai/gpt-oss-120b",

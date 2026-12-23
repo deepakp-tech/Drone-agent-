@@ -58,3 +58,12 @@ def test_offline_eval_makes_no_live_calls_and_has_the_scorecard_shape():
     assert r["alerts"]["fallback"]["recall"] < 1
     by_q = {i["question"]: i for i in r["qa"]["items"]}
     assert by_q["Did a helicopter land?"]["fallback_ok"] and by_q["Show all truck events"]["fallback_ok"]
+
+
+def test_warehouse_alerts_question_needs_a_zone_filtered_answer():
+    import re
+    pattern = dict(QUESTIONS)["Were there any alerts at the warehouse back door?"]
+    site_wide = ("8 alerts: Drone altitude out of band (14:00); Person loitering at main gate (22:55); "
+                 "Person at warehouse back after hours (01:30); Unknown dark van at warehouse back (02:10).")
+    zoned = "Yes: Person at warehouse back after hours (01:30) and Unknown dark van at warehouse back (02:10)."
+    assert not re.search(pattern, site_wide, re.IGNORECASE | re.DOTALL) and re.search(pattern, zoned, re.IGNORECASE | re.DOTALL)

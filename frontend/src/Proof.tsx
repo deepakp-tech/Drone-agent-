@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CheckCircle2, FlaskConical, ShieldCheck, XCircle } from "lucide-react";
 import type { Diff, DiffAlert, EvalResults } from "./types";
-import { Card, Empty, ErrorNote, ResolvedBadge, SevBadge, Skeleton, SourceBadge, UnverifiedBadge, pretty, tok, useLoad, useTheme } from "./ui";
+import { Badge, Card, Empty, ErrorNote, ResolvedBadge, SevBadge, Skeleton, SourceBadge, UnverifiedBadge, pretty, tok, useLoad, useTheme } from "./ui";
 
 export default function Proof() {
   return (
@@ -106,7 +106,7 @@ function Scorecard({ r }: { r: EvalResults }) {
         <MiniTable head={["Question", "Router", "Agent", "Hybrid (/ask)"]} rows={qa.items.map((i) => [
           i.question + (i.suggested ? "" : " *"),
           <Ok key="f" ok={i.fallback_ok} />,
-          <span key="a" className="inline-flex items-center gap-1.5"><Ok ok={i.llm_ok} /><SourceBadge source={i.llm_source} model={i.llm_model} /></span>,
+          <span key="a" className="inline-flex items-center gap-1.5"><Ok ok={i.llm_ok} /><SourceBadge source={i.llm_source} model={i.llm_model} />{i.quota_limited && <Badge tone="medium" title="Agent answer never produced: provider quota / model failures">Quota-limited</Badge>}</span>,
           <span key="h" className="inline-flex items-center gap-1.5"><Ok ok={i.hybrid_ok} /><SourceBadge source={i.hybrid_source} /></span>,
         ])} />
         <p className="mt-1 text-xs text-muted">* not one of the suggested questions</p>
