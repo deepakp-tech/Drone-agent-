@@ -633,6 +633,11 @@
    }
   ]
  },
+ "43397f22cee995f4997f5159234e065c87fbc2d96af1f3d3e1f93f70d5a96990": {
+  "_model": "openai/gpt-oss-120b",
+  "explanation": "A white truck was detected at the warehouse back while the drone is currently observing the zone.",
+  "suggested_action": "Dispatch a security guard to inspect the truck immediately."
+ },
  "4686af7a506cc905ef1cade98c3bbb1d0e6c21b2c96df10a065ccb689788e41f": {
   "_model": "openai/gpt-oss-120b",
   "detections": []
@@ -1123,6 +1128,11 @@
  "9fd5123f15b49e9ee6b5f003feb11c8883b67b0976053c6072b6f02c21334c08": {
   "_model": "openai/gpt-oss-120b",
   "detections": []
+ },
+ "a76cbdda821ad3b2d143ce2e3d8caaddf61ef9a05ed13ce404d41ee839931d47": {
+  "_model": "openai/gpt-oss-120b",
+  "explanation": "A white truck was detected at the back of the warehouse after hours while the drone is present.",
+  "suggested_action": "Alert security personnel to investigate the truck immediately."
  },
  "a777481bf20cdfc371e4dabc89d6bf0b658817d040862ba7753f0a52844b0eb1": {
   "_model": "openai/gpt-oss-20b",

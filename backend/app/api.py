@@ -27,7 +27,7 @@ from app.db import connect, write_rejected
 from app.fallbacks import _last_zone, normalise
 from app.llm import CACHE, LLM, make_llm
 from app.models import Answer, FlightState, Frame, ObjType, Summary, TelemetryReading
-from app.pipeline import Event, Pipeline
+from app.pipeline import Event, LogLine, Pipeline
 from app.render import render_alert
 from app.sources import read_scenario
 
@@ -55,8 +55,9 @@ DB_LOCK = threading.Lock()  # handlers run on a thread pool; one shared sqlite c
 CONTEXT_KINDS = {"alert", "alert_update", "enriched"}  # resolved events keep the context of when the rule fired
 
 
-def build(scenario: Path, llm: LLM | None) -> dict:
-    """Index the scenario; keep the end-of-day pipeline, every emitted event, a thread-safe reader and summary."""
+def build(scenario: Path, llm: LLM | None, sparse: bool = False) -> dict:
+    """Index the scenario; keep the end-of-day pipeline, every emitted event, a thread-safe reader and summary.
+    sparse (clip feed): a log line only on an entity's first sighting or zone change; the index keeps every frame."""
     conn = connect()
     events, rejected = read_scenario(scenario)
     write_rejected(conn, rejected)
@@ -64,6 +65,7 @@ def build(scenario: Path, llm: LLM | None) -> dict:
     out: list[tuple[datetime, Event]] = []
     timeline: list[tuple[datetime, tuple[str, Any], dict | None]] = []  # out + throttled telemetry + alert context
     prev, pending = None, None
+    zone_of: dict[str | None, str | None] = {}  # entity -> zone of its last log line (sparse only)
     for n, e in enumerate(events):
         if isinstance(e, TelemetryReading):  # keep state changes, every 10th reading, the latest before a frame
             keep = e.state != prev or n % 10 == 0
@@ -73,7 +75,7 @@ def build(scenario: Path, llm: LLM | None) -> dict:
             timeline.append((pending.ts, ("telemetry", pending), None))
             pending = None
         emitted = p.process(e)
-        evs = [(e.ts, ev) for ev in emitted + p.enrich(emitted)]
+        evs = [(e.ts, ev) for ev in emitted + p.enrich(emitted) if not (sparse and _repeat(ev, zone_of))]
         out += evs
         timeline += [(ts, ev, p.context(ev[1]) if ev[0] in CONTEXT_KINDS else None) for ts, ev in evs]
     reader = sqlite3.connect(":memory:", check_same_thread=False)  # read-only after startup
@@ -82,7 +84,18 @@ def build(scenario: Path, llm: LLM | None) -> dict:
     return {"db": reader, "events": out, "timeline": timeline, "summary": summarise(conn, llm)}
 
 
-STATE = {f: {"llm": build(path, LLM([], CFG.perception.llm_call_budget, CACHE)), "fallback": build(path, None)}
+def _repeat(ev: Event, zone_of: dict[str | None, str | None]) -> bool:
+    """A log line for an entity already logged in the same zone."""
+    kind, p = ev
+    if kind != "log" or not isinstance(p, LogLine):
+        return False
+    seen = p.entity_id in zone_of and zone_of[p.entity_id] == p.zone
+    zone_of[p.entity_id] = p.zone
+    return seen
+
+
+STATE = {f: {m: build(path, LLM([], CFG.perception.llm_call_budget, CACHE) if m == "llm" else None, f == "clip")
+             for m in ("llm", "fallback")}
          for f, path in SCENARIOS.items()}  # feed -> mode -> state; cache only, no live calls
 
 app = FastAPI(title="Drone Security Analyst Agent")

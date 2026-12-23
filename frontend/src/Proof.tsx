@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CheckCircle2, FlaskConical, ShieldCheck, XCircle } from "lucide-react";
+import { CheckCircle2, FlaskConical, MinusCircle, ShieldCheck, XCircle } from "lucide-react";
 import type { Diff, DiffAlert, EvalResults } from "./types";
 import { Badge, Card, Empty, ErrorNote, ResolvedBadge, SevBadge, Skeleton, SourceBadge, UnverifiedBadge, pretty, tok, useLoad, useTheme } from "./ui";
 
@@ -76,6 +76,7 @@ function EvalPanel() {
 function Scorecard({ r }: { r: EvalResults }) {
   useTheme(); // re-render on theme change so tok() re-reads the chart colors
   const { perception: p, alerts: a, qa, llm, latency_ms: lat } = r;
+  const declined = (m: "llm" | "fallback" | "hybrid") => qa.items.filter((i) => !i[`${m}_ok`] && i[`${m}_answer`] === CANT).length;
   const fields = p.fields.map((f) => ({ name: pretty(f), llm: p.llm[f], regex: p.fallback[f] }));
   const outcomes = [
     { name: "Alert precision", llm: a.llm.precision, regex: a.fallback.precision },
@@ -86,7 +87,8 @@ function Scorecard({ r }: { r: EvalResults }) {
     <div className="flex flex-col gap-5 p-4">
       <p className="text-sm text-muted">
         {r.frames} noisy frames ({r.labelled_detections} hand-labelled detections: typos, synonyms, vague wording, two people in one frame, unknown makes) and {qa.questions} questions on the demo day.
-        {" "}{pct(llm.llm_detection_share)} of LLM-run detections came from the LLM; the rest fell back to regex.
+        {" "}{llm.llm_detection_share >= 1 ? "Every LLM-run detection came from the LLM (none fell back to regex)."
+          : `${pct(llm.llm_detection_share)} of LLM-run detections came from the LLM and ${pct(1 - llm.llm_detection_share)} fell back to regex.`}
       </p>
       <div className="grid gap-5 lg:grid-cols-2">
         <section>
@@ -102,12 +104,12 @@ function Scorecard({ r }: { r: EvalResults }) {
         </section>
       </div>
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-muted">Questions: router {pct(qa.fallback)} · agent {pct(qa.llm)} · hybrid {pct(qa.hybrid)}; answered but wrong: {qa.wrong.fallback} · {qa.wrong.llm} · {qa.wrong.hybrid}</h3>
+        <h3 className="mb-2 text-xs font-semibold text-muted">Questions: router {pct(qa.fallback)} · agent {pct(qa.llm)} · hybrid {pct(qa.hybrid)}; wrong: {qa.wrong.fallback} · {qa.wrong.llm} · {qa.wrong.hybrid}; declined: {declined("fallback")} · {declined("llm")} · {declined("hybrid")}</h3>
         <MiniTable head={["Question", "Router", "Agent", "Hybrid (/ask)"]} rows={qa.items.map((i) => [
           i.question + (i.suggested ? "" : " *"),
-          <Ok key="f" ok={i.fallback_ok} />,
-          <span key="a" className="inline-flex items-center gap-1.5"><Ok ok={i.llm_ok} /><SourceBadge source={i.llm_source} model={i.llm_model} />{i.quota_limited && <Badge tone="medium" title="Agent answer never produced: provider quota / model failures">Quota-limited</Badge>}</span>,
-          <span key="h" className="inline-flex items-center gap-1.5"><Ok ok={i.hybrid_ok} /><SourceBadge source={i.hybrid_source} /></span>,
+          <Ok key="f" ok={i.fallback_ok} answer={i.fallback_answer} />,
+          <span key="a" className="inline-flex items-center gap-1.5"><Ok ok={i.llm_ok} answer={i.llm_answer} /><SourceBadge source={i.llm_source} model={i.llm_model} />{i.quota_limited && <Badge tone="medium" title="Agent answer never produced: provider quota / model failures">Quota-limited</Badge>}</span>,
+          <span key="h" className="inline-flex items-center gap-1.5"><Ok ok={i.hybrid_ok} answer={i.hybrid_answer} /><SourceBadge source={i.hybrid_source} /></span>,
         ])} />
         <p className="mt-1 text-xs text-muted">* not one of the suggested questions</p>
       </section>
@@ -147,6 +149,8 @@ function MiniTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   );
 }
 
-const Ok = ({ ok }: { ok: boolean }) => ok
+const CANT = "I can't answer that from the data."; // agent.CANT: a decline, not a wrong answer (same split as eval.py "wrong")
+const Ok = ({ ok, answer }: { ok: boolean; answer: string }) => ok
   ? <CheckCircle2 size={14} strokeWidth={1.75} className="text-ok" aria-label="correct" />
-  : <XCircle size={14} strokeWidth={1.75} className="text-high" aria-label="wrong" />;
+  : answer === CANT ? <span className="inline-flex items-center gap-1 text-xs text-muted"><MinusCircle size={14} strokeWidth={1.75} aria-hidden />declined</span>
+  : <span className="inline-flex items-center gap-1 text-xs text-fg"><XCircle size={14} strokeWidth={1.75} className="text-high" aria-hidden />wrong</span>;

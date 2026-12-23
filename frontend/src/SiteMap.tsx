@@ -112,7 +112,7 @@ export default function SiteMap({ p, tel, selected, zone, setZone, openAlert }: 
                 <g key={a.id} role="button" tabIndex={0} aria-label={`Alert ${n}: ${a.message}. Open and jump the replay there`}
                   transform={`translate(${x + BW - 10 - i * 19}, ${y})`} className="cursor-pointer outline-none"
                   onClick={() => openAlert(a)} onKeyDown={(e) => e.key === "Enter" && openAlert(a)}>
-                  <title>{`#${n} ${a.message}${off ? " (resolved)" : ""}`}</title>
+                  <title>{`#${n} ${a.message}${off ? " (resolved)" : ""}${a.entity_id ? "" : "\nDrone alert (shown at drone position)"}`}</title>
                   <circle r="8.5" strokeWidth={selected?.id === a.id ? 2 : 1.5} className={`${off ? "fill-raised stroke-line" : `${FILL[a.severity.toLowerCase() as Tone]} stroke-surface`} ${selected?.id === a.id ? "stroke-fg" : ""}`} />
                   <text y="3.5" textAnchor="middle" className={`text-[10px] font-bold ${off ? "fill-muted" : "fill-bg"}`}>{n}</text>
                 </g>

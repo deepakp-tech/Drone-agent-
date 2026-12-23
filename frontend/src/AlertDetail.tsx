@@ -70,6 +70,7 @@ export default function AlertDetail({ a, history, ctx, mode, feed, seek, back, o
       <Section title="Coverage">
         <p className="flex items-center gap-2 text-sm text-fg">
           {ctx?.zone_unobserved_min == null ? <><Eye {...ICON} className="text-muted" aria-hidden />Drone alert: not tied to a watched zone.</>
+            : ctx.zone_unobserved_min === 0 ? <><Eye {...ICON} className="text-ok" aria-hidden />Drone is over {pretty(a.zone)} now.</>
             : ctx.zone_unobserved_min > 15 ? <><EyeOff {...ICON} className="text-medium" aria-hidden />{pretty(a.zone)} unwatched {ctx.zone_unobserved_min} min before this.</>
             : <><Eye {...ICON} className="text-ok" aria-hidden />{pretty(a.zone)} patrolled {ctx.zone_unobserved_min} min before this.</>}
         </p>
