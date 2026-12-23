@@ -152,7 +152,7 @@ def telemetry(mode: Mode = "llm", feed: Feed = "sim") -> dict:
     with DB_LOCK:
         rows = STATE[feed][mode]["db"].execute("SELECT ts, zone, state, battery, altitude FROM telemetry ORDER BY ts").fetchall()
     return {"readings": [dict(x) for x in rows], "dock": CFG.property.dock,
-            "zones": {k: {"pos": z.pos, "restricted": z.restricted} for k, z in CFG.zones.items()},
+            "zones": {k: {"pos": z.pos, "restricted": z.restricted} for k, z in CFG.zones.items() if z.pos},
             "thresholds": {"altitude_min_m": r.altitude_out_of_band.min_m, "altitude_max_m": r.altitude_out_of_band.max_m,
                            "battery_below": r.low_battery.below, "gap_s": r.telemetry_gap.gap_s}}
 

@@ -15,7 +15,8 @@
       705
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -27,7 +28,8 @@
       815
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -39,7 +41,8 @@
       949
      ],
      "confidence": 0.95,
-     "track_id": "car_2"
+     "track_id": "car_2",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -63,7 +66,8 @@
       712
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -75,7 +79,8 @@
       865
      ],
      "confidence": 0.95,
-     "track_id": "car_3"
+     "track_id": "car_3",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -87,7 +92,8 @@
       827
      ],
      "confidence": 0.93,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -111,7 +117,8 @@
       708
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -123,7 +130,8 @@
       735
      ],
      "confidence": 0.95,
-     "track_id": "car_4"
+     "track_id": "car_4",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -135,7 +143,8 @@
       822
      ],
      "confidence": 0.92,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -159,7 +168,8 @@
       706
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -171,7 +181,8 @@
       824
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -183,7 +194,8 @@
       532
      ],
      "confidence": 0.95,
-     "track_id": "car_5"
+     "track_id": "car_5",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -207,7 +219,8 @@
       704
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -219,7 +232,8 @@
       818
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -231,7 +245,8 @@
       856
      ],
      "confidence": 0.85,
-     "track_id": "car_6"
+     "track_id": "car_6",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -255,7 +270,8 @@
       703
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -267,7 +283,8 @@
       821
      ],
      "confidence": 0.91,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -279,7 +296,8 @@
       856
      ],
      "confidence": 0.82,
-     "track_id": "car_6"
+     "track_id": "car_6",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -303,7 +321,8 @@
       699
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -315,7 +334,8 @@
       815
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -327,7 +347,8 @@
       848
      ],
      "confidence": 0.85,
-     "track_id": "car_6"
+     "track_id": "car_6",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -351,7 +372,8 @@
       686
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -363,7 +385,8 @@
       816
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -386,7 +409,8 @@
       688
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -398,7 +422,8 @@
       808
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -410,13 +435,14 @@
       843
      ],
      "confidence": 0.85,
-     "track_id": "car_7"
+     "track_id": "car_6",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
     "car_1",
-    "car_7"
+    "car_6"
    ]
   },
   {
@@ -434,7 +460,8 @@
       683
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -446,7 +473,8 @@
       804
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -469,7 +497,8 @@
       680
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -481,7 +510,8 @@
       802
      ],
      "confidence": 0.92,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -504,7 +534,8 @@
       674
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "warehouse_back"
     },
     {
      "label": "car",
@@ -516,7 +547,8 @@
       804
      ],
      "confidence": 0.93,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -539,7 +571,8 @@
       680
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "warehouse_back"
     },
     {
      "label": "car",
@@ -551,7 +584,8 @@
       810
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
@@ -574,7 +608,8 @@
       706
      ],
      "confidence": 0.98,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -586,7 +621,8 @@
       850
      ],
      "confidence": 0.95,
-     "track_id": "car_1"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -598,13 +634,14 @@
       638
      ],
      "confidence": 0.91,
-     "track_id": "car_8"
+     "track_id": "car_7",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
     "car_1",
-    "car_8"
+    "car_7"
    ]
   },
   {
@@ -622,7 +659,8 @@
       752
      ],
      "confidence": 0.98,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -634,7 +672,8 @@
       896
      ],
      "confidence": 0.98,
-     "track_id": "car_9"
+     "track_id": "car_8",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -646,7 +685,8 @@
       921
      ],
      "confidence": 0.98,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -658,14 +698,15 @@
       990
      ],
      "confidence": 0.95,
-     "track_id": "car_11"
+     "track_id": "car_9",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
-    "car_9",
-    "car_10",
-    "car_11"
+    "car_8",
+    "car_1",
+    "car_9"
    ]
   },
   {
@@ -683,7 +724,8 @@
       818
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -695,7 +737,8 @@
       988
      ],
      "confidence": 0.95,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -707,7 +750,8 @@
       1000
      ],
      "confidence": 0.95,
-     "track_id": "car_12"
+     "track_id": "car_9",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -719,14 +763,15 @@
       1000
      ],
      "confidence": 0.95,
-     "track_id": "car_13"
+     "track_id": "car_10",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
-    "car_10",
-    "car_12",
-    "car_13"
+    "car_1",
+    "car_9",
+    "car_10"
    ]
   },
   {
@@ -744,7 +789,8 @@
       829
      ],
      "confidence": 0.98,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -756,12 +802,13 @@
       995
      ],
      "confidence": 0.95,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
-    "car_10"
+    "car_1"
    ]
   },
   {
@@ -779,7 +826,8 @@
       819
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -791,7 +839,8 @@
       977
      ],
      "confidence": 0.95,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -803,13 +852,14 @@
       1000
      ],
      "confidence": 0.9,
-     "track_id": "car_14"
+     "track_id": "car_9",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
-    "car_10",
-    "car_14"
+    "car_1",
+    "car_9"
    ]
   },
   {
@@ -827,7 +877,8 @@
       814
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -839,7 +890,8 @@
       986
      ],
      "confidence": 0.95,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -851,13 +903,14 @@
       1000
      ],
      "confidence": 0.85,
-     "track_id": "car_14"
+     "track_id": "car_9",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
-    "car_10",
-    "car_14"
+    "car_1",
+    "car_9"
    ]
   },
   {
@@ -875,7 +928,8 @@
       831
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -887,7 +941,8 @@
       994
      ],
      "confidence": 0.95,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -899,13 +954,14 @@
       1000
      ],
      "confidence": 0.9,
-     "track_id": "car_14"
+     "track_id": "car_9",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
-    "car_10",
-    "car_14"
+    "car_1",
+    "car_9"
    ]
   },
   {
@@ -923,7 +979,8 @@
       847
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -935,12 +992,13 @@
       999
      ],
      "confidence": 0.95,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "truck_1",
-    "car_10"
+    "car_1"
    ]
   },
   {
@@ -958,7 +1016,8 @@
       654
      ],
      "confidence": 0.95,
-     "track_id": "forklift_1"
+     "track_id": "forklift_1",
+     "zone": "street"
     },
     {
      "label": "truck",
@@ -970,7 +1029,8 @@
       885
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -982,13 +1042,14 @@
       1000
      ],
      "confidence": 0.95,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "forklift_1",
     "truck_1",
-    "car_10"
+    "car_1"
    ]
   },
   {
@@ -1006,7 +1067,8 @@
       700
      ],
      "confidence": 0.95,
-     "track_id": "forklift_1"
+     "track_id": "forklift_1",
+     "zone": "street"
     },
     {
      "label": "truck",
@@ -1018,7 +1080,8 @@
       922
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -1030,7 +1093,8 @@
       1000
      ],
      "confidence": 0.85,
-     "track_id": "car_10"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -1042,14 +1106,15 @@
       1000
      ],
      "confidence": 0.7,
-     "track_id": "car_15"
+     "track_id": "car_11",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "forklift_1",
     "truck_1",
-    "car_10",
-    "car_15"
+    "car_1",
+    "car_11"
    ]
   },
   {
@@ -1067,7 +1132,8 @@
       663
      ],
      "confidence": 0.95,
-     "track_id": "forklift_1"
+     "track_id": "forklift_1",
+     "zone": "street"
     },
     {
      "label": "truck",
@@ -1079,7 +1145,8 @@
       981
      ],
      "confidence": 0.95,
-     "track_id": "truck_1"
+     "track_id": "truck_1",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -1091,7 +1158,8 @@
       1000
      ],
      "confidence": 0.92,
-     "track_id": "car_16"
+     "track_id": "car_12",
+     "zone": "street"
     },
     {
      "label": "car",
@@ -1103,7 +1171,8 @@
       1000
      ],
      "confidence": 0.88,
-     "track_id": "car_17"
+     "track_id": "car_1",
+     "zone": "street"
     },
     {
      "label": "person",
@@ -1115,14 +1184,15 @@
       577
      ],
      "confidence": 0.72,
-     "track_id": "person_1"
+     "track_id": "person_1",
+     "zone": "street"
     }
    ],
    "track_ids": [
     "forklift_1",
     "truck_1",
-    "car_16",
-    "car_17",
+    "car_12",
+    "car_1",
     "person_1"
    ]
   }

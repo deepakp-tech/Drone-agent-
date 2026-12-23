@@ -60,6 +60,7 @@ class VisionObject(BaseModel):
     box: list[int] = Field(min_length=4, max_length=4)  # [ymin, xmin, ymax, xmax], 0-1000
     confidence: float = Field(ge=0, le=1)
     track_id: str | None = None
+    zone: str | None = None  # from the box centre vs the zone outline (detect_clip.py); else the drone zone
 
 
 class Frame(BaseModel):

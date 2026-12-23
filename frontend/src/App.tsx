@@ -224,7 +224,8 @@ function About() {
             <ul className="list-disc space-y-1 pl-5">
               {items.map((t) => <li key={t}>{t}</li>)}
               <li>Captions generated offline by {caps.data?.model ?? "Gemini"}.</li>
-              <li>{boxesNote(tracks.data?.model)} The boxes, not the captions, feed perception for this feed. The restricted outline is hand-set.</li>
+              <li>{boxesNote(tracks.data?.model)} The boxes, not the captions, feed perception for this feed.</li>
+              <li>Zone from geometry: a box whose centre is inside the hand-set Warehouse back outline is in the restricted zone, anything else is on the street (unrestricted). Nothing is dropped: every box is logged, indexed and drawn. Known limit: the outline is fixed while the camera drifts, so near its edge a box can land in the wrong zone.</li>
               <li>Video: <a href={CLIP_URL} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">“Aerial View of Truck at Warehouse Entrance”</a> by{" "}
                 <a href="https://www.pexels.com/@domicreativo/" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">Michael Rocha Mendez</a> on Pexels (free licence).</li>
             </ul>

@@ -24,7 +24,9 @@ from dotenv import load_dotenv
 
 DETECTIONS = CLIP / "detections.json"
 TRACKS = CLIP / "tracks.json"  # served at /clip/tracks.json for the video overlay
-IOU_MIN = 0.3  # same label and IoU >= this with the previous frame -> same track id
+IOU_MIN = 0.2  # same label and IoU >= this with a box from the last MAX_AGE frames -> same track id
+MAX_AGE = 3
+OVERLAY = CLIP / "overlay.json"  # hand-set restricted outline, [x, y] in 0-1000
 TIMEOUT_S = 90  # 3.8-flash took ~60 s per frame for captions
 PROMPT = """You are an object detector for an aerial drone frame. Return JSON only, exactly this shape:
 {"caption": "<one factual sentence, at most 25 words: people and vehicles, color, action, location>",
@@ -48,14 +50,24 @@ def iou(a: list[int], b: list[int]) -> float:
     return inter / (area(a) + area(b) - inter) if inter else 0.0
 
 
-def track(frames: list[dict]) -> list[list[dict]]:
-    """Greedy IoU tracker over consecutive frames: highest-confidence boxes pick first; an unmatched box opens a
-    new id (truck_1, car_2, ...). Only the previous frame is compared, so a box missed for a frame gets a new id."""
+def inside(x: float, y: float, poly: list[list[int]]) -> bool:
+    """Ray casting point-in-polygon."""
+    hit = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1], strict=True):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+def track(frames: list[dict], overlay: dict) -> list[list[dict]]:
+    """Greedy IoU tracker: highest-confidence boxes pick first, each matched to the best same-label box seen in the
+    last MAX_AGE frames (no motion model); an unmatched box opens a new id (truck_1, car_2, ...). Zone = the overlay
+    zone if the box centre is inside the outline, else "street". Nothing is dropped."""
     counts: dict[str, int] = {}
-    prev: list[dict] = []
+    last: dict[str, tuple[int, dict]] = {}  # track id -> (frame index, latest object)
     out = []
-    for f in frames:
-        cur, free = [], list(prev)
+    for n, f in enumerate(frames):
+        cur, free = [], [o for i, o in last.values() if n - i <= MAX_AGE]
         for o in sorted(f["objects"], key=lambda o: -o["confidence"]):
             best = max((p for p in free if p["label"] == o["label"]), key=lambda p: iou(p["box"], o["box_2d"]),
                        default=None)
@@ -65,17 +77,19 @@ def track(frames: list[dict]) -> list[list[dict]]:
             else:
                 counts[o["label"]] = counts.get(o["label"], 0) + 1
                 tid = f"{o['label']}_{counts[o['label']]}"
+            y0, x0, y1, x1 = o["box_2d"]
+            zone = overlay["zone"] if inside((x0 + x1) / 2, (y0 + y1) / 2, overlay["polygon"]) else "street"
             cur.append({"label": o["label"], "color": o.get("color"), "box": o["box_2d"],
-                        "confidence": o["confidence"], "track_id": tid})
+                        "confidence": o["confidence"], "track_id": tid, "zone": zone})
         out.append(cur)
-        prev = cur
+        last |= {o["track_id"]: (n, o) for o in cur}
     return out
 
 
 def write_scenario() -> None:
     """Adds `objects` and `track_ids` to the frames caption_clip.py wrote (descriptions stay for the UI and FTS)."""
     scenario = json.loads(SCENARIO.read_text())
-    tracked = track(json.loads(DETECTIONS.read_text())["frames"])
+    tracked = track(json.loads(DETECTIONS.read_text())["frames"], json.loads(OVERLAY.read_text()))
     for frame, objects in zip(scenario["frames"], tracked, strict=True):
         frame["objects"], frame["track_ids"] = objects, [o["track_id"] for o in objects]
     SCENARIO.write_text(json.dumps(scenario, indent=1) + "\n")

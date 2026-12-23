@@ -72,7 +72,7 @@ def test_telemetry_all_readings_positions_thresholds():
         assert [r["ts"] for r in t["readings"]] == sorted(r["ts"] for r in t["readings"])
         assert set(t["readings"][0]) == {"ts", "zone", "state", "battery", "altitude"}
     assert t["zones"]["warehouse_back"] == {"pos": [150, 110], "restricted": True}
-    assert set(t["zones"]) == set(api.CFG.zones) and t["dock"] == [0, 0]
+    assert set(t["zones"]) == {k for k, z in api.CFG.zones.items() if z.pos} and t["dock"] == [0, 0]  # map zones
     assert t["thresholds"] == {"altitude_min_m": 10, "altitude_max_m": 120, "battery_below": 20, "gap_s": 300}
 
 
@@ -173,7 +173,8 @@ def test_clip_feed_same_pipeline():
     """feed=clip: the captioned real clip, indexed by the same pipeline at warehouse_back at night."""
     p = {"feed": "clip", "mode": "fallback"}
     rows = client.get("/frames", params=p).json()
-    assert rows and {r["zone"] for r in rows} == {"warehouse_back"} and all(r["frame_id"].startswith("c") for r in rows)
+    assert rows and all(r["frame_id"].startswith("c") for r in rows)
+    assert {r["zone"] for r in rows} == {"warehouse_back", "street"}  # box centre inside the outline, or not
     assert client.get(f"/frames/{rows[0]['frame_id']}", params=p).json()["description"]
     tracks = {o["track_id"] for f in json.loads(api.SCENARIOS["clip"].read_text())["frames"] for o in f["objects"]}
     for m in ("fallback", "llm"):  # vision boxes + IoU tracker ids: one alert per rule per tracked object

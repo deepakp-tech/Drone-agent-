@@ -41,7 +41,7 @@ class DetectionList(BaseModel):
 
 def perceive(fused: FusedFrame, zones: dict[str, Zone], llm: LLM | None) -> list[Detection]:
     if fused.frame.objects:  # a detector already gave boxes: no text reading, same Detection type
-        return perceive_vision(fused)
+        return perceive_vision(fused, zones)
     if llm is None:
         return perceive_fallback(fused, zones)
     system = SYSTEM.format(zones=", ".join(zones))
@@ -54,8 +54,10 @@ def perceive(fused: FusedFrame, zones: dict[str, Zone], llm: LLM | None) -> list
     return [d.model_copy(update={"llm_model": name}) for d in dets]
 
 
-def perceive_vision(fused: FusedFrame) -> list[Detection]:
-    """Boxes -> detections: type/subtype from the label, the box confidence, the tracker id; zone from telemetry."""
-    return [Detection(type=LABELS[o.label][0], subtype=LABELS[o.label][1], zone=fused.drone_zone,
+def perceive_vision(fused: FusedFrame, zones: dict[str, Zone]) -> list[Detection]:
+    """Boxes -> detections: type/subtype from the label, the box confidence, the tracker id; the box's zone if it
+    is a configured zone, else the drone zone."""
+    return [Detection(type=LABELS[o.label][0], subtype=LABELS[o.label][1],
+                      zone=o.zone if o.zone in zones else fused.drone_zone,
                       color=c if (c := normalise(o.color or "").strip()) in COLORS else None,
                       confidence=o.confidence, track_id=o.track_id, source="vision") for o in fused.frame.objects]
